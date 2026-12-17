@@ -1,0 +1,160 @@
+import superjson from "superjson";
+import { schema, OutputType } from "./discover_POST.schema";
+import { normalizeReliefWebResponse } from "../helpers/reliefweb";
+import { safePublicHttpsUrl } from "../helpers/safeUrl";
+import { canonicalUrlKey } from "../helpers/urlIdentity";
+import { readLimitedText } from "../helpers/readLimitedText";
+import { decodeXmlEntities } from "../helpers/xmlEntities";
+
+const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
+
+function tag(block: string, name: string) {
+  const match = block.match(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?${name}\\s*>`, "i"));
+  return match ? decodeXmlEntities(match[1].trim()) : "";
+}
+function plainText(value: string) { return decodeXmlEntities(value.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim(); }
+function linkFor(block: string) {
+  const links=[...block.matchAll(/<(?:[\w-]+:)?link\b([^>]*)\/?\s*>/gi)].map(match=>match[1]);
+  const alternate=links.find(attrs=>{const rel=attrs.match(/\brel=["']([^"']+)["']/i)?.[1]?.toLowerCase();return !rel||rel==="alternate";});
+  const attrs=alternate||links.find(value=>/\bhref=["']/i.test(value));
+  const href=attrs?.match(/\bhref=["']([^"']+)["']/i)?.[1];
+  return href?decodeXmlEntities(href.trim()):tag(block,"link");
+}
+function safeFeedUrl(value: string) {
+  const url = safePublicHttpsUrl(value);
+  if (!url) throw new Error("Only public HTTPS feed URLs on named public hosts are allowed.");
+  return url.toString();
+}
+
+export async function handle(request: Request) {
+  try {
+    const input = schema.parse(superjson.parse(await request.text()));
+    const authorization = request.headers.get("Authorization") || "";
+    if (!authorization.startsWith("Bearer ")) return new Response(superjson.stringify({ error: "Sign in as an Oportia administrator." }), { status: 401 });
+    const headers = { apikey: SUPABASE_KEY, Authorization: authorization };
+    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers });
+    if (!userResponse.ok) return new Response(superjson.stringify({ error: "Your session is invalid or expired. Sign in again." }), { status: 401 });
+    const user = await userResponse.json();
+    const profileResponse = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role&limit=1`, { headers });
+    const profiles = profileResponse.ok ? await profileResponse.json() : [];
+    if (profiles[0]?.role !== "admin") return new Response(superjson.stringify({ error: "Administrator access is required." }), { status: 403 });
+
+    const sourceResponse = await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}&select=id,name,feed_url,active,categories&limit=1`, { headers });
+    if (!sourceResponse.ok) throw new Error("Could not read the configured source.");
+    const sources = await sourceResponse.json();
+    const source = sources[0];
+    if (!source || !source.active) throw new Error("This source is missing or inactive.");
+    if (!source.feed_url) throw new Error("This source has no feed URL. It requires manual discovery.");
+
+    const feedUrl = safeFeedUrl(source.feed_url);
+    const reliefWebUrl = new URL(feedUrl);
+    const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
+    const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
+    let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
+    if (isGrantsGov) {
+      const apiResponse = await fetch(feedUrl, { method:"POST", redirect:"manual", headers:{ "User-Agent":"OportiaOpportunityDiscovery/1.0", Accept:"application/json", "Content-Type":"application/json" }, body:JSON.stringify({ rows:100, startRecordNum:0, oppStatuses:"posted" }), signal:AbortSignal.timeout(20000) });
+      if (apiResponse.status >= 300 && apiResponse.status < 400) throw new Error("The Grants.gov API redirected. Update it to the final HTTPS endpoint.");
+      if (!apiResponse.ok) throw new Error(`Grants.gov API request failed (${apiResponse.status}).`);
+      const raw = await readLimitedText(apiResponse, 8_000_000);
+      const payload = JSON.parse(raw);
+      const hits = payload?.data?.oppHits;
+      if (payload?.errorcode !== 0 || !Array.isArray(hits)) throw new Error("Grants.gov returned an unexpected API response.");
+      entries = hits.filter((hit:any) => {
+        const close = hit.closeDate ? new Date(hit.closeDate) : null;
+        return !!close && !Number.isNaN(close.getTime()) && close.getTime() >= Date.now();
+      }).map((hit:any) => {
+        const close = new Date(hit.closeDate);
+        return {
+          title:plainText(String(hit.title || "")),
+          itemLink:`https://www.grants.gov/search-results-detail/${encodeURIComponent(String(hit.id))}`,
+          externalId:String(hit.id || hit.number || ""),
+          description:`Official Grants.gov opportunity ${String(hit.number || "")} from ${String(hit.agencyName || "the listed federal agency")}. Review the official notice for complete scope, eligibility, required documents, award details and current closing date.`,
+          deadline:close && !Number.isNaN(close.getTime()) ? close.toISOString() : null,
+          organization:String(hit.agencyName || "U.S. Federal Government"),
+          country:"United States",
+          requirements:"Review the official Grants.gov notice and application package for eligibility, required documents and submission instructions."
+        };
+      });
+      if (!entries.length) throw new Error("Grants.gov returned no currently posted opportunities.");
+    } else if (isReliefWeb) {
+      const appname = reliefWebUrl.searchParams.get("appname") || "";
+      if (!appname || /YOUR_APPROVED|REPLACE-WITH|placeholder/i.test(appname)) throw new Error("Add the ReliefWeb-approved appname to this source before discovering jobs. Apply at https://apidoc.reliefweb.int/.");
+      const jobs = [];
+      for (let offset = 0; offset < 500; offset += 100) {
+        const apiResponse = await fetch(feedUrl, { method:"POST", redirect:"manual", headers:{ "User-Agent":"OportiaOpportunityDiscovery/1.0", Accept:"application/json", "Content-Type":"application/json" }, body:JSON.stringify({ preset:"latest", profile:"full", limit:100, offset, sort:["date:desc"] }), signal:AbortSignal.timeout(20000) });
+        if (apiResponse.status >= 300 && apiResponse.status < 400) throw new Error("The configured API endpoint redirected. Update it to the final HTTPS endpoint before discovery.");
+        if (!apiResponse.ok) throw new Error(`ReliefWeb API request failed (${apiResponse.status}). Check that the appname is approved and try again.`);
+        const raw = await readLimitedText(apiResponse, 8_000_000);
+        if (!raw.trim()) throw new Error("The ReliefWeb response is empty.");
+        const payload = JSON.parse(raw);
+        if (!payload || !Array.isArray(payload.data)) throw new Error("ReliefWeb returned an unexpected response format.");
+        jobs.push(...normalizeReliefWebResponse(payload));
+        if (payload.data.length < 100) break;
+      }
+      if (!jobs.length) throw new Error("The ReliefWeb API returned no valid job listings. Check the appname and API response.");
+      entries = jobs.map(job => ({ title:job.title, itemLink:job.url, externalId:job.externalId, description:job.description, deadline:job.deadline, organization:job.organization, country:job.country, location:job.location, requirements:job.applicationRequirements }));
+    } else {
+      if (reliefWebUrl.hostname === "api.reliefweb.int") throw new Error("ReliefWeb source must use the /v2/jobs endpoint.");
+      const feedResponse = await fetch(feedUrl, { redirect:"manual", headers: { "User-Agent": "OportiaOpportunityDiscovery/1.0", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(15000) });
+      if (feedResponse.status >= 300 && feedResponse.status < 400) throw new Error("The configured feed redirected. Update it to the final HTTPS feed URL before discovery.");
+      if (!feedResponse.ok) throw new Error(`Feed request failed (${feedResponse.status}).`);
+      const xml = await readLimitedText(feedResponse, 8_000_000);
+      if (!xml.trim()) throw new Error("The feed is empty.");
+      const blocks = [...xml.matchAll(/<(?:[\w-]+:)?item\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?item\s*>/gi)].map(match => match[1]);
+      const atomEntries = blocks.length ? blocks : [...xml.matchAll(/<(?:[\w-]+:)?entry\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?entry\s*>/gi)].map(match => match[1]);
+      if (!atomEntries.length) throw new Error("No RSS items or Atom entries were found in this feed.");
+      entries = atomEntries.map(block => {
+        const itemLink = plainText(linkFor(block));
+        const deadlineRaw = tag(block, "application_deadline") || tag(block, "deadline") || tag(block, "closing_date");
+        const deadlineDate = deadlineRaw ? new Date(deadlineRaw) : null;
+        return { block, title:plainText(tag(block,"title")), itemLink, externalId:plainText(tag(block,"guid") || tag(block,"id") || itemLink), description:plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000), deadline:deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null, organization:plainText(tag(block,"organization") || tag(block,"author") || tag(block,"creator")) || undefined };
+      });
+    }
+
+    const categoryResponse = await fetch(`${SUPABASE_URL}/rest/v1/categories?select=id,name`, { headers });
+    const categories = categoryResponse.ok ? await categoryResponse.json() : [];
+    const preferred = (source.categories || []).map((name: string) => categories.find((item: any) => item.name.toLowerCase() === name.toLowerCase())).find(Boolean);
+    // Read all existing records for this source in bounded pages. A single 5,000-row
+    // query silently misses older identities once a source grows beyond that size.
+    const existing:any[] = [];
+    const identityPageSize = 1000;
+    for (let offset = 0; offset < 50000; offset += identityPageSize) {
+      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=external_item_id,canonical_url,source_url&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
+      if (!identityResponse.ok) throw new Error("Could not check existing feed records for duplicates.");
+      const page = await identityResponse.json();
+      if (!Array.isArray(page)) throw new Error("The source identity lookup returned an unexpected response.");
+      existing.push(...page);
+      if (page.length < identityPageSize) break;
+      if (offset + identityPageSize >= 50000) throw new Error("This source has more than 50,000 records. Pause and review its import history before running another discovery batch.");
+    }
+    const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
+    const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
+    let skipped = 0, invalid = 0;
+    const rows: any[] = [];
+    for (const entry of entries.slice(0, 500)) {
+      const { title, itemLink, externalId } = entry;
+      if (!title || !itemLink || !safePublicHttpsUrl(itemLink) || !externalId) { invalid++; continue; }
+      const urlKey=canonicalUrlKey(itemLink);
+      if (knownIds.has(externalId) || (urlKey&&knownUrls.has(urlKey))) { skipped++; continue; }
+      const description = entry.description || `Imported from the official ${source.name} feed. Review the original listing for full details.`;
+      const categoryName = (source.categories || [])[0] || "Opportunity";
+      const classificationText = `${source.name} ${categoryName} ${title} ${entry.description}`;
+      const type = isReliefWeb || /\b(job|jobs|career|careers|vacanc|employment)\b/i.test(classificationText) ? "Job" : /scholar|bursar|education award/i.test(classificationText) ? "Scholarship" : /\b(grant|funding|seed fund)\b/i.test(classificationText) ? "Grant" : /fellow(ship)?/i.test(classificationText) ? "Fellowship" : /competition|contest|challenge|prize/i.test(classificationText) ? "Competition" : "Opportunity";
+      const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 65) || "opportunity"}-${crypto.randomUUID().slice(0, 8)}`;
+      rows.push({ title, slug, organization: entry.organization || source.name, description, opportunity_type: type, category_id: preferred?.id || null, application_url: itemLink, source_url: itemLink, canonical_url: itemLink, external_item_id: externalId, source_id: source.id, application_deadline: entry.deadline, country:entry.country || null, location:entry.location || null, application_requirements:entry.requirements || null, verification_status: "pending", status: "draft", publication_status: "draft", discovered_at: new Date().toISOString() });
+      knownIds.add(externalId);if(urlKey)knownUrls.add(urlKey);
+    }
+    let inserted = 0;
+    for (let index = 0; index < rows.length; index += 100) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/opportunities`, { method: "POST", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(rows.slice(index, index + 100)) });
+      if (!response.ok) throw new Error(`Import stopped after ${inserted} records: ${(await response.text()).slice(0, 500)}`);
+      inserted += rows.slice(index, index + 100).length;
+    }
+    await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}`, { method: "PATCH", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ last_checked_at: new Date().toISOString() }) });
+    const result: OutputType = { inserted, skipped, invalid, sourceName: source.name, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${invalid} invalid entries skipped. Nothing was published.` };
+    return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
+  } catch (error) {
+    return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: 400, headers: { "Content-Type": "application/json" } });
+  }
+}
