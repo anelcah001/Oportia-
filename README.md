@@ -4,18 +4,42 @@
 
 Oportia is a mobile-first global opportunity discovery platform for scholarships, jobs, grants, fellowships, competitions and related programmes.
 
-## Project source
+## Production application
 
-This repository is the independent GitHub backup destination for the existing Oportia application currently hosted on Floot. The application uses the existing Supabase project; this repository must not create a replacement database or migrate/delete existing data.
+The current production application remains available at https://oportia.floot.app. Do not switch production traffic until the independent build and deployment have passed the checks below.
+
+## Existing backend
+
+The application uses the existing Supabase project in West EU/Ireland:
+- Project reference: `cnmnhqeewmxyjcncmriu`
+- Preserve this project and its data. Do not create a replacement database or run destructive migrations as part of the hosting migration.
 
 ## Critical publishing rule
 
-Imported opportunities must remain pending/unverified drafts. Only an administrator may publish an opportunity after checking its source, deadline, eligibility and requirements and recording a public HTTPS evidence URL.
+Imported opportunities must remain pending/unverified drafts. Only an administrator may publish an opportunity after checking its source, deadline, eligibility and requirements and recording a public HTTPS evidence URL. Automated discovery or enrichment must never publish records.
 
 ## Safety and credentials
 
 Never commit Supabase service-role keys, database passwords, access tokens, private credentials or user data. The frontend's Supabase URL and publishable key are public client configuration, not service-role credentials.
 
-## Current backup status
+## Backup and migration status
 
-The initial repository setup is complete. Application source transfer and verification are still in progress; do not treat this README-only commit as a complete backup.
+**Backup is partial; independent deployment is not ready.**
+
+The current repository contains core pages, shared components, Supabase helper code, discovery/enrichment endpoints and supporting utilities. It does not yet contain the complete original project source. In particular, the required package manifest, lockfile, framework/build configuration and remaining application files still need to be recovered from the existing Floot project.
+
+See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order.
+
+## Required release gates
+
+1. Recover and verify the complete original source inventory.
+2. Recover exact dependency versions, package manifest, lockfile and build configuration; do not guess them.
+3. Run a clean install, typecheck, tests and production build.
+4. Harden server-side URL fetches against private, loopback and link-local DNS targets and rebinds.
+5. Verify Supabase Row Level Security, administrator authorization and Auth redirect allow-list for the new domain.
+6. Test mobile layouts, registration, sign-in, saved items, applications, admin review, source discovery and publishing safeguards.
+7. Only after all checks pass, switch the public domain/traffic. Keep the existing production site available until then.
+
+## Operating rule
+
+Do not claim a backup, build, test, migration or deployment is complete unless its result has been independently verified.
