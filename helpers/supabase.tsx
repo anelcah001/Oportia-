@@ -1,0 +1,155 @@
+import { safePublicHttpsUrl } from "./safeUrl";
+
+const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
+const SESSION_KEY = "oportia.auth.session";
+
+type RequestOptions = RequestInit & { query?: Record<string, string> };
+
+function readSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(session: unknown) {
+  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else localStorage.removeItem(SESSION_KEY);
+}
+
+async function request(path: string, options: RequestOptions = {}) {
+  const url = new URL(`${SUPABASE_URL}${path}`);
+  Object.entries(options.query || {}).forEach(([key, value]) => url.searchParams.set(key, value));
+  const session = readSession();
+  const headers = new Headers(options.headers || {});
+  headers.set("apikey", SUPABASE_PUBLISHABLE_KEY);
+  headers.set("Authorization", `Bearer ${session?.access_token || SUPABASE_PUBLISHABLE_KEY}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  let response = await fetch(url.toString(), { ...options, headers });
+  if (response.status === 401 && session?.refresh_token && !path.includes("/auth/v1/token")) {
+    const refreshed = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (refreshed.ok) {
+      const nextSession = await refreshed.json(); saveSession(nextSession);
+      headers.set("Authorization", `Bearer ${nextSession.access_token}`);
+      response = await fetch(url.toString(), { ...options, headers });
+    } else saveSession(null);
+  }
+  const text = await response.text();
+  let data: any = null;
+  if (text) { try { data = JSON.parse(text); } catch { data = { message: text }; } }
+  if (!response.ok) throw new Error(data?.msg || data?.message || data?.error_description || data?.error || `Request failed (${response.status})`);
+  return data;
+}
+
+export const supabase = {
+  getSession: readSession,
+  getOpportunities: (search = "", categoryId = "") => {
+    const query: Record<string, string> = {
+      select: "id,title,slug,organization,description,opportunity_type,country,location,eligibility,eligible_countries,benefits,funding_details,application_requirements,application_url,application_deadline,is_remote,is_featured,verification_status,source_url,category_id",
+      publication_status: "eq.published",
+      verification_status: "eq.verified",
+      status: "eq.published",
+      order: "application_deadline.asc.nullslast,created_at.desc",
+      limit: "60",
+    };
+    if (categoryId) query.category_id = `eq.${categoryId}`;
+    if (search.trim()) { const term=search.trim().slice(0,80).replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim(); if(term)query.or = `(title.ilike.*${term}*,organization.ilike.*${term}*,description.ilike.*${term}*,country.ilike.*${term}*,opportunity_type.ilike.*${term}*)`; }
+    return request("/rest/v1/opportunities", { query });
+  },
+  getCategories: () => request("/rest/v1/categories", { query: { select: "id,name,slug,sort_order", order: "sort_order.asc,name.asc" } }),
+  getOpportunity: (identifier: string) => { const safe=identifier.replace(/[^a-zA-Z0-9-]/g,"").slice(0,100); return request("/rest/v1/opportunities", { query: { select: "*", or: `(id.eq.${safe},slug.eq.${safe})`, publication_status: "eq.published", verification_status: "eq.verified", status: "eq.published", limit: "1" } }); },
+  signIn: async (email: string, password: string) => {
+    const data = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
+    saveSession(data);
+    return data;
+  },
+  signUp: async (email: string, password: string, fullName: string) => {
+    const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email, password, data: { full_name: fullName } }) });
+    if (data?.access_token) saveSession(data);
+    return data;
+  },
+  requestPasswordReset: (email: string) => request(`/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email }) }),
+  updatePassword: (password: string) => request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password }) }),
+  completeAuthCallback: async () => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const error = params.get("error_description") || params.get("error");
+    if (error) throw new Error(error.replace(/\+/g, " "));
+    const accessToken = params.get("access_token");
+    if (!accessToken) throw new Error("This email link is invalid or has expired. Request a new one.");
+    const session = { access_token: accessToken, refresh_token: params.get("refresh_token"), token_type: params.get("token_type") || "bearer", expires_in: Number(params.get("expires_in") || 3600), expires_at: Math.floor(Date.now()/1000) + Number(params.get("expires_in") || 3600) };
+    saveSession(session);
+    const user = await request("/auth/v1/user");
+    saveSession({ ...session, user });
+    return { type: params.get("type"), user };
+  },
+  signOut: async () => {
+    try { await request("/auth/v1/logout", { method: "POST" }); } finally { saveSession(null); }
+  },
+  getUser: () => request("/auth/v1/user"),
+  getProfile: () => {
+    const userId = readSession()?.user?.id;
+    if (!userId) return Promise.resolve([]);
+    return request("/rest/v1/profiles", { query: { select: "id,full_name,country,bio,avatar_url,role,nationality,education_level,field_of_study,experience_level,opportunity_types,preferred_countries,interests,remote_only", id: `eq.${userId}`, limit: "1" } });
+  },
+  updateProfile: (userId: string, values: Record<string,string|string[]|boolean>) => request("/rest/v1/profiles", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${userId}` }, body: JSON.stringify(values) }),
+  getSaved: () => {
+    const userId = readSession()?.user?.id;
+    if (!userId) return Promise.resolve([]);
+    return request("/rest/v1/saved_opportunities", { query: { select: "id,opportunity_id,saved_at,opportunities(id,title,slug,organization,opportunity_type,country,location,application_deadline,is_remote,is_featured,verification_status,publication_status,status)", user_id: `eq.${userId}`, order: "saved_at.desc" } });
+  },
+  saveOpportunity: (opportunityId: string, userId: string) => request("/rest/v1/saved_opportunities", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, query: { on_conflict: "user_id,opportunity_id" }, body: JSON.stringify({ opportunity_id: opportunityId, user_id: userId }) }),
+  removeSaved: (opportunityId: string, userId: string) => request("/rest/v1/saved_opportunities", { method: "DELETE", query: { opportunity_id: `eq.${opportunityId}`, user_id: `eq.${userId}` } }),
+  getApplications: () => {
+    const userId = readSession()?.user?.id;
+    if (!userId) return Promise.resolve([]);
+    return request("/rest/v1/user_applications", { query: { select: "id,opportunity_id,application_status,notes,applied_at,created_at,opportunities(id,title,slug,organization,opportunity_type,country,location,application_deadline,is_remote,verification_status,publication_status,status)", user_id: `eq.${userId}`, order: "updated_at.desc" } });
+  },
+  getApplicationGuides: (opportunityId:string) => request("/rest/v1/application_guides", { query:{ select:"id,opportunity_id,title,content,step_number", opportunity_id:`eq.${opportunityId}`, order:"step_number.asc,created_at.asc" } }),
+  getAdminOpportunityOptions: () => request("/rest/v1/opportunities", { query:{ select:"id,title,organization,verification_status,status", order:"created_at.desc", limit:"500" } }),
+  getAdminGuides: (opportunityId:string) => request("/rest/v1/application_guides", { query:{ select:"id,opportunity_id,title,content,step_number", opportunity_id:`eq.${opportunityId}`, order:"step_number.asc,created_at.asc" } }),
+  createApplicationGuide: (opportunityId:string, title:string, content:string, stepNumber:number) => request("/rest/v1/application_guides", { method:"POST", headers:{ Prefer:"return=representation" }, body:JSON.stringify({ opportunity_id:opportunityId, title, content, step_number:stepNumber }) }),
+  updateApplicationGuide: (id:string, title:string, content:string, stepNumber:number) => request("/rest/v1/application_guides", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${id}` }, body:JSON.stringify({ title, content, step_number:stepNumber }) }),
+  getNews: () => request("/rest/v1/opportunity_news", { query:{ select:"id,title,summary,content,source_name,source_url,image_url,published_at,created_at,categories(name)", status:"eq.published", order:"published_at.desc.nullslast,created_at.desc", limit:"50" } }),
+  getAdminNews: () => request("/rest/v1/opportunity_news", { query:{ select:"id,title,summary,content,source_name,source_url,image_url,published_at,status,created_at", order:"created_at.desc", limit:"100" } }),
+  createNews: (userId:string, values:Record<string,string|null>) => request("/rest/v1/opportunity_news", { method:"POST", headers:{ Prefer:"return=representation" }, body:JSON.stringify({ ...values, created_by:userId }) }),
+  updateNews: (id:string, values:Record<string,string|null>) => request("/rest/v1/opportunity_news", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${id}` }, body:JSON.stringify(values) }),
+  savePushSubscription: (identity:string, subscription:Record<string,unknown>, platform:string) => request("/rest/v1/push_subscriptions", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, query:{ on_conflict:"user_id,identity" }, body:JSON.stringify({ user_id:readSession()?.user?.id, identity, subscription, platform }) }),
+  deletePushSubscription: (identity?:string) => request("/rest/v1/push_subscriptions", { method:"DELETE", query:identity ? { identity:`eq.${identity}`, user_id:`eq.${readSession()?.user?.id}` } : { user_id:`eq.${readSession()?.user?.id}` } }),
+  reportOpportunity: (opportunityId:string, reason:string, details:string) => request("/rest/v1/opportunity_reports", { method:"POST", headers:{ Prefer:"return=minimal" }, body:JSON.stringify({ opportunity_id:opportunityId, report_reason:reason, details:details.trim()||null }) }),
+  getAdminReports: () => request("/rest/v1/opportunity_reports", { query:{ select:"id,opportunity_id,report_reason,details,report_status,created_at,opportunities(title,organization,status,verification_status)", order:"created_at.desc", limit:"500" } }),
+  updateReportStatus: (id:string, reportStatus:"reviewed"|"resolved"|"dismissed") => request("/rest/v1/opportunity_reports", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${id}` }, body:JSON.stringify({ report_status:reportStatus }) }),
+  trackApplication: (opportunityId: string, userId: string, status = "interested") => request("/rest/v1/user_applications", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, query: { on_conflict: "user_id,opportunity_id" }, body: JSON.stringify({ opportunity_id: opportunityId, user_id: userId, application_status: status }) }),
+  updateApplication: (id: string, userId: string, values: Record<string,string|null>) => request("/rest/v1/user_applications", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, user_id: `eq.${userId}` }, body: JSON.stringify(values) }),
+  deleteApplication: (id: string, userId: string) => request("/rest/v1/user_applications", { method: "DELETE", query: { id: `eq.${id}`, user_id: `eq.${userId}` } }),
+  getAdminOpportunities: async () => {
+    const rows: any[] = [];
+    const pageSize = 500;
+    // Fetch in bounded pages so the review queue does not silently stop at its first page.
+    for (let offset = 0; offset < 5000; offset += pageSize) {
+      const page = await request("/rest/v1/opportunities", { query: { select: "id,title,slug,organization,description,opportunity_type,country,location,eligibility,benefits,application_url,application_deadline,is_remote,is_featured,verification_status,status,publication_status,source_url,source_id,eligible_countries,funding_details,application_requirements,created_at,external_item_id,canonical_url", verification_status: "eq.pending", order: "created_at.desc,id.asc", limit: String(pageSize), offset: String(offset) } });
+      if (!Array.isArray(page)) throw new Error("The administrator review queue returned an unexpected response.");
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+    }
+    return rows;
+  },
+  getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
+  updateAdminOpportunity: (id: string, values: Record<string, string | string[] | null>) => request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify(values) }),
+  updateSourceFeedUrl: (sourceId:string, feedUrl:string) => request("/rest/v1/oportia_sources", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${sourceId}` }, body:JSON.stringify({ feed_url:feedUrl, collection_method:"api" }) }),
+  approveOpportunity: async (id: string, reviewerId: string, evidenceUrl: string, checks: { source: boolean; deadline: boolean; eligibility: boolean; requirements: boolean }, notes: string) => {
+    if (!safePublicHttpsUrl(evidenceUrl.trim()) || !checks.source || !checks.deadline || !checks.eligibility || !checks.requirements) throw new Error("Complete all four verification checks and provide a valid public HTTPS evidence URL before publishing.");
+    await request("/rest/v1/verification_logs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ opportunity_id: id, reviewer_id: reviewerId, verification_status: "verified", evidence_url: evidenceUrl.trim(), notes: notes.trim() || null, source_checked: checks.source, deadline_checked: checks.deadline, eligibility_checked: checks.eligibility, requirements_checked: checks.requirements }) });
+    const updated = await request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify({ verification_status: "verified", status: "published", publication_status: "published", published_at: new Date().toISOString(), last_verified_at: new Date().toISOString() }) });
+    if (!Array.isArray(updated) || updated.length !== 1) throw new Error("This listing is no longer pending review. Refresh the queue before taking another action; it was not published by this review.");
+    return updated;
+  },
+  rejectOpportunity: async (id: string, reviewerId: string, evidenceUrl: string, notes: string) => {
+    await request("/rest/v1/verification_logs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ opportunity_id: id, reviewer_id: reviewerId, verification_status: "rejected", evidence_url: evidenceUrl.trim() || null, notes: notes.trim() || "Rejected during administrative review.", source_checked: false, deadline_checked: false, eligibility_checked: false, requirements_checked: false }) });
+    const updated = await request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify({ verification_status: "rejected", status: "archived", publication_status: "draft" }) });
+    if (!Array.isArray(updated) || updated.length !== 1) throw new Error("This listing is no longer pending review. Refresh the queue before taking another action.");
+    return updated;
+  },
+};
