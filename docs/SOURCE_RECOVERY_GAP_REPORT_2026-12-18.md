@@ -6,12 +6,16 @@ Read-only comparison of the current Floot source inventory against the GitHub ba
 - Floot project: `309dfd5d-2987-46f7-90a5-357c02fd3939`
 - Production URL: https://oportia.floot.app
 - Existing Supabase project: `cnmnhqeewmxyjcncmriu` (West EU / Ireland); preserve it.
-- Floot inventory paths parsed: 246
-- GitHub backup files: 76
-- Missing from GitHub backup: 173
-- Recovered in this session: 14 additional files (shared providers, theme/toast utilities, responsive hooks, push client and page layouts).
+- Floot inventory paths parsed: 245
+- GitHub backup files now present: 144 (verified from the current Git tree)
+- Remaining paths absent from GitHub: 101 (includes seeded UI examples and non-runtime/editor metadata; not all are required for a standalone deployment)
+- Recovered before this continuation: 14 files (shared providers, theme/toast utilities, responsive hooks, push client and page layouts)
+- Recovered during this continuation: 68 additional source/test files, chiefly reusable UI components and their styles, plus helper specifications.
+- Important: the old baseline list below records the original gap and is historical; use the current counts above rather than treating every listed file as a production blocker.
+- Standalone build blocker: this repository still has no `package.json`, dependency lockfile, or CI workflow. No independent build/deploy has been performed.
+- Floot action cap: the account reached its 100 daily build-action limit during this recovery; tool reported reset at 2026-12-19 08:00 UTC. This pauses further Floot reads/checks until reset; GitHub backup work remains available.
 
-## Missing files
+## Original baseline missing-file list (historical; not a current gap list)
 - `components/Accordion.example.module.css`
 - `components/Accordion.example.tsx`
 - `components/Accordion.module.css`
