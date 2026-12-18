@@ -2,7 +2,7 @@
 
 **Discover. Verify. Apply.**
 
-Oportia is a mobile-first global opportunity discovery platform for scholarships, jobs, grants, fellowships, competitions and related programmes.
+Oportia is a mobile-first global opportunity discovery platform for scholarships, jobs, grants, fellowships, competitions and related programmes. Verified discovery loads in 60-record pages so members can progressively explore larger result sets.
 
 ## Production application
 
