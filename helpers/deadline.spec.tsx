@@ -9,7 +9,11 @@ describe("isDeadlinePassed", () => {
     const now = new Date(2026, 11, 12, 0, 0, 1);
     expect(isDeadlinePassed("2026-12-11", now)).toBeTrue();
   });
-  it("does not treat impossible date-only values as expired deadlines", () => {\n    expect(isDeadlinePassed("2026-02-31", new Date(2026, 11, 12))).toBeFalse();\n    expect(isDeadlinePassed("2026-13-01", new Date(2027, 0, 2))).toBeFalse();\n  });\n  it("checks timestamp deadlines at their exact time", () => {
+  it("does not treat impossible date-only values as expired deadlines", () => {
+    expect(isDeadlinePassed("2026-02-31", new Date(2026, 11, 12))).toBeFalse();
+    expect(isDeadlinePassed("2026-13-01", new Date(2027, 0, 2))).toBeFalse();
+  });
+  it("checks timestamp deadlines at their exact time", () => {
     expect(isDeadlinePassed("2026-12-11T10:00:00.000Z", new Date("2026-12-11T10:00:01.000Z"))).toBeTrue();
   });
 });
