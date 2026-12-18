@@ -46,6 +46,17 @@ const canonicalCountry = (value:string) => {
   return countryAliases[key] || key;
 };
 
+/** Compare country names as complete values, never as arbitrary substrings. */
+const countryMatches = (preferred:string[], country:string|null|undefined, location:string|null|undefined) => {
+  const wanted = new Set(preferred.map(canonicalCountry).filter(Boolean));
+  if (!wanted.size) return false;
+  const candidates = [country || "", location || ""]
+    .flatMap(value => value.split(/[;,|/]/))
+    .map(canonicalCountry)
+    .filter(Boolean);
+  return candidates.some(candidate => wanted.has(candidate));
+};
+
 export function matchOpportunity(profile: MatchProfile, opportunity: MatchOpportunity): MatchResult {
   const reasons: string[] = [];
   const body = norm([opportunity.title, opportunity.description, opportunity.eligibility, opportunity.application_requirements, opportunity.benefits, opportunity.funding_details, opportunity.opportunity_type].filter(Boolean).join(" "));
@@ -71,8 +82,8 @@ export function matchOpportunity(profile: MatchProfile, opportunity: MatchOpport
   if (types.length && opportunity.opportunity_type && includesAny(norm(opportunity.opportunity_type), types)) {
     score += 2; reasons.push("Matches your preferred opportunity type");
   }
-  const preferred = (profile.preferred_countries || []).map(norm);
-  if (preferred.length && opportunity.country && includesAny(norm(opportunity.country), preferred)) {
+  const preferred = profile.preferred_countries || [];
+  if (preferred.length && countryMatches(preferred, opportunity.country, opportunity.location)) {
     score += 2; reasons.push("Matches a country you selected");
   }
   const interests = [...(profile.interests || []), profile.field_of_study || ""].map(norm).filter(Boolean);
