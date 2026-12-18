@@ -119,14 +119,14 @@ export async function handle(request: Request) {
     // query silently misses older identities once a source grows beyond that size.
     const existing:any[] = [];
     const identityPageSize = 1000;
-    for (let offset = 0; offset < 50000; offset += identityPageSize) {
+    for (let offset = 0; offset <= 50000; offset += identityPageSize) {
       const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=external_item_id,canonical_url,source_url&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
       if (!identityResponse.ok) throw new Error("Could not check existing feed records for duplicates.");
       const page = await identityResponse.json();
       if (!Array.isArray(page)) throw new Error("The source identity lookup returned an unexpected response.");
+      if (offset === 50000 && page.length) throw new Error("This source has more than 50,000 records. Pause and review its import history before running another discovery batch.");
       existing.push(...page);
       if (page.length < identityPageSize) break;
-      if (offset + identityPageSize >= 50000) throw new Error("This source has more than 50,000 records. Pause and review its import history before running another discovery batch.");
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
     const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
