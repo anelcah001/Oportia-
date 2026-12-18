@@ -20,7 +20,7 @@
 
 ## Risks and known product limitations
 
-- Homepage discovery currently fetches at most 60 records per query. Client-side filters, category/type choices and personalised matches operate on that returned set. A robust paginated or infinite-scroll discovery experience remains a product milestone; do not silently imply the full database is represented by the current result count.
+- Homepage discovery now loads verified opportunities in 60-record pages with an explicit Load more control. Search and category changes reset the result set, and the query uses stable ordering plus PostgREST offsets. Client-side type, country, availability and personalised-match filters still operate on records loaded so far; the interface must not imply that an unloaded page has been searched.
 - Admin review is implemented as separate REST operations. Approval writes a verification log and then conditionally updates the pending opportunity. If the update fails due to a concurrent review or policy failure, the log can exist without the listing being published. A transactional database RPC or equivalent server-side transaction is the recommended future fix, after schema and RLS are recovered and reviewed.
 - The URL helper checks URL syntax and literal hostnames but cannot defend by itself against public-looking DNS names resolving to private addresses. Deployment egress protection remains a release blocker.
 - Live Supabase RLS policies have not been independently inspected or tested.
@@ -36,6 +36,8 @@
 - Invalid dates never display as valid dates or get silently treated as expired real deadlines.
 
 ### Matching and discovery
+- Discovery fetches 60 verified records initially and exposes an explicit Load more control while another page may exist.
+- Search/category changes reset pagination; loading failures on later pages are surfaced without discarding already loaded results.
 - Country aliases and exact country boundaries are tested.
 - Missing eligibility data is treated as unknown, not as a confirmed exclusion.
 - Global eligibility does not create a false nationality exclusion.
