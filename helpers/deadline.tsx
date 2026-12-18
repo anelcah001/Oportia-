@@ -5,7 +5,7 @@ export function isDeadlinePassed(value: string | null | undefined, now = new Dat
     const [year, month, day] = value.split("-").map(Number);
     const deadlineDate = new Date(year, month - 1, day);
     if (deadlineDate.getFullYear() !== year || deadlineDate.getMonth() !== month - 1 || deadlineDate.getDate() !== day) return false;
-    const today = \${now.getFullYear()}-\${String(now.getMonth() + 1).padStart(2, "0")}-\${String(now.getDate()).padStart(2, "0")};
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
     return value < today;
   }
   const deadline = new Date(value).getTime();
