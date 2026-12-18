@@ -20,7 +20,7 @@
 
 ## Risks and known product limitations
 
-- Homepage discovery now loads verified opportunities in 60-record pages with an explicit Load more control. Search and category changes reset the result set, and the query uses stable ordering plus PostgREST offsets. Client-side type, country, availability and personalised-match filters still operate on records loaded so far; the interface must not imply that an unloaded page has been searched.
+- Homepage discovery now loads verified opportunities in 60-record pages with an explicit Load more control. Search and category changes reset the result set, and the query uses stable ordering plus PostgREST offsets. Load more remains available when client-side filters hide every currently loaded row, and the interface discloses that client-side type, country, availability and personalised-match filters operate on records loaded so far.
 - Admin review is implemented as separate REST operations. Approval writes a verification log and then conditionally updates the pending opportunity. If the update fails due to a concurrent review or policy failure, the log can exist without the listing being published. A transactional database RPC or equivalent server-side transaction is the recommended future fix, after schema and RLS are recovered and reviewed.
 - The URL helper checks URL syntax and literal hostnames but cannot defend by itself against public-looking DNS names resolving to private addresses. Deployment egress protection remains a release blocker.
 - Live Supabase RLS policies have not been independently inspected or tested.
