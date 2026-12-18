@@ -28,7 +28,7 @@ The Supabase publishable key and project URL are public client configuration, no
 The discovery endpoint can fetch configured feeds and APIs; enrichment fetches official opportunity pages. Keep response-size limits, timeouts, strict content-type checks, and manual redirect rejection. Add structured audit logs for admin actions without logging bearer tokens, full response bodies, or sensitive profile data. Ensure errors returned to the browser do not expose upstream secrets or internal network details.
 
 ## Required security acceptance tests
-1. URL validation rejects IPv4/IPv6 literals, localhost aliases, private and link-local DNS answers, IPv4-mapped IPv6, unusual numeric IP encodings, and DNS answers that change between validation and connection.
+1. URL validation rejects IPv4/IPv6 literals, localhost aliases, private and link-local DNS answers, IPv4-mapped IPv6, unusual numeric IP encodings, and DNS answers that change between validation and connection. The URL helper spec now includes regression cases for alternate numeric IPv4 spellings; these tests have not yet been executed in an independent build.
 2. Server fetches cannot reach loopback, RFC1918, IPv6 ULA/link-local, cloud metadata endpoints, or internal service networks.
 3. Redirects are rejected or each hop is independently validated and pinned.
 4. Anonymous and ordinary users receive 401/403 from discovery/enrichment; an admin with an expired or revoked token is rejected.
