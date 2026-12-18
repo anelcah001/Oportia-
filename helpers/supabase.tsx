@@ -52,7 +52,7 @@ export const supabase = {
       publication_status: "eq.published",
       verification_status: "eq.verified",
       status: "eq.published",
-      order: "application_deadline.asc.nullslast,created_at.desc",
+      order: "application_deadline.asc.nullslast,created_at.desc,id.asc",
       limit: String(Math.max(1, Math.min(100, Math.floor(pageSize)))),
       offset: String(Math.max(0, Math.floor(offset))),
     };
