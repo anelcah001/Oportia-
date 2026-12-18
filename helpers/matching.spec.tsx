@@ -51,4 +51,19 @@ describe("opportunity matching", () => {
     const result = matchOpportunity({ nationality: "India" }, { ...opportunity, eligible_countries: ["Indiana"] });
     expect(result.excluded).toBeTrue();
   });
+
+  it("does not match short country codes inside unrelated country names", () => {
+    const result = matchOpportunity({ preferred_countries: ["US"] }, { ...opportunity, country: "Russia" });
+    expect(result.reasons.some(reason => reason.includes("country you selected"))).toBeFalse();
+  });
+
+  it("matches a preferred country as a complete value in a combined location", () => {
+    const result = matchOpportunity({ preferred_countries: ["Germany"] }, { ...opportunity, country: null, location: "Berlin, Germany" });
+    expect(result.reasons.some(reason => reason.includes("country you selected"))).toBeTrue();
+  });
+
+  it("recognises country aliases in preferred-country matching", () => {
+    const result = matchOpportunity({ preferred_countries: ["DR Congo"] }, { ...opportunity, country: "Democratic Republic of the Congo" });
+    expect(result.reasons.some(reason => reason.includes("country you selected"))).toBeTrue();
+  });
 });
