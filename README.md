@@ -28,7 +28,7 @@ Never commit Supabase service-role keys, database passwords, access tokens, priv
 
 The current repository contains core pages, shared components, Supabase helper code, discovery/enrichment endpoints and supporting utilities. It does not yet contain the complete original project source. In particular, the required package manifest, lockfile, framework/build configuration and remaining application files still need to be recovered from the existing Floot project.
 
-See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order. See the [independent build blueprint](docs/INDEPENDENT_BUILD_BLUEPRINT.md) for the recovered page map, API contracts, configuration requirements and release gates. See the [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md) for confirmed safeguards, deployment risks and required security acceptance tests.
+See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order. See the [independent build blueprint](docs/INDEPENDENT_BUILD_BLUEPRINT.md) for the recovered page map, API contracts, configuration requirements and release gates. See the [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md) for confirmed safeguards, deployment risks and required security acceptance tests. See the [matching rules](docs/MATCHING_RULES.md) for the personalised discovery scoring, country eligibility boundaries and regression coverage.
 
 ## Required release gates
 
