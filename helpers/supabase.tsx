@@ -135,7 +135,7 @@ export const supabase = {
       rows.push(...page);
       if (page.length < pageSize) return rows;
     }
-    return rows;
+    throw new Error("The review queue contains at least 5,000 pending records. The list was capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
   updateAdminOpportunity: (id: string, values: Record<string, string | string[] | null>) => request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify(values) }),
