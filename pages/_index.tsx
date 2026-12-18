@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, CheckCircle2, ChevronRight, Compass, GraduationCap, HeartHandshake, Landmark, MapPin, Palette, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Button } from "../components/Button";
@@ -35,7 +35,36 @@ export default function HomePage() {
   const [countryFilter, setCountryFilter] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const { data: categories = [], isLoading: categoriesLoading } = useQuery<Category[]>({ queryKey: ["categories"], queryFn: () => supabase.getCategories() });
-  const { data: opportunities = [], isLoading, isError, error } = useQuery<Opportunity[]>({ queryKey: ["opportunities", search, activeCategory], queryFn: () => supabase.getOpportunities(search, activeCategory) });
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState("");
+  const queryVersion = useRef(0);
+  useEffect(() => {
+    const version = ++queryVersion.current;
+    let active = true;
+    setOpportunities([]); setIsLoading(true); setIsError(false); setError(null);
+    setIsLoadingMore(false); setLoadMoreError(""); setHasMore(false);
+    supabase.getOpportunities(search, activeCategory, 0, 60)
+      .then((rows: Opportunity[]) => { if (!active || queryVersion.current !== version) return; setOpportunities(rows); setHasMore(rows.length === 60); })
+      .catch((reason: unknown) => { if (!active || queryVersion.current !== version) return; setIsError(true); setError(reason instanceof Error ? reason : new Error("Unable to load opportunities.")); })
+      .finally(() => { if (active && queryVersion.current === version) setIsLoading(false); });
+    return () => { active = false; };
+  }, [search, activeCategory]);
+  const loadMore = async () => {
+    if (isLoadingMore || !hasMore) return;
+    const version = queryVersion.current;
+    setIsLoadingMore(true); setLoadMoreError("");
+    try {
+      const rows = await supabase.getOpportunities(search, activeCategory, opportunities.length, 60) as Opportunity[];
+      if (queryVersion.current !== version) return;
+      setOpportunities(current => [...current, ...rows]); setHasMore(rows.length === 60);
+    } catch (reason) { if (queryVersion.current === version) setLoadMoreError(reason instanceof Error ? reason.message : "Unable to load more opportunities."); }
+    finally { if (queryVersion.current === version) setIsLoadingMore(false); }
+  };
   const session = supabase.getSession();
   const { data: profiles = [] } = useQuery<Profile[]>({ queryKey: ["matching-profile"], queryFn: () => supabase.getProfile(), enabled: !!session?.access_token });
   const profile = profiles[0];
@@ -141,6 +170,7 @@ export default function HomePage() {
         <div className={styles.resultCount}>{visibleOpportunities.length} {visibleOpportunities.length === 1 ? "opportunity" : "opportunities"} shown</div>
         {visibleOpportunities.some((item) => item.is_featured) && <div className={styles.featuredStrip}>{visibleOpportunities.filter((item) => item.is_featured).map((item) => <a href={`/opportunity/${item.slug || item.id}`} key={item.id} className={styles.featuredCard}><Badge variant="success">Verified pick</Badge><h3>{item.title}</h3><p>{item.organization}</p><span>Explore opportunity <ArrowUpRight size={15} /></span></a>)}</div>}
         {isLoading ? <div className={styles.loadingState}><span className={styles.loader} /> Finding verified opportunities...</div> : isError ? <div className={styles.emptyState}><ShieldCheck size={28} /><h3>We couldn't load the opportunity board.</h3><p>{(error as Error)?.message || "Please check your connection and try again."}</p><Button variant="outline" onClick={() => window.location.reload()}>Try again</Button></div> : visibleOpportunities.length > 0 ? <div className={styles.opportunityList}>{visibleOpportunities.map((item) => <article key={item.id} className={styles.opportunityCard}><div className={styles.cardTopline}><Badge variant="success"><CheckCircle2 size={12} /> Verified</Badge>{item.is_featured && <span className={styles.featuredLabel}><Sparkles size={12} /> Featured</span>}</div><a href={`/opportunity/${item.slug || item.id}`} className={styles.opportunityTitle}>{item.title}</a><p className={styles.organization}>{item.organization}</p><div className={styles.cardMeta}><span><MapPin size={14} /> {item.is_remote ? "Remote" : item.location || item.country || "Location not specified"}</span><span>{formatDeadline(item.application_deadline)}</span></div><div className={styles.cardFooter}><span>{item.opportunity_type || "Opportunity"}</span><a href={`/opportunity/${item.slug || item.id}`}>View details <ArrowUpRight size={14} /></a></div></article>)}</div> : <div className={styles.emptyState}><div className={styles.emptyIcon}><ShieldCheck size={28} /></div><span className={styles.kicker}>QUALITY BEFORE QUANTITY</span><h3>{search || activeCategory || countryFilter || typeFilter !== "all" || availabilityFilter !== "all" ? "No verified matches for these filters." : "We're preparing the first verified listings."}</h3><p>Only confirmed listings appear here — never unverified feed imports. Try adjusting your search or clearing filters.</p><Button variant="outline" onClick={() => { setSearch(""); setActiveCategory(""); setCountryFilter(""); setTypeFilter("all"); setAvailabilityFilter("all"); }}>Clear filters <ArrowRight size={15} /></Button></div>}
+        {!isLoading && visibleOpportunities.length > 0 && hasMore && <div className={styles.loadingState}><Button variant="outline" onClick={loadMore} disabled={isLoadingMore}>{isLoadingMore ? "Loading more..." : "Load more opportunities"} <ArrowRight size={15} /></Button>{loadMoreError && <p role="alert">{loadMoreError}</p>}</div>}
       </section>
 
       <section className={styles.trustBand}><div className={styles.trustIcon}><ShieldCheck size={24} /></div><div><h3>Trust is part of the opportunity.</h3><p>We check sources and key details before a listing earns its verified status.</p></div><a href="/how-it-works">How Oportia works <ArrowUpRight size={15} /></a></section>
