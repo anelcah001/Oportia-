@@ -141,7 +141,20 @@ export const supabase = {
     throw new Error("The review queue contains at least 5,000 pending records. The list was capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
-  updateAdminOpportunity: (id: string, values: Record<string, string | string[] | null>) => request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify(values) }),
+  updateAdminOpportunity: async (id: string, values: Record<string, string | string[] | null>) => {
+    const updated = await request("/rest/v1/opportunities", {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      query: { id: `eq.${id}`, verification_status: "eq.pending" },
+      body: JSON.stringify(values),
+    });
+    // PostgREST returns an empty array when the conditional update matches no row.
+    // Never report a successful save for a stale or already-reviewed item.
+    if (!Array.isArray(updated) || updated.length !== 1) {
+      throw new Error("This listing is no longer pending review. Refresh the queue before editing it.");
+    }
+    return updated;
+  },
   updateSourceFeedUrl: (sourceId:string, feedUrl:string) => request("/rest/v1/oportia_sources", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${sourceId}` }, body:JSON.stringify({ feed_url:feedUrl, collection_method:"api" }) }),
   approveOpportunity: async (id: string, reviewerId: string, evidenceUrl: string, checks: { source: boolean; deadline: boolean; eligibility: boolean; requirements: boolean }, notes: string) => {
     if (!safePublicHttpsUrl(evidenceUrl.trim()) || !checks.source || !checks.deadline || !checks.eligibility || !checks.requirements) throw new Error("Complete all four verification checks and provide a valid public HTTPS evidence URL before publishing.");
