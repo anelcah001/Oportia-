@@ -8,7 +8,7 @@ describe("formatDisplayDate", () => {
     expect(formatDisplayDate(null)).toBe("");
     expect(formatDisplayDate("not-a-date")).toBe("");
   });
-  it("formats timestamp values", () => {
+  it("rejects impossible calendar dates instead of rolling them into another month", () => {\n    expect(formatDisplayDate("2026-02-31")).toBe("");\n    expect(formatDisplayDate("2026-13-01")).toBe("");\n  });\n  it("formats timestamp values", () => {
     expect(formatDisplayDate("2026-12-11T00:00:00.000Z")).not.toBe("");
   });
 });
