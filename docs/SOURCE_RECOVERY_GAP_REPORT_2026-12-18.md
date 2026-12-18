@@ -1,0 +1,215 @@
+# Oportia source recovery gap report — 18 December 2026
+
+## Scope and safety
+Read-only comparison of the current Floot source inventory against the GitHub backup `anelcah001/Oportia-` on its default branch. No production files, database rows, or deployment settings were changed.
+
+- Floot project: `309dfd5d-2987-46f7-90a5-357c02fd3939`
+- Production URL: https://oportia.floot.app
+- Existing Supabase project: `cnmnhqeewmxyjcncmriu` (West EU / Ireland); preserve it.
+- Floot inventory paths parsed: 246
+- GitHub backup source files: 61
+- Missing from GitHub backup: 187
+
+## Missing files
+The following files exist in the Floot source inventory but are not yet present in the GitHub backup:
+
+- `components/_globalContextProviders.module.css`
+- `components/_globalContextProviders.tsx`
+- `components/Accordion.example.module.css`
+- `components/Accordion.example.tsx`
+- `components/Accordion.module.css`
+- `components/Accordion.tsx`
+- `components/Avatar.example.module.css`
+- `components/Avatar.example.tsx`
+- `components/Avatar.module.css`
+- `components/Avatar.tsx`
+- `components/Badge.example.module.css`
+- `components/Badge.example.tsx`
+- `components/Button.example.module.css`
+- `components/Button.example.tsx`
+- `components/Calendar.example.module.css`
+- `components/Calendar.example.tsx`
+- `components/Calendar.module.css`
+- `components/Calendar.tsx`
+- `components/Chart.example.module.css`
+- `components/Chart.example.tsx`
+- `components/Chart.module.css`
+- `components/Chart.tsx`
+- `components/Checkbox.example.module.css`
+- `components/Checkbox.example.tsx`
+- `components/Checkbox.module.css`
+- `components/Checkbox.tsx`
+- `components/Collapsible.example.module.css`
+- `components/Collapsible.example.tsx`
+- `components/Collapsible.module.css`
+- `components/Collapsible.tsx`
+- `components/Command.example.module.css`
+- `components/Command.example.tsx`
+- `components/Command.module.css`
+- `components/Command.tsx`
+- `components/ContextMenu.example.module.css`
+- `components/ContextMenu.example.tsx`
+- `components/ContextMenu.module.css`
+- `components/ContextMenu.tsx`
+- `components/Dialog.example.module.css`
+- `components/Dialog.example.tsx`
+- `components/Dialog.module.css`
+- `components/Dialog.tsx`
+- `components/DropdownMenu.example.module.css`
+- `components/DropdownMenu.example.tsx`
+- `components/DropdownMenu.module.css`
+- `components/DropdownMenu.tsx`
+- `components/FileDropzone.example.module.css`
+- `components/FileDropzone.example.tsx`
+- `components/FileDropzone.module.css`
+- `components/FileDropzone.tsx`
+- `components/Form.example.module.css`
+- `components/Form.example.tsx`
+- `components/Form.module.css`
+- `components/Form.tsx`
+- `components/HoverCard.example.module.css`
+- `components/HoverCard.example.tsx`
+- `components/HoverCard.module.css`
+- `components/HoverCard.tsx`
+- `components/Input.example.module.css`
+- `components/Input.example.tsx`
+- `components/Pagination.example.module.css`
+- `components/Pagination.example.tsx`
+- `components/Pagination.module.css`
+- `components/Pagination.tsx`
+- `components/Popover.example.module.css`
+- `components/Popover.example.tsx`
+- `components/Popover.module.css`
+- `components/Popover.tsx`
+- `components/Progress.example.module.css`
+- `components/Progress.example.tsx`
+- `components/Progress.module.css`
+- `components/Progress.tsx`
+- `components/RadioGroup.example.module.css`
+- `components/RadioGroup.example.tsx`
+- `components/RadioGroup.module.css`
+- `components/RadioGroup.tsx`
+- `components/Resizable.example.module.css`
+- `components/Resizable.example.tsx`
+- `components/Resizable.module.css`
+- `components/Resizable.tsx`
+- `components/ScrollToHashElement.module.css`
+- `components/ScrollToHashElement.tsx`
+- `components/Select.example.module.css`
+- `components/Select.example.tsx`
+- `components/Separator.example.module.css`
+- `components/Separator.example.tsx`
+- `components/Separator.module.css`
+- `components/Separator.tsx`
+- `components/Sheet.example.module.css`
+- `components/Sheet.example.tsx`
+- `components/Sheet.module.css`
+- `components/Sheet.tsx`
+- `components/Skeleton.example.module.css`
+- `components/Skeleton.example.tsx`
+- `components/Skeleton.module.css`
+- `components/Skeleton.tsx`
+- `components/Slider.example.module.css`
+- `components/Slider.example.tsx`
+- `components/Slider.module.css`
+- `components/Slider.tsx`
+- `components/Spinner.example.module.css`
+- `components/Spinner.example.tsx`
+- `components/Spinner.module.css`
+- `components/Spinner.tsx`
+- `components/Switch.example.module.css`
+- `components/Switch.example.tsx`
+- `components/Switch.module.css`
+- `components/Switch.tsx`
+- `components/Tabs.example.module.css`
+- `components/Tabs.example.tsx`
+- `components/Tabs.module.css`
+- `components/Tabs.tsx`
+- `components/Textarea.example.module.css`
+- `components/Textarea.example.tsx`
+- `components/Textarea.module.css`
+- `components/Textarea.tsx`
+- `components/ThemeModeSwitch.module.css`
+- `components/ThemeModeSwitch.tsx`
+- `components/Toaster.example.module.css`
+- `components/Toaster.example.tsx`
+- `components/Toaster.module.css`
+- `components/Toaster.tsx`
+- `components/Toggle.example.module.css`
+- `components/Toggle.example.tsx`
+- `components/Toggle.module.css`
+- `components/Toggle.tsx`
+- `components/ToggleGroup.example.module.css`
+- `components/ToggleGroup.example.tsx`
+- `components/ToggleGroup.module.css`
+- `components/ToggleGroup.tsx`
+- `components/Tooltip.example.module.css`
+- `components/Tooltip.example.tsx`
+- `components/Tooltip.module.css`
+- `components/Tooltip.tsx`
+- `helpers/deadline.spec.tsx`
+- `helpers/formatDate.spec.tsx`
+- `helpers/matching.spec.tsx`
+- `helpers/pushClient.tsx`
+- `helpers/readLimitedText.spec.tsx`
+- `helpers/reliefweb.spec.tsx`
+- `helpers/safeUrl.spec.tsx`
+- `helpers/themeMode.module.css`
+- `helpers/themeMode.spec.tsx`
+- `helpers/themeMode.tsx`
+- `helpers/toast.tsx`
+- `helpers/urlIdentity.spec.tsx`
+- `helpers/useCallbackRef.tsx`
+- `helpers/useDebounce.spec.tsx`
+- `helpers/useDebounce.tsx`
+- `helpers/useIsMobile.tsx`
+- `helpers/useMediaQuery.spec.tsx`
+- `helpers/useMediaQuery.tsx`
+- `helpers/useScrollReveal.tsx`
+- `helpers/xmlEntities.spec.tsx`
+- `pages/admin.guides.module.css`
+- `pages/admin.guides.pageLayout.tsx`
+- `pages/admin.news.module.css`
+- `pages/admin.news.pageLayout.tsx`
+- `pages/admin.reports.module.css`
+- `pages/admin.reports.pageLayout.tsx`
+- `pages/auth.callback.module.css`
+- `pages/forgot-password.pageLayout.tsx`
+- `pages/how-it-works.pageLayout.tsx`
+- `pages/privacy.module.css`
+- `pages/privacy.pageLayout.tsx`
+- `pages/profile.module.css`
+- `pages/profile.pageLayout.tsx`
+- `pages/reset-password.pageLayout.tsx`
+- `pages/saved.module.css`
+- `pages/saved.pageLayout.tsx`
+- `pages/sign-in.module.css`
+- `pages/sign-in.pageLayout.tsx`
+- `pages/sign-up.module.css`
+- `pages/sign-up.pageLayout.tsx`
+- `pages/terms.module.css`
+- `pages/terms.pageLayout.tsx`
+- `static/__dev/dependencies.json`
+- `static/__dev/design-principles.md`
+- `static/__dev/native/android-manifest.xml`
+- `static/__dev/native/ios-info.plist`
+- `static/__dev/notes/mobile-build.md`
+- `static/__dev/scheduled-jobs.json`
+- `static/__dev/system-prompt.md`
+- `static/__dev/todos.md`
+- `static/manifest.json`
+- `static/robots.txt`
+- `static/sitemap.xml`
+
+## Backup-only files
+- None.
+
+## Next execution
+1. Recover missing files from Floot in small, verifiable batches, preserving exact file paths and contents.
+2. Prioritize project configuration/build manifest and route/page source + required styles/layouts; do not guess dependency versions.
+3. Re-run this comparison after each batch until the backup inventory matches.
+4. Only then perform clean install, typecheck, tests and production build.
+5. Keep Floot production and the existing Supabase project unchanged until independent deployment passes all release gates.
+
+## Explicit release safeguard
+Do not deploy this partial backup or switch production traffic. Imported opportunities remain pending/unverified; never auto-publish.
