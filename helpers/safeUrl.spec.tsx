@@ -10,6 +10,14 @@ describe("safePublicHttpsUrl", () => {
     expect(safePublicHttpsUrl("https://user:pass@careers.example.org/jobs")).toBeNull();
   });
 
+  it("rejects alternate numeric IPv4 spellings after URL parsing", () => {
+    // WHATWG URL parsing canonicalizes these legacy IPv4 forms to dotted decimal.
+    expect(safePublicHttpsUrl("https://2130706433/feed")).toBeNull();
+    expect(safePublicHttpsUrl("https://0x7f000001/feed")).toBeNull();
+    expect(safePublicHttpsUrl("https://0177.0.0.1/feed")).toBeNull();
+    expect(safePublicHttpsUrl("https://127.1/feed")).toBeNull();
+  });
+
   it("rejects local names, IP literals and overlong URLs", () => {
     expect(safePublicHttpsUrl("https://localhost/feed")).toBeNull();
     expect(safePublicHttpsUrl("https://localhost./feed")).toBeNull();
