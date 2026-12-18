@@ -1,20 +1,17 @@
 # Oportia source recovery gap report — 18 December 2026
 
 ## Scope and safety
-Read-only comparison of the current Floot source inventory against the GitHub backup `anelcah001/Oportia-` on its default branch. No production files, database rows, or deployment settings were changed.
+Read-only comparison of the current Floot source inventory against the GitHub backup `anelcah001/Oportia-` on its default branch. No production files, database rows, or deployment settings were changed by this inventory.
 
 - Floot project: `309dfd5d-2987-46f7-90a5-357c02fd3939`
 - Production URL: https://oportia.floot.app
 - Existing Supabase project: `cnmnhqeewmxyjcncmriu` (West EU / Ireland); preserve it.
 - Floot inventory paths parsed: 246
-- GitHub backup source files: 61
-- Missing from GitHub backup: 187
+- GitHub backup files: 76
+- Missing from GitHub backup: 173
+- Recovered in this session: 14 additional files (shared providers, theme/toast utilities, responsive hooks, push client and page layouts).
 
 ## Missing files
-The following files exist in the Floot source inventory but are not yet present in the GitHub backup:
-
-- `components/_globalContextProviders.module.css`
-- `components/_globalContextProviders.tsx`
 - `components/Accordion.example.module.css`
 - `components/Accordion.example.tsx`
 - `components/Accordion.module.css`
@@ -150,29 +147,17 @@ The following files exist in the Floot source inventory but are not yet present 
 - `helpers/deadline.spec.tsx`
 - `helpers/formatDate.spec.tsx`
 - `helpers/matching.spec.tsx`
-- `helpers/pushClient.tsx`
 - `helpers/readLimitedText.spec.tsx`
 - `helpers/reliefweb.spec.tsx`
 - `helpers/safeUrl.spec.tsx`
-- `helpers/themeMode.module.css`
 - `helpers/themeMode.spec.tsx`
-- `helpers/themeMode.tsx`
-- `helpers/toast.tsx`
 - `helpers/urlIdentity.spec.tsx`
-- `helpers/useCallbackRef.tsx`
 - `helpers/useDebounce.spec.tsx`
-- `helpers/useDebounce.tsx`
-- `helpers/useIsMobile.tsx`
 - `helpers/useMediaQuery.spec.tsx`
-- `helpers/useMediaQuery.tsx`
-- `helpers/useScrollReveal.tsx`
 - `helpers/xmlEntities.spec.tsx`
 - `pages/admin.guides.module.css`
-- `pages/admin.guides.pageLayout.tsx`
 - `pages/admin.news.module.css`
-- `pages/admin.news.pageLayout.tsx`
 - `pages/admin.reports.module.css`
-- `pages/admin.reports.pageLayout.tsx`
 - `pages/auth.callback.module.css`
 - `pages/forgot-password.pageLayout.tsx`
 - `pages/how-it-works.pageLayout.tsx`
@@ -204,12 +189,14 @@ The following files exist in the Floot source inventory but are not yet present 
 ## Backup-only files
 - None.
 
+## Interpretation
+The inventory includes example/demo files, page-layout wrappers, styles, developer metadata and static assets as well as runtime source. Some example files may not be required for a production build; the package manifest, lockfile and framework/build configuration still need exact recovery from the original project. Do not infer dependency versions.
+
 ## Next execution
-1. Recover missing files from Floot in small, verifiable batches, preserving exact file paths and contents.
-2. Prioritize project configuration/build manifest and route/page source + required styles/layouts; do not guess dependency versions.
-3. Re-run this comparison after each batch until the backup inventory matches.
-4. Only then perform clean install, typecheck, tests and production build.
-5. Keep Floot production and the existing Supabase project unchanged until independent deployment passes all release gates.
+1. Recover missing runtime components, route styles/layouts, helpers, static assets and project configuration in small verified batches.
+2. Re-run this comparison after each batch until all required production files are represented.
+3. Run clean install, typecheck, tests and production build only after the full manifest/configuration/source is recovered.
+4. Keep Floot production and the existing Supabase project unchanged until independent deployment passes all release gates.
 
 ## Explicit release safeguard
 Do not deploy this partial backup or switch production traffic. Imported opportunities remain pending/unverified; never auto-publish.
