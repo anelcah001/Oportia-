@@ -47,14 +47,17 @@ async function request(path: string, options: RequestOptions = {}) {
 export const supabase = {
   getSession: readSession,
   getOpportunities: (search = "", categoryId = "", offset = 0, pageSize = 60) => {
+    // Keep PostgREST range parameters valid even if a future caller supplies NaN or Infinity.
+    const safePageSize = Number.isFinite(pageSize) ? Math.max(1, Math.min(100, Math.floor(pageSize))) : 60;
+    const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
     const query: Record<string, string> = {
       select: "id,title,slug,organization,description,opportunity_type,country,location,eligibility,eligible_countries,benefits,funding_details,application_requirements,application_url,application_deadline,is_remote,is_featured,verification_status,source_url,category_id",
       publication_status: "eq.published",
       verification_status: "eq.verified",
       status: "eq.published",
       order: "application_deadline.asc.nullslast,created_at.desc,id.asc",
-      limit: String(Math.max(1, Math.min(100, Math.floor(pageSize)))),
-      offset: String(Math.max(0, Math.floor(offset))),
+      limit: String(safePageSize),
+      offset: String(safeOffset),
     };
     if (categoryId) query.category_id = `eq.${categoryId}`;
     if (search.trim()) { const term=search.trim().slice(0,80).replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim(); if(term)query.or = `(title.ilike.*${term}*,organization.ilike.*${term}*,description.ilike.*${term}*,country.ilike.*${term}*,opportunity_type.ilike.*${term}*)`; }
