@@ -1,7 +1,7 @@
 /** Format date-only database values as calendar dates without UTC timezone drift. */
 export function formatDisplayDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }, locale = "en"): string {
   if (!value) return "";
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   let date: Date;
   if (match) {
     const year = Number(match[1]);
