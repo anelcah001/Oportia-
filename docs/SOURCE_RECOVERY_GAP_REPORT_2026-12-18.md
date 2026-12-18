@@ -7,12 +7,13 @@ Read-only comparison of the current Floot source inventory against the GitHub ba
 - Production URL: https://oportia.floot.app
 - Existing Supabase project: `cnmnhqeewmxyjcncmriu` (West EU / Ireland); preserve it.
 - Floot inventory paths parsed: 245
-- GitHub backup files now present: 144 (verified from the current Git tree)
-- Remaining paths absent from GitHub: 101 (includes seeded UI examples and non-runtime/editor metadata; not all are required for a standalone deployment)
+- GitHub backup files now present: 145 (verified from the current Git tree)
+- Remaining paths absent from GitHub: 100 by raw count (includes seeded UI examples and non-runtime/editor metadata; not all are required for a standalone deployment)
 - Recovered before this continuation: 14 files (shared providers, theme/toast utilities, responsive hooks, push client and page layouts)
 - Recovered during this continuation: 68 additional source/test files, chiefly reusable UI components and their styles, plus helper specifications.
 - Important: the old baseline list below records the original gap and is historical; use the current counts above rather than treating every listed file as a production blocker.
 - Standalone build blocker: this repository still has no `package.json`, dependency lockfile, or CI workflow. No independent build/deploy has been performed.
+- Additional independent-work progress: added `docs/INDEPENDENT_BUILD_BLUEPRINT.md` with the recovered page map, API contracts, configuration contract and release gates; linked it from the README.
 - Floot action cap: the account reached its 100 daily build-action limit during this recovery; tool reported reset at 2026-12-19 08:00 UTC. This pauses further Floot reads/checks until reset; GitHub backup work remains available.
 
 ## Original baseline missing-file list (historical; not a current gap list)
