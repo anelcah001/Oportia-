@@ -34,12 +34,13 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 - Keep the existing Supabase Auth redirect allow-list intact until the replacement host URL is known; then add the new URL alongside the current production callback.
 - The current Supabase publishable key is a public browser key, not a service-role secret. Never add a service-role key to this repository or build environment.
 - Imported opportunities must remain pending/unverified. Only the existing human admin verification workflow may publish them.
-- The current build workflow is validation only. It uploads the `oportia-independent-dist` build artifact; it does not deploy or switch production traffic.
+- The default build workflow remains validation-only and uploads `oportia-independent-dist`.
+- A separate manual Cloudflare Pages preview workflow now runs the full test/build gates before deploying the `independent-runtime` branch to a preview branch of the `oportia` Pages project. It requires repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, plus a pre-created Pages project. It cannot run until those account-side prerequisites are supplied. It does not deploy to the production branch or switch live traffic.
 
 ## Next gates
 
 1. Complete outbound-fetch egress hardening. Discovery feeds are now restricted to the linked source's official hostname or approved API host, and enrichment is restricted to the linked source hostname. This reduces arbitrary-host SSRF exposure but does not pin DNS results or fully prevent DNS rebinding/private-IP answers.
-2. Connect a Vercel account or configure a free Cloudflare Pages project from this GitHub branch; verify the selected provider deploys the matching API adapters with the static build. No hosting account is connected and no independent deployment has been made yet.
+2. Create the Cloudflare Pages project `oportia` and configure the two repository Actions secrets; then run the manual preview workflow and verify that Cloudflare deploys the matching Pages Functions alongside the static build. No hosting account credentials are connected and no independent deployment has been made yet.
 3. Add the final host URL to Supabase Auth's allowed redirect URLs alongside the current production callback.
 4. Rebuild browser push using an Oportia-owned service worker and sender; the independent build now avoids registering Floot's managed worker and clearly reports that browser push is temporarily unavailable.
 5. Test sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project.
