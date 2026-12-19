@@ -4,6 +4,6 @@
     "types": ["vite/client"],
     "noEmit": true
   },
-  "include": ["functions/**/*.ts", "endpoints/**/*.ts", "helpers/**/*.tsx"],
+  "include": ["functions/**/*.ts", "api/**/*.ts", "endpoints/**/*.ts", "helpers/**/*.tsx"],
   "exclude": ["node_modules", "dist", "**/*.spec.tsx", "**/*.example.tsx"]
 }
