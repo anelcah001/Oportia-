@@ -9,7 +9,8 @@ This branch creates a standalone browser runtime around the recovered Oportia Re
 - Global React Query, theme, tooltip and toast providers retained from the source project.
 - Public PWA manifest and local Oportia icon; no manifest dependency on Floot's asset CDN.
 - Existing Supabase project retained. The browser client accepts `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, with the current public project values as fallbacks.
-- GitHub Actions workflow installs dependencies, type-checks and builds the application on pushes and pull requests.
+- GitHub Actions workflow uses the committed lockfile, type-checks the frontend and serverless handlers, and builds the application on pushes and pull requests.
+- Hosting adapters are prepared for both Cloudflare Pages Functions and Vercel Edge Functions; the browser's existing `/_api/*` calls are rewritten for Vercel.
 
 ## Source recovery
 
@@ -37,7 +38,7 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 ## Next gates
 
 1. Add and test a runtime-safe outbound-fetch egress guard; the current hostname-only URL validator does not prevent DNS rebinding or private-IP DNS answers.
-2. Configure a free Cloudflare Pages project from this GitHub branch and confirm the `functions/_api/` handlers are deployed with the static build.
+2. Connect a Vercel account or configure a free Cloudflare Pages project from this GitHub branch; verify the selected provider deploys the matching API adapters with the static build. No hosting account is connected and no independent deployment has been made yet.
 3. Add the final host URL to Supabase Auth's allowed redirect URLs alongside the current production callback.
 4. Rebuild browser push using an Oportia-owned service worker and sender; the independent build now avoids registering Floot's managed worker and clearly reports that browser push is temporarily unavailable.
 5. Test sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project.
