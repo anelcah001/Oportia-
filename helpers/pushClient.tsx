@@ -1,15 +1,7 @@
-import { VAPID_PUBLIC_KEY } from "./_publicConfigs";
 import { supabase } from "./supabase";
 import { toast } from "./toast";
 
 export const SHOW_NOTIFICATIONS_WHILE_APP_OPEN = true;
-
-function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
-}
 
 type NativePushSubscription =
   | { fcmToken: string; platform: string }
