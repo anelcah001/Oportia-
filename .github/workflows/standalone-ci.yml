@@ -48,6 +48,9 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      - name: Network safety tests
+        run: npm run test:network
+
       - name: Production build
         run: npm run build
 
