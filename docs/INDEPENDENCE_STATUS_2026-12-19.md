@@ -30,6 +30,9 @@ A fresh read-only inventory was compared with the GitHub default branch.
 - Floot's resource inventory separately reports a connected PostgreSQL resource exposed as `POSTGRESQL_DATABASE_CONNECTION_STRING`, plus push configuration. The resource listing alone does not prove that this Postgres connection is the same database as the Supabase project. Do not point Oportia at it or provision a replacement database without verifying its identity.
 - A Floot-generated project note claiming there is no database/sign-in conflicts with the concrete source integration and connected PostgreSQL resource. Treat it as a generic/stale setup note, not proof that Supabase is absent. Do not add Floot Auth or a Floot-managed database.
 - The discovery endpoint authenticates the caller against Supabase Auth and checks the profile role for admin access. Feed imports remain pending drafts; nothing is auto-published.
+- The existing Supabase project has been verified as `cnmnhqeewmxyjcncmriu` (Oportia, active/healthy, eu-west-1); the source's Supabase URL points to this same project.
+- RLS is enabled on all 11 checked core tables. The profile self-update policy is paired with two enabled SECURITY DEFINER triggers that reject role changes unless the caller is already an administrator; both trigger functions use an empty search_path. No role policy or data changes were made.
+- Supabase's security advisor reports one warning: leaked-password protection is disabled. Enable it in Supabase Auth password security before production. Table-level grants are broad, although RLS policies currently constrain row access; least-privilege grants should be considered in a separate tested migration.
 
 ## Standalone migration branch
 
@@ -71,7 +74,7 @@ These checks validate the standalone build and local HTTP behavior; they do not 
 
 1. Deploy the migration branch to an independent preview host.
 2. Configure the new host's environment and add its origin to Supabase Auth redirect allow-lists.
-3. Verify Supabase RLS and grants with anonymous, ordinary-member and administrator accounts.
+3. Complete live anonymous/member/admin access tests, review broad table-level grants, and enable Supabase leaked-password protection.
 4. Add server-side DNS resolution and connection pinning for outbound URL fetches; block private, loopback, link-local, metadata and unsafe redirect destinations.
 5. Replace the Floot push service worker/VAPID/delivery path before restoring notifications.
 6. Configure independent Android/iOS packaging and verify the app on physical devices.
