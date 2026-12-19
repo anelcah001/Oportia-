@@ -39,6 +39,6 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 1. Add and test a runtime-safe outbound-fetch egress guard; the current hostname-only URL validator does not prevent DNS rebinding or private-IP DNS answers.
 2. Configure a free Cloudflare Pages project from this GitHub branch and confirm the `functions/_api/` handlers are deployed with the static build.
 3. Add the final host URL to Supabase Auth's allowed redirect URLs alongside the current production callback.
-4. Replace or explicitly disable the remaining Floot-managed browser push service-worker dependency on the independent host.
+4. Rebuild browser push using an Oportia-owned service worker and sender; the independent build now avoids registering Floot's managed worker and clearly reports that browser push is temporarily unavailable.
 5. Test sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project.
 6. Switch traffic only after all gates pass.
