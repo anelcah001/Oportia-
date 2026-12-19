@@ -65,6 +65,6 @@ test("passes an allowed request to the API handler and returns its response", as
     return new Response("accepted", { status: 202, headers: { "content-type": "text/plain" } });
   });
   assert.equal(res.statusCode, 202);
-  assert.equal(res.body.toString(), "accepted");
+  assert.equal(new TextDecoder().decode(res.body), "accepted");
   assert.equal(res.headers["content-type"], "text/plain");
 });
