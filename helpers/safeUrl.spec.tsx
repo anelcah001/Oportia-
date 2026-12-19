@@ -27,4 +27,10 @@ describe("safePublicHttpsUrl", () => {
     expect(safePublicHttpsUrl("https://[::1]/feed")).toBeNull();
     expect(safePublicHttpsUrl("https://" + "a".repeat(2050) + ".org/feed")).toBeNull();
   });
+
+  it("rejects non-standard HTTPS ports to keep server fetches on the public web port", () => {
+    expect(safePublicHttpsUrl("https://careers.example.org:8443/jobs")).toBeNull();
+    expect(safePublicHttpsUrl("https://careers.example.org:8080/feed")).toBeNull();
+    expect(safePublicHttpsUrl("https://careers.example.org/jobs")).not.toBeNull();
+  });
 });
