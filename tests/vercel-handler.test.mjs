@@ -164,3 +164,33 @@ test("Vercel adapter marks authenticated API responses as non-cacheable", async 
   assert.equal(res.headers["cache-control"], "no-store, max-age=0");
   assert.equal(res.headers["x-content-type-options"], "nosniff");
 });
+
+import { readLimitedRequestText, RequestBodyTooLargeError } from "../helpers/readLimitedRequestText.ts";
+
+test("reads bounded request text and preserves Unicode", async () => {
+  const request = new Request("https://oportia.example/_api/discover", {
+    method: "POST",
+    body: JSON.stringify({ message: "Opportunity — scholarship 🌍" }),
+  });
+  assert.equal(await readLimitedRequestText(request), JSON.stringify({ message: "Opportunity — scholarship 🌍" }));
+});
+
+test("rejects chunked request bodies over the byte ceiling", async () => {
+  const request = new Request("https://oportia.example/_api/discover", {
+    method: "POST",
+    body: "x".repeat(1_048_577),
+  });
+  await assert.rejects(
+    readLimitedRequestText(request),
+    error => error instanceof RequestBodyTooLargeError && error.name === "RequestBodyTooLargeError",
+  );
+});
+
+test("rejects a declared oversized request before consuming its body", async () => {
+  const request = new Request("https://oportia.example/_api/discover", {
+    method: "POST",
+    headers: { "content-length": "1048577" },
+    body: "{}",
+  });
+  await assert.rejects(readLimitedRequestText(request), RequestBodyTooLargeError);
+});
