@@ -16,6 +16,10 @@ The GitHub Actions workflow has completed a successful clean install, frontend t
 
 Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; see `.env.example`. These are browser-visible public settings. Never put a service-role key or other privileged secret in frontend configuration.
 
+## Hosting security defaults
+
+Vercel and Cloudflare Pages configurations include baseline response headers: `nosniff`, clickjacking protection, a strict referrer policy, and disabled camera/microphone/geolocation permissions. These headers are defense-in-depth and do not replace server-side authorization, Supabase RLS, or outbound-fetch egress controls.
+
 ## Existing backend and data
 
 The runtime continues to use the existing Supabase project in West EU/Ireland:
