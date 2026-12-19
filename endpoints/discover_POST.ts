@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import { readLimitedRequestText, RequestBodyTooLargeError } from "../helpers/readLimitedRequestText";
 import { schema, OutputType } from "./discover_POST.schema";
 import { normalizeReliefWebResponse } from "../helpers/reliefweb";
 import { safePublicHttpsUrl } from "../helpers/safeUrl";
@@ -29,7 +30,7 @@ function safeFeedUrl(value: string) {
 
 export async function handle(request: Request) {
   try {
-    const input = schema.parse(superjson.parse(await request.text()));
+    const input = schema.parse(superjson.parse(await readLimitedRequestText(request)));
     const authorization = request.headers.get("Authorization") || "";
     if (!authorization.startsWith("Bearer ")) return new Response(superjson.stringify({ error: "Sign in as an Oportia administrator." }), { status: 401 });
     const headers = { apikey: SUPABASE_KEY, Authorization: authorization };
@@ -163,6 +164,6 @@ export async function handle(request: Request) {
     const result: OutputType = { inserted, skipped, invalid, sourceName: source.name, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${invalid} invalid entries skipped. Nothing was published.` };
     return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
-    return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: 400, headers: { "Content-Type": "application/json" } });
+    return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: error instanceof RequestBodyTooLargeError ? 413 : 400, headers: { "Content-Type": "application/json" } });
   }
 }
