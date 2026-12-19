@@ -1,10 +1,8 @@
 import { handle } from "../endpoints/discover_POST";
+import { runVercelWebHandler } from "../helpers/vercelHandler";
 
-export const config = { runtime: "edge" };
+export const config = { api: { bodyParser: false } };
 
-export default async function discover(request: Request): Promise<Response> {
-  if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
-  }
-  return handle(request);
+export default async function discover(req: any, res: any): Promise<void> {
+  return runVercelWebHandler(req, res, handle);
 }
