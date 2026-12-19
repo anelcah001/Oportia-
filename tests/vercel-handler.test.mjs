@@ -69,7 +69,7 @@ test("passes an allowed request to the API handler and returns its response", as
   assert.equal(res.headers["content-type"], "text/plain");
 });
 
-import { safePublicHttpsUrl } from "../helpers/safeUrl.tsx";
+import { safePublicHttpsUrl } from "../helpers/safeUrl.ts";
 
 test("accepts public HTTPS hostnames and normalizes host case", () => {
   const result = safePublicHttpsUrl("https://WWW.Example.org/opportunities");
