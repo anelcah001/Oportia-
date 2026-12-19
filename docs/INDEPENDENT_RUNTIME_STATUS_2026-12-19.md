@@ -26,15 +26,17 @@ Floot exposed the resolved application dependency map but not the original packa
 
 ## Validation status
 
-GitHub Actions run #102 (19 December 2026, commit a0c626b2a507fe24993fa11003b87d4b2d2305c2) completed successfully. The workflow passed npm clean install, frontend type-check, standalone runtime/API adapter tests, serverless API type-check, production bundle build, Pages fallback generation and build artifact upload.
+GitHub Actions run #118 (19 December 2026, commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully. The clean install, frontend type-check, runtime adapter tests, serverless-function type-check, production build, Pages fallback generation and artifact upload all passed. The runtime test suite reported 26 tests passed and zero failed, including URL validation, request-body limits, API security headers and adapter behaviour.
 
-The artifact is a build output, not a live deployment. This verifies the reproducible build scaffold, not production readiness.
+Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), was dispatched after the expanded test suite passed; its final result must be checked separately. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
 
 ## Existing Supabase verification
 
 The existing Supabase project was confirmed active and healthy in West EU. The public schema has 11 application tables, and RLS is enabled on all 11. A read-only policy review confirmed broad public-read restrictions for published/verified opportunities and published news, owner-scoped profile/member records, and administrative role checks. This was not an end-to-end authorization test. No Supabase Edge Functions currently exist.
 
 The Supabase security advisor reported one warning: leaked-password protection is disabled. No Auth setting, database policy or production data was changed during the audit.
+
+A read-only catalogue audit on 19 December 2026 found 19 configured source records (18 active), 468 opportunity records, 451 pending UN Careers imports, and zero opportunities both verified and published. Only two active sources currently have feed URLs configured; most active source records still require a validated feed/API or a documented manual collection process. These counts are an operational snapshot, not a claim that the pending records have been reviewed.
 
 ## Hosting and migration safeguards
 
@@ -44,12 +46,12 @@ The Supabase security advisor reported one warning: leaked-password protection i
 - The current Supabase publishable key is a public browser key, not a service-role secret. Never add a service-role key to this repository or build environment.
 - Imported opportunities must remain pending/unverified. Only the human admin verification workflow may publish them.
 - The default build workflow is validation-only and uploads oportia-independent-dist.
-- A separate manual Cloudflare Pages preview workflow deploys the independent-runtime branch to a preview branch of the oportia Pages project after running the full gates. It requires repository Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, plus a pre-created Pages project. Those account-side prerequisites are not connected here. It does not deploy to the production branch or switch live traffic.
+- Cloudflare Pages project `oportia` is configured, and the main Pages deployment workflow has successfully deployed the independent runtime to https://oportia-1zg.pages.dev. The repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured. The Pages deployment does not switch the Floot domain or alter Supabase Auth redirects.
 
 ## Remaining release blockers
 
 1. Outbound-fetch SSRF hardening: hostname allowlists reduce exposure but do not pin DNS results or fully prevent DNS rebinding/private-IP answers. Add deployment-level egress protection or robust DNS/IP validation with connection pinning before enabling public feed fetching on the new host.
-2. Cloudflare preview: create the Pages project oportia, configure the two repository Actions secrets, run the manual preview workflow, and verify Pages Functions and static assets.
+2. Deployment verification: confirm the latest main Pages deployment run and verify Pages Functions, static assets and critical routes on the live independent host.
 3. Supabase Auth redirects: add the final host URL to allowed redirect URLs alongside the current production callback after the preview URL is confirmed.
 4. Browser push: rebuild using an Oportia-owned service worker and sender. The independent build avoids registering Floot's managed worker and reports browser push as temporarily unavailable.
 5. End-to-end testing: verify sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project on mobile.
