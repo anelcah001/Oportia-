@@ -46,7 +46,8 @@ The branch now contains:
 - A pinned dependency manifest and committed npm lockfile.
 - Independent PWA manifest, icon and robots policy.
 - A portable multi-stage Dockerfile and a free Render preview blueprint.
-- CI checks for clean install, TypeScript, production build, HTTP smoke tests and Docker image build.
+- A DNS-pinned HTTPS fetch wrapper that validates all DNS answers, blocks private/reserved/cloud-metadata ranges, pins the connection to the checked IP and revalidates redirects; regression tests have been added and are awaiting CI.
+- CI checks for clean install, TypeScript, production build, HTTP smoke tests, Docker image build and Docker container startup.
 
 Source-export cleanup: 21 CSS files in the migration branch had stray line-number text appended to their source. Those lines have been removed; the live/main branch remains untouched.
 
@@ -75,7 +76,7 @@ These checks validate the standalone build and local HTTP behavior; they do not 
 1. Deploy the migration branch to an independent preview host.
 2. Configure the new host's environment and add its origin to Supabase Auth redirect allow-lists.
 3. Complete live anonymous/member/admin access tests, review broad table-level grants, and enable Supabase leaked-password protection.
-4. Add server-side DNS resolution and connection pinning for outbound URL fetches; block private, loopback, link-local, metadata and unsafe redirect destinations.
+4. Pass the new DNS-pinned outbound-fetch implementation and its regression tests in CI; add live redirect/DNS integration tests before public preview.
 5. Replace the Floot push service worker/VAPID/delivery path before restoring notifications.
 6. Configure independent Android/iOS packaging and verify the app on physical devices.
 7. Run end-to-end acceptance tests for registration, email confirmation, password reset, admin review, discovery imports, publishing safeguards, saved opportunities and applications.
