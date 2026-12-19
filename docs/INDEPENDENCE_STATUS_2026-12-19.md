@@ -57,7 +57,7 @@ Current standalone CI run:
 - Docker image build: passed.
 - npm audit during install: 0 reported vulnerabilities.
 
-A follow-up CI step is testing the built Docker container itself, not just the image build.
+The built Docker container was started in CI and passed health-check and sign-in-route smoke tests.
 
 These checks validate the standalone build and local HTTP behavior; they do not yet validate a deployed host, Supabase authentication redirects, RLS or mobile device behavior.
 
@@ -69,7 +69,7 @@ These checks validate the standalone build and local HTTP behavior; they do not 
 
 ## Remaining independence blockers
 
-1. Complete Docker runtime smoke tests and deploy the migration branch to an independent preview host.
+1. Deploy the migration branch to an independent preview host.
 2. Configure the new host's environment and add its origin to Supabase Auth redirect allow-lists.
 3. Verify Supabase RLS and grants with anonymous, ordinary-member and administrator accounts.
 4. Add server-side DNS resolution and connection pinning for outbound URL fetches; block private, loopback, link-local, metadata and unsafe redirect destinations.
