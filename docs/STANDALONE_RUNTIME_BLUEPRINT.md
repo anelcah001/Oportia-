@@ -28,8 +28,7 @@ Floot page naming uses dots as path separators and a dollar-prefixed segment as 
 | `pages/auth.callback.tsx` | `/auth/callback` |
 | `pages/forgot-password.tsx` | `/forgot-password` |
 | `pages/how-it-works.tsx` | `/how-it-works` |
-| `pages/member.tsx` | `/member` |
-| `pages/news.tsx` | `/news` |
+| | `pages/news.tsx` | `/news` |
 | `pages/opportunity.$opportunityId.tsx` | `/opportunity/:opportunityId` |
 | `pages/privacy.tsx` | `/privacy` |
 | `pages/profile.tsx` | `/profile` |
@@ -39,7 +38,7 @@ Floot page naming uses dots as path separators and a dollar-prefixed segment as 
 | `pages/sign-up.tsx` | `/sign-up` |
 | `pages/terms.tsx` | `/terms` |
 
-All existing `*.pageLayout.tsx` files export an empty array. The global wrapper currently lives in `components/_globalContextProviders.tsx`, not in per-route layouts.
+All existing `*.pageLayout.tsx` files export an empty array. The global wrapper currently lives in `components/_globalContextProviders.tsx`, not in per-route layouts. There is a `member.pageLayout.tsx` and stylesheet, but no `pages/member.tsx`; therefore no `/member` route is included in the standalone route table.
 
 ## 3. Global application providers
 
@@ -86,7 +85,7 @@ The source dependency map does not include a standalone bundler, Node server ada
 
 ## 6. Floot-specific functionality to replace
 
-- Push registration currently registers `/floot-push-sw.js`, uses the Floot-generated VAPID public key, and assumes the Floot push service-worker/native integration. This must be replaced with an independently hosted service worker and a push delivery service under Oportia's control, or disabled with a clear product decision. The existing `push_subscriptions` rows should not be deleted.
+- Push registration currently registers `/floot-push-sw.js`, uses the Floot-generated VAPID public key, and assumes the Floot push service-worker/native integration. This must be replaced with an independently hosted service worker and a push delivery service under Oportia's control, or disabled with a clear product decision. The standalone branch temporarily pauses profile push controls and does not mount Floot push listeners. The existing `push_subscriptions` rows should not be deleted.
 - Native notifications expect Capacitor/Firebase Messaging or Capacitor Push Notifications globals. An independent Android/iOS build needs its own Capacitor setup and the owner's Firebase/APNs credentials/configuration.
 - The current project preview, hosting, serverless endpoints and native packaging are Floot-hosted. The replacement must provide its own web hosting, API hosting, deployment pipeline and mobile packaging.
 
