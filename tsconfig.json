@@ -14,5 +14,6 @@
     "strict": false,
     "types": ["vite/client"]
   },
-  "include": ["src", "pages", "components", "helpers"]
+  "include": ["src", "pages", "components", "helpers"],
+  "exclude": ["node_modules", "dist", "**/*.spec.tsx", "**/*.example.tsx"]
 }
