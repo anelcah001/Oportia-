@@ -13,7 +13,8 @@
     "build": "tsc -p standalone/tsconfig.json && vite build --config standalone/vite.config.ts",
     "typecheck": "tsc --noEmit -p standalone/tsconfig.json",
     "start": "tsx server.ts",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:network": "tsx scripts/network-safety-test.ts"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.3",
@@ -56,7 +57,8 @@
     "sonner": "^2.0.1",
     "superjson": "2.2.2",
     "zod": "4.6.7",
-    "tsx": "4.23.16"
+    "tsx": "4.23.16",
+    "ipaddr.js": "2.2.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.2.0",
