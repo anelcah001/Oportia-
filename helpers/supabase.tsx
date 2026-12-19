@@ -1,4 +1,5 @@
 import { safePublicHttpsUrl } from "./safeUrl";
+import { canonicalUrlKey } from "./urlIdentity";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -145,12 +146,14 @@ export const supabase = {
     const source = safePublicHttpsUrl(values.source_url);
     if (!source) throw new Error("The official source must be a valid public HTTPS URL.");
     if (values.application_url && !safePublicHttpsUrl(values.application_url)) throw new Error("The application link must be a valid public HTTPS URL.");
-    const duplicate = await request("/rest/v1/opportunities", { query: { select:"id", canonical_url:`eq.${source.toString()}`, limit:"1" } });
+    const canonicalSource = canonicalUrlKey(source.toString());
+    if (!canonicalSource) throw new Error("The official source URL could not be normalized safely.");
+    const duplicate = await request("/rest/v1/opportunities", { query: { select:"id", canonical_url:"eq."+canonicalSource, limit:"1" } });
     if (Array.isArray(duplicate) && duplicate.length) throw new Error("A listing with this canonical source URL already exists. Review the existing record instead.");
     const payload = {
       ...values,
       source_url: source.toString(),
-      canonical_url: source.toString(),
+      canonical_url: canonicalSource,
       slug: `${values.title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,78) || "opportunity"}-${crypto.randomUUID().slice(0,8)}`,
       verification_status:"pending",
       status:"draft",
