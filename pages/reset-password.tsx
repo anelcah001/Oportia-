@@ -53,6 +53,7 @@ export default function ResetPasswordPage() {
           <Input type={showPassword ? "text" : "password"} required minLength={10} autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Enter it again" />
           <Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}<ArrowRight size={16} /></Button>
         </form>
+        <p className={styles.switch}>Remembered your password? <a href="/sign-in">Back to sign in</a></p>
         <div className={styles.secure}><KeyRound size={15} /> Your password is securely managed by Supabase.</div>
       </section>
     </main>
