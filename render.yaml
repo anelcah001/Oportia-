@@ -1,0 +1,17 @@
+# Independent preview only. Render's free web service sleeps after 15 minutes
+# without traffic and can take about a minute to wake. Do not use it as the
+# final production host without upgrading or selecting a more reliable host.
+services:
+  - type: web
+    name: oportia-standalone-preview
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: standalone-migration
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
