@@ -194,30 +194,10 @@ export async function subscribeToPush(): Promise<
   if (pushNotifications) {
     return subscribeNativeApns(pushNotifications);
   }
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
-  const registration = await navigator.serviceWorker.register("/floot-push-sw.js", {
-    scope: "/floot-push-sdk/",
-  });
-  if ((await Notification.requestPermission()) !== "granted") return null;
-  const applicationServerKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-  let subscription = await registration.pushManager.getSubscription();
-  if (subscription) {
-    const existingKey = subscription.options?.applicationServerKey;
-    const sameKey =
-      !!existingKey &&
-      new Uint8Array(existingKey).toString() === applicationServerKey.toString();
-    if (!sameKey) {
-      await subscription.unsubscribe();
-      subscription = null;
-    }
-  }
-  if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey,
-    });
-  }
-  return subscription.toJSON();
+  // Floot's web-push service worker is not part of the independent runtime.
+  // Keep native push support when a native messaging plugin is present; web
+  // push stays unavailable until Oportia's own worker and sender are deployed.
+  return null;
 }
 
 const pushStateHandlers = new Set<(enabled: boolean) => void>();
@@ -273,7 +253,12 @@ function isPushOptedIn(): boolean {
 
 export async function enablePush(): Promise<void> {
   const subscription = await subscribeToPush();
-  if (!subscription) return;
+  if (!subscription) {
+    if (!getFirebaseMessaging() && !getPushNotifications()) {
+      toast("Browser notifications are being reconnected on the independent Oportia build.");
+    }
+    return;
+  }
 
   const identity = subscriptionIdentity(subscription);
   const previousIdentity = readPushLocal(PUSH_IDENTITY_KEY);
