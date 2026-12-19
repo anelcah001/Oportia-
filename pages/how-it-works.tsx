@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpenCheck, Compass, ExternalLink, FileSearch, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Compass, FileSearch, ShieldCheck } from "lucide-react";
 import { Button } from "../components/Button";
 import { Badge } from "../components/Badge";
 import styles from "./how-it-works.module.css";
@@ -50,7 +50,7 @@ export default function HowItWorksPage() {
     <section className={styles.caution}>
       <h2>A useful guide, not a promise.</h2>
       <p>Verification means a listing has passed Oportia's review process. It does not mean that an organisation endorses Oportia, that an application will succeed, or that every detail will remain unchanged. Always confirm the latest information on the provider's official website before sharing documents, paying fees or applying.</p>
-      <a href="https://oportia.floot.app" target="_blank" rel="noreferrer">Visit Oportia <ExternalLink size={13}/></a>
+      <a href="/">Explore opportunities <ArrowRight size={13}/></a>
     </section>
 
     <footer className={styles.footer}><span>oportia<span className={styles.dot}>.</span></span><span>Discover. Verify. Apply.</span><Button onClick={()=>window.location.assign("/")}>Explore opportunities <ArrowRight size={15}/></Button></footer>
