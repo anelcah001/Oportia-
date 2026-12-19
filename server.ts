@@ -3,6 +3,10 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { handle as handleDiscover } from "./endpoints/discover_POST";
 import { handle as handleEnrich } from "./endpoints/enrich_POST";
+import { safeServerFetch } from "./helpers/safeServerFetch";
+
+// All outbound requests made by admin endpoints must use DNS-pinned HTTPS.
+globalThis.fetch = safeServerFetch as typeof fetch;
 
 const PORT = Number(process.env.PORT || 8787);
 const DIST = resolve(process.cwd(), "dist");
