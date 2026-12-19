@@ -17,6 +17,8 @@ This branch creates a standalone browser runtime around the recovered Oportia Re
 - Vercel adapter rejects non-POST requests and caps request bodies; Cloudflare Pages exposes POST handlers for the same endpoints.
 - Discovery is restricted to the linked source homepage or explicitly approved API hosts. Enrichment is restricted to the linked source hostname and refuses redirects.
 - Imported records remain draft and pending; discovery does not publish opportunities.
+- Admin manual intake creates private, unverified, unpublished opportunity drafts from official HTTPS source pages, with canonical-source duplicate detection and unique slugs. Manual intake does not bypass the existing human review queue.
+- The admin review workspace includes completeness and duplicate/expiry flags, editable details that remain pending, official-page enrichment suggestions for human review, four explicit verification checks, evidence URL capture, and separate verify/publish or reject/archive actions.
 
 ## Source recovery and dependency notes
 
@@ -28,7 +30,7 @@ Floot exposed the resolved application dependency map but not the original packa
 
 GitHub Actions run #118 (19 December 2026, commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully. The clean install, frontend type-check, runtime adapter tests, serverless-function type-check, production build, Pages fallback generation and artifact upload all passed. The runtime test suite reported 29 tests passed and zero failed, including URL validation, request-body limits, API security headers and adapter behaviour.
 
-Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), also completed successfully. After the deadline-filtering improvement, deployment #11 (50490209110) completed successfully as well. Browser verification of the deployed site confirmed the homepage, sign-in, sign-up, password-reset and signed-out admin-gate routes render without visible errors; no forms were submitted and no account or production data was changed. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
+Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), also completed successfully. After the deadline-filtering improvement, deployment #11 (50490209110) completed successfully. Deployment #12 (50513361359) also completed successfully and includes the manual admin opportunity-intake form. A post-deployment browser check confirmed the production admin gate renders cleanly without visible errors; the dashboard and intake form could not be inspected because the browser profile is not signed in to the Pages host. No forms were submitted and no account or production data was changed. Earlier browser verification confirmed the homepage, sign-in, sign-up and password-reset routes render without visible errors. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
 
 ## Existing Supabase verification
 
@@ -51,7 +53,7 @@ A read-only catalogue audit on 19 December 2026 found 19 configured source recor
 ## Remaining release blockers
 
 1. Outbound-fetch SSRF hardening: hostname allowlists reduce exposure but do not pin DNS results or fully prevent DNS rebinding/private-IP answers. Add deployment-level egress protection or robust DNS/IP validation with connection pinning before enabling public feed fetching on the new host.
-2. Deployment verification: confirm the latest main Pages deployment run and verify Pages Functions, static assets and critical routes on the live independent host.
+2. Deployment verification: deployment #12 is successful and the signed-out admin gate renders cleanly; still verify Pages Functions, authenticated admin UI, static assets and critical flows on the live independent host.
 3. Supabase Auth redirects: add the final host URL to allowed redirect URLs alongside the current production callback after the preview URL is confirmed.
 4. Browser push: rebuild using an Oportia-owned service worker and sender. The independent build avoids registering Floot's managed worker and reports browser push as temporarily unavailable.
 5. End-to-end testing: verify sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project on mobile.
