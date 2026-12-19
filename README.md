@@ -20,6 +20,10 @@ Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` 
 
 Vercel and Cloudflare Pages configurations include baseline response headers: `nosniff`, clickjacking protection, a strict referrer policy, and disabled camera/microphone/geolocation permissions. These headers are defense-in-depth and do not replace server-side authorization, Supabase RLS, or outbound-fetch egress controls.
 
+## Independent preview deployment
+
+A manual Cloudflare Pages preview workflow is prepared at `.github/workflows/cloudflare-preview.yml`. It deploys only the `independent-runtime` branch to the `oportia` Pages project; it does not change the current Floot production site. Before it can run, create the Cloudflare Pages project named `oportia` and add the repository Actions secrets `CLOUDFLARE_API_TOKEN` (Pages edit/deploy permissions) and `CLOUDFLARE_ACCOUNT_ID`. Then run **Actions → Oportia Cloudflare Pages preview → Run workflow**. The workflow repeats all quality gates before deployment. The preview deployment still requires Supabase Auth redirect allow-list configuration and end-to-end verification before any production cutover. Do not put credentials in source files.
+
 ## Existing backend and data
 
 The runtime continues to use the existing Supabase project in West EU/Ireland:
