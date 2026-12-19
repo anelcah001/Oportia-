@@ -24,21 +24,23 @@ Never commit Supabase service-role keys, database passwords, access tokens, priv
 
 ## Backup and migration status
 
-**Backup is partial; independent deployment is not ready.**
+**The source recovery and first standalone build are complete on a separate migration branch; independent deployment is not ready yet.**
 
-The current repository contains core pages, shared components, Supabase helper code, discovery/enrichment endpoints and supporting utilities. It does not yet contain the complete original project source. In particular, the required package manifest, lockfile, framework/build configuration and remaining application files still need to be recovered from the existing Floot project.
+The `standalone-migration` branch contains the Vite + React browser build, Node API adapter, pinned dependencies and lockfile, Docker image, PWA assets and Render preview blueprint. Its CI has passed clean installation, TypeScript checking, production bundling, HTTP smoke tests, Docker image build and Docker container startup. The live `main` branch and production Floot site remain unchanged. Review the [draft standalone extraction PR](https://github.com/anelcah001/Oportia-/pull/1); it is intentionally not merged.
 
-See the [19 December independence status](docs/INDEPENDENCE_STATUS_2026-12-19.md) for the latest verified inventory, architecture finding and remaining blockers. See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order. See the [independent build blueprint](docs/INDEPENDENT_BUILD_BLUEPRINT.md) for the recovered page map, API contracts, configuration requirements and release gates. See the [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md) for confirmed safeguards, deployment risks and required security acceptance tests. See the [matching rules](docs/MATCHING_RULES.md) for the personalised discovery scoring, country eligibility boundaries and regression coverage. See the [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md) for completed fixes, known limitations and acceptance tests. See the [discovery pagination test plan](docs/DISCOVERY_PAGINATION_TEST_PLAN.md) for page behavior and manual acceptance scenarios. The admin review client also rejects stale conditional edits instead of showing a false save-success state; this does not yet make approval/rejection atomic.
+The existing Supabase project has been verified and preserved. RLS is enabled on all 11 checked core tables, and two active security-definer triggers protect administrator role changes. Supabase's security advisor still warns that leaked-password protection is disabled. Device notifications are temporarily paused in the standalone branch pending replacement of Floot's push service.
+
+See the [19 December independence status](docs/INDEPENDENCE_STATUS_2026-12-19.md) for the latest verified inventory, build results, Supabase audit and remaining blockers. See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order. See the [independent build blueprint](docs/INDEPENDENT_BUILD_BLUEPRINT.md) for the recovered page map, API contracts, configuration requirements and release gates. See the [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md) for confirmed safeguards, deployment risks and required security acceptance tests. See the [matching rules](docs/MATCHING_RULES.md) for the personalised discovery scoring, country eligibility boundaries and regression coverage. See the [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md) for completed fixes, known limitations and acceptance tests. See the [discovery pagination test plan](docs/DISCOVERY_PAGINATION_TEST_PLAN.md) for page behavior and manual acceptance scenarios. The admin review client also rejects stale conditional edits instead of showing a false save-success state; this does not yet make approval/rejection atomic.
 
 ## Required release gates
 
-1. Recover and verify the complete original source inventory.
-2. Recover exact dependency versions, package manifest, lockfile and build configuration; do not guess them.
-3. Run a clean install, typecheck, tests and production build.
-4. Harden server-side URL fetches against private, loopback and link-local DNS targets and rebinds.
-5. Verify Supabase Row Level Security, administrator authorization and Auth redirect allow-list for the new domain.
-6. Test mobile layouts, registration, sign-in, saved items, applications, admin review, source discovery and publishing safeguards.
-7. Only after all checks pass, switch the public domain/traffic. Keep the existing production site available until then.
+1. Deploy the standalone migration branch to an independent preview host.
+2. Add the preview origin to Supabase Auth redirect allow-lists and test registration, email confirmation and password reset.
+3. Harden server-side URL fetching against private, loopback, link-local, metadata and DNS-rebinding targets.
+4. Complete anonymous/member/admin acceptance tests; enable leaked-password protection and review least-privilege table grants.
+5. Replace Floot push service-worker/VAPID delivery and restore notifications only after testing.
+6. Build and test independent Android/iOS packages on physical devices.
+7. Only after all checks pass, switch public traffic. Keep Floot production available for rollback.
 
 ## Operating rule
 
