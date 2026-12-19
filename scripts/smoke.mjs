@@ -1,13 +1,12 @@
 import { spawn } from "node:child_process";
 
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const port = "8787";
+const port = "18787";
 const base = `http://127.0.0.1:${port}`;
-const child = spawn(npm, ["start"], {
+const child = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "server.ts"], {
   stdio: "inherit",
-  shell: process.platform === "win32",
   env: { ...process.env, PORT: port },
 });
+const childExited = new Promise((resolve) => child.once("exit", resolve));
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -50,5 +49,6 @@ try {
 
   process.stdout.write("Standalone smoke checks passed.\n");
 } finally {
-  child.kill("SIGTERM");
+  if (!child.killed) child.kill("SIGTERM");
+  await Promise.race([childExited, new Promise((resolve) => setTimeout(resolve, 5000))]);
 }
