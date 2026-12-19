@@ -1,3 +1,5 @@
+import { secureApiResponse } from "./secureApiResponse.ts";
+
 type WebHandler = (request: Request) => Promise<Response>;
 
 const MAX_REQUEST_BODY_BYTES = 1_048_576;
@@ -54,7 +56,7 @@ export async function runVercelWebHandler(
     headers,
     body,
   });
-  const response = await handler(request);
+  const response = secureApiResponse(await handler(request));
   res.statusCode = response.status;
   response.headers.forEach((value, name) => res.setHeader(name, value));
   res.end(new Uint8Array(await response.arrayBuffer()));
