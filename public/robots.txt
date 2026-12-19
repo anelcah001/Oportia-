@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://anelcah001.github.io/Oportia-/sitemap.xml
