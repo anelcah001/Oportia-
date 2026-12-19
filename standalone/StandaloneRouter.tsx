@@ -10,7 +10,6 @@ import ApplicationsPage from "../pages/applications";
 import AuthCallbackPage from "../pages/auth.callback";
 import ForgotPasswordPage from "../pages/forgot-password";
 import HowItWorksPage from "../pages/how-it-works";
-import MemberPage from "../pages/member";
 import NewsPage from "../pages/news";
 import OpportunityPage from "../pages/opportunity.$opportunityId";
 import PrivacyPage from "../pages/privacy";
@@ -46,7 +45,6 @@ export function StandaloneRouter() {
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/member" element={<MemberPage />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/opportunity/:opportunityId" element={<OpportunityPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
