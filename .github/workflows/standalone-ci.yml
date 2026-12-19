@@ -53,3 +53,6 @@ jobs:
 
       - name: HTTP smoke tests
         run: npm run smoke
+
+      - name: Build deployment container
+        run: docker build -t oportia-standalone:test .
