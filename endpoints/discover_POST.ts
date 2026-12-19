@@ -6,6 +6,7 @@ import { safePublicHttpsUrl } from "../helpers/safeUrl";
 import { canonicalUrlKey } from "../helpers/urlIdentity";
 import { readLimitedText } from "../helpers/readLimitedText";
 import { decodeXmlEntities } from "../helpers/xmlEntities";
+import { isPastDeadlineDay } from "../helpers/discoveryDeadline";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -139,10 +140,11 @@ export async function handle(request: Request) {
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
     const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
-    let skipped = 0, invalid = 0;
+    let skipped = 0, invalid = 0, expired = 0;
     const rows: any[] = [];
     for (const entry of entries.slice(0, 500)) {
       const { title, itemLink, externalId } = entry;
+      if (isPastDeadlineDay(entry.deadline)) { expired++; continue; }
       if (!title || !itemLink || !safePublicHttpsUrl(itemLink) || !externalId) { invalid++; continue; }
       const urlKey=canonicalUrlKey(itemLink);
       if (knownIds.has(externalId) || (urlKey&&knownUrls.has(urlKey))) { skipped++; continue; }
@@ -161,7 +163,7 @@ export async function handle(request: Request) {
       inserted += rows.slice(index, index + 100).length;
     }
     await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}`, { method: "PATCH", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ last_checked_at: new Date().toISOString() }) });
-    const result: OutputType = { inserted, skipped, invalid, sourceName: source.name, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${invalid} invalid entries skipped. Nothing was published.` };
+    const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.` };
     return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: error instanceof RequestBodyTooLargeError ? 413 : 400, headers: { "Content-Type": "application/json" } });
