@@ -8,7 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root,
   plugins: [react()],
-  publicDir: false,
+  publicDir: resolve(root, "../public"),
   server: {
     host: "0.0.0.0",
     port: 5173,
