@@ -10,7 +10,7 @@ This branch creates a standalone browser runtime around the recovered Oportia Re
 - Public PWA manifest and local Oportia icon; no manifest dependency on Floot's asset CDN.
 - Existing Supabase project retained. The browser client accepts `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, with the current public project values as fallbacks.
 - GitHub Actions workflow uses the committed lockfile, type-checks the frontend and serverless handlers, and builds the application on pushes and pull requests.
-- Hosting adapters are prepared for both Cloudflare Pages Functions and Vercel Edge Functions; the browser's existing `/_api/*` calls are rewritten for Vercel.
+- Hosting adapters are prepared for both Cloudflare Pages Functions and Vercel Node.js Functions; the browser's existing `/_api/*` calls are rewritten for Vercel.
 
 ## Source recovery
 
