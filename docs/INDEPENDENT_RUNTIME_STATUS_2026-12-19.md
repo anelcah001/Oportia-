@@ -13,7 +13,7 @@ This branch creates a standalone browser runtime around the recovered Oportia Re
 - Hosting adapters are prepared for Cloudflare Pages Functions and Vercel Node.js Functions; browser /_api/* calls are rewritten for Vercel.
 - Baseline browser security headers are configured for both supported hosting targets.
 - Authenticated discovery/enrichment API responses receive private no-store and security headers through both hosting adapters.
-- Discovery and enrichment endpoints use a shared 1 MiB byte-limited request reader, including streamed-byte checks and HTTP 413 handling.
+- Discovery and enrichment endpoints use a shared 1 MiB byte-limited request reader, including streamed-byte checks and HTTP 413 handling. Discovery now skips feed entries whose deadline calendar day has passed, while preserving entries with no deadline or today's deadline for human review.
 - Vercel adapter rejects non-POST requests and caps request bodies; Cloudflare Pages exposes POST handlers for the same endpoints.
 - Discovery is restricted to the linked source homepage or explicitly approved API hosts. Enrichment is restricted to the linked source hostname and refuses redirects.
 - Imported records remain draft and pending; discovery does not publish opportunities.
@@ -26,9 +26,9 @@ Floot exposed the resolved application dependency map but not the original packa
 
 ## Validation status
 
-GitHub Actions run #118 (19 December 2026, commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully. The clean install, frontend type-check, runtime adapter tests, serverless-function type-check, production build, Pages fallback generation and artifact upload all passed. The runtime test suite reported 26 tests passed and zero failed, including URL validation, request-body limits, API security headers and adapter behaviour.
+GitHub Actions run #118 (19 December 2026, commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully. The clean install, frontend type-check, runtime adapter tests, serverless-function type-check, production build, Pages fallback generation and artifact upload all passed. The runtime test suite reported 29 tests passed and zero failed, including URL validation, request-body limits, API security headers and adapter behaviour.
 
-Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), also completed successfully. Browser verification of the deployed site confirmed the homepage, sign-in, sign-up, password-reset and signed-out admin-gate routes render without visible errors; no forms were submitted and no account or production data was changed. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
+Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), also completed successfully. After the deadline-filtering improvement, deployment #11 (50490209110) completed successfully as well. Browser verification of the deployed site confirmed the homepage, sign-in, sign-up, password-reset and signed-out admin-gate routes render without visible errors; no forms were submitted and no account or production data was changed. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
 
 ## Existing Supabase verification
 
@@ -36,7 +36,7 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 
 The Supabase security advisor reported one warning: leaked-password protection is disabled. No Auth setting, database policy or production data was changed during the audit.
 
-A read-only catalogue audit on 19 December 2026 found 19 configured source records (18 active), 468 opportunity records, 451 pending UN Careers imports, and zero opportunities both verified and published. Only two active sources currently have feed URLs configured; most active source records still require a validated feed/API or a documented manual collection process. These counts are an operational snapshot, not a claim that the pending records have been reviewed.
+A read-only catalogue audit on 19 December 2026 found 19 configured source records (18 active), 468 opportunity records, 451 pending UN Careers imports, and zero opportunities both verified and published. Only two active sources currently have feed URLs configured; most active source records still require a validated feed/API or a documented manual collection process. All 468 records currently lack populated eligibility and application-requirements fields; 349 have a past deadline and 17 lack an application URL. These counts are an operational snapshot, not a claim that the pending records have been reviewed. A new discovery guard now skips expired feed entries before insertion and reports the skipped count; it does not rewrite or archive the existing records.
 
 ## Hosting and migration safeguards
 
