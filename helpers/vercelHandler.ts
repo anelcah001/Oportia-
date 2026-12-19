@@ -1,5 +1,7 @@
 type WebHandler = (request: Request) => Promise<Response>;
 
+const MAX_REQUEST_BODY_BYTES = 1_048_576;
+
 export async function runVercelWebHandler(
   req: any,
   res: any,
@@ -12,11 +14,27 @@ export async function runVercelWebHandler(
     return;
   }
 
-  const chunks: Uint8Array[] = [];
-  for await (const chunk of req) {
-    chunks.push(typeof chunk === "string" ? new TextEncoder().encode(chunk) : new Uint8Array(chunk));
+  const declaredLength = Number(req.headers?.["content-length"]);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BODY_BYTES) {
+    res.statusCode = 413;
+    res.end("Request body too large");
+    return;
   }
-  const size = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const bytes = typeof chunk === "string" ? new TextEncoder().encode(chunk) : new Uint8Array(chunk);
+    size += bytes.byteLength;
+    if (size > MAX_REQUEST_BODY_BYTES) {
+      req.resume?.();
+      res.statusCode = 413;
+      res.end("Request body too large");
+      return;
+    }
+    chunks.push(bytes);
+  }
+
   const body = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
