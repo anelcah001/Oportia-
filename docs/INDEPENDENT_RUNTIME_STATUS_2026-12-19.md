@@ -13,6 +13,7 @@ This branch creates a standalone browser runtime around the recovered Oportia Re
 - Hosting adapters are prepared for both Cloudflare Pages Functions and Vercel Node.js Functions; the browser's existing `/_api/*` calls are rewritten for Vercel.
 - Baseline browser security headers are configured for both supported hosting targets: MIME sniffing disabled, framing denied, restrictive referrer policy, and camera/microphone/geolocation disabled.
 - Authenticated discovery/enrichment API responses now receive `Cache-Control: no-store`, `Pragma: no-cache`, MIME-sniffing and framing protections, a no-referrer policy, and same-origin resource policy through both Cloudflare and Vercel adapters. Regression tests cover payload preservation and cache/security headers.
+- Both discovery and enrichment endpoints now read incoming request bodies through a shared 1 MiB byte-limited reader. It checks declared lengths and actual streamed bytes, returning HTTP 413 for oversized bodies; tests cover Unicode payloads and oversized requests.
 
 ## Source recovery
 
