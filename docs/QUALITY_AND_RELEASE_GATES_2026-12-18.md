@@ -11,7 +11,7 @@
 - Independent runtime has a reproducible npm lockfile, Vite/React build, frontend type-check, runtime adapter tests, serverless type-check, Pages fallback and artifact upload.
 - Serverless API adapters reject non-POST methods, enforce a 1 MiB incoming body ceiling, and add private no-store/security response headers. Endpoint-level streamed body checks also protect direct handler use.
 - Feed discovery is restricted to the linked official source hostname or explicitly approved API hosts. Enrichment is restricted to the linked official source hostname and does not follow redirects.
-- Latest independent CI run #118 (commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully: 26 runtime tests passed, zero failed; frontend and serverless type-checks and production build also passed. Cloudflare Pages main deployment #9 succeeded at https://oportia-1zg.pages.dev.
+- Latest independent CI run #118 (commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully: 26 runtime tests passed, zero failed; frontend and serverless type-checks and production build also passed. Cloudflare Pages main deployments #9 and #10 succeeded at https://oportia-1zg.pages.dev. Browser checks passed for the homepage, sign-in, sign-up, password reset and signed-out admin gate; no forms or production data were changed.
 
 ## Confirmed product contracts
 
