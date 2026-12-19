@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/_api/discover", "destination": "/api/discover" },
+    { "source": "/_api/enrich", "destination": "/api/enrich" }
+  ]
+}
