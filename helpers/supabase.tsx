@@ -143,18 +143,40 @@ export const supabase = {
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
   createAdminOpportunity: async (values: { title:string; organization:string; description:string; opportunity_type:string; country:string|null; location:string|null; eligibility:string|null; application_requirements:string|null; benefits:string|null; application_url:string|null; application_deadline:string|null; source_url:string; created_by:string }) => {
-    const source = safePublicHttpsUrl(values.source_url);
+    const session = readSession();
+    if (!session?.user?.id || session.user.id !== values.created_by) throw new Error("Your administrator session is missing or has changed. Sign in again before creating a draft.");
+    const title = values.title.trim();
+    const organization = values.organization.trim();
+    const description = values.description.trim();
+    if (!title || title.length > 220) throw new Error("Enter an opportunity title of 1–220 characters.");
+    if (!organization || organization.length > 180) throw new Error("Enter an organisation name of 1–180 characters.");
+    if (!description || description.length > 20000) throw new Error("Enter a description of 1–20,000 characters.");
+    if (values.opportunity_type.length > 100) throw new Error("Opportunity type must be 100 characters or fewer.");
+    for (const [label, value] of [["Eligibility", values.eligibility], ["Application requirements", values.application_requirements], ["Benefits / funding", values.benefits]] as const) {
+      if (value && value.length > 12000) throw new Error(label + " must be 12,000 characters or fewer.");
+    }
+    const source = safePublicHttpsUrl(values.source_url.trim());
     if (!source) throw new Error("The official source must be a valid public HTTPS URL.");
-    if (values.application_url && !safePublicHttpsUrl(values.application_url)) throw new Error("The application link must be a valid public HTTPS URL.");
+    const application = values.application_url?.trim() ? safePublicHttpsUrl(values.application_url.trim()) : null;
+    if (values.application_url?.trim() && !application) throw new Error("The application link must be a valid public HTTPS URL.");
     const canonicalSource = canonicalUrlKey(source.toString());
     if (!canonicalSource) throw new Error("The official source URL could not be normalized safely.");
     const duplicate = await request("/rest/v1/opportunities", { query: { select:"id", canonical_url:"eq."+canonicalSource, limit:"1" } });
     if (Array.isArray(duplicate) && duplicate.length) throw new Error("A listing with this canonical source URL already exists. Review the existing record instead.");
     const payload = {
-      ...values,
-      source_url: source.toString(),
-      canonical_url: canonicalSource,
-      slug: `${values.title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,78) || "opportunity"}-${crypto.randomUUID().slice(0,8)}`,
+      title, organization, description,
+      opportunity_type:values.opportunity_type.trim() || "Opportunity",
+      country:values.country?.trim() || null,
+      location:values.location?.trim() || null,
+      eligibility:values.eligibility?.trim() || null,
+      application_requirements:values.application_requirements?.trim() || null,
+      benefits:values.benefits?.trim() || null,
+      application_url:application?.toString() || null,
+      application_deadline:values.application_deadline,
+      created_by:session.user.id,
+      source_url:source.toString(),
+      canonical_url:canonicalSource,
+      slug: `${title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,78) || "opportunity"}-${crypto.randomUUID().slice(0,8)}`,
       verification_status:"pending",
       status:"draft",
       publication_status:"draft",
