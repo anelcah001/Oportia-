@@ -34,7 +34,7 @@ export function validateResolvedAddresses(addresses: Array<{ address: string; fa
   return [...addresses].sort((a, b) => a.family === b.family ? 0 : a.family === 4 ? -1 : 1);
 }
 
-function validateOutboundUrl(url: URL): string {
+export function validateOutboundUrl(url: URL): string {
   if (url.protocol !== "https:" || url.username || url.password) {
     throw new Error("Outbound requests are restricted to public HTTPS URLs.");
   }
@@ -58,12 +58,17 @@ async function resolvePinnedPublicAddress(host: string) {
 }
 
 function pinnedLookup(host: string, address: { address: string; family: number }) {
-  return (requestedHost: string, options: any, callback: (...args: any[]) => void) => {
+  return (requestedHost: string, optionsOrCallback: any, callbackMaybe?: (...args: any[]) => void) => {
+    const options = typeof optionsOrCallback === "object" && optionsOrCallback !== null
+      ? optionsOrCallback
+      : {};
+    const callback = typeof optionsOrCallback === "function" ? optionsOrCallback : callbackMaybe;
+    if (!callback) return;
     if (requestedHost.toLowerCase().replace(/\.$/, "") !== host) {
       callback(new Error("Outbound DNS pin mismatch."));
       return;
     }
-    if (options?.all) {
+    if (options.all) {
       callback(null, [{ address: address.address, family: address.family }]);
       return;
     }
