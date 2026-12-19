@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isPublicIp, validateResolvedAddresses } from "../helpers/safeServerFetch";
+import { isPublicIp, validateOutboundUrl, validateResolvedAddresses } from "../helpers/safeServerFetch";
 
 const publicAddresses = [
   "8.8.8.8",
@@ -41,6 +41,13 @@ for (const address of blockedAddresses) {
 }
 
 assert.deepEqual(validateResolvedAddresses([{ address: "8.8.8.8", family: 4 }, { address: "2606:4700:4700::1111", family: 6 }])[0].address, "8.8.8.8");
+assert.equal(validateOutboundUrl(new URL("https://example.com/feed.xml")), "example.com");
+assert.throws(() => validateOutboundUrl(new URL("http://example.com/feed.xml")), /public HTTPS/);
+assert.throws(() => validateOutboundUrl(new URL("https://127.0.0.1/feed.xml")), /named public host/);
+assert.throws(() => validateOutboundUrl(new URL("https://localhost/feed.xml")), /named public host/);
+assert.throws(() => validateOutboundUrl(new URL("https://example.com:8443/feed.xml")), /standard port/);
+assert.throws(() => validateOutboundUrl(new URL("https://metadata.google.internal/feed.xml")), /Private and local hostnames/);
+assert.throws(() => validateOutboundUrl(new URL("https://user:pass@example.com/feed.xml")), /public HTTPS/);
 assert.throws(() => validateResolvedAddresses([
   { address: "8.8.8.8", family: 4 },
   { address: "127.0.0.1", family: 4 },
