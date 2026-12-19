@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isPublicIp } from "../helpers/safeServerFetch";
+import { isPublicIp, validateResolvedAddresses } from "../helpers/safeServerFetch";
 
 const publicAddresses = [
   "8.8.8.8",
@@ -14,6 +14,7 @@ const blockedAddresses = [
   "100.64.0.1",
   "127.0.0.1",
   "169.254.169.254",
+  "168.63.129.16",
   "172.16.0.1",
   "192.0.2.1",
   "192.168.1.1",
@@ -25,6 +26,8 @@ const blockedAddresses = [
   "::1",
   "::ffff:127.0.0.1",
   "2001:db8::1",
+  "64:ff9b::a9fe:a9fe",
+  "64:ff9b:1::a9fe:a9fe",
   "fc00::1",
   "fe80::1",
   "ff02::1",
@@ -36,5 +39,11 @@ for (const address of publicAddresses) {
 for (const address of blockedAddresses) {
   assert.equal(isPublicIp(address), false, `Expected non-public address to be blocked: ${address}`);
 }
+
+assert.deepEqual(validateResolvedAddresses([{ address: "8.8.8.8", family: 4 }, { address: "2606:4700:4700::1111", family: 6 }])[0].address, "8.8.8.8");
+assert.throws(() => validateResolvedAddresses([
+  { address: "8.8.8.8", family: 4 },
+  { address: "127.0.0.1", family: 4 },
+]), /non-public IP address/);
 
 process.stdout.write(`Network address checks passed (${publicAddresses.length} public, ${blockedAddresses.length} blocked).\n`);
