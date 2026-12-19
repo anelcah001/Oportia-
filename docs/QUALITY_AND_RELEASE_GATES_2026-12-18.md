@@ -11,7 +11,7 @@
 - Independent runtime has a reproducible npm lockfile, Vite/React build, frontend type-check, runtime adapter tests, serverless type-check, Pages fallback and artifact upload.
 - Serverless API adapters reject non-POST methods, enforce a 1 MiB incoming body ceiling, and add private no-store/security response headers. Endpoint-level streamed body checks also protect direct handler use.
 - Feed discovery is restricted to the linked official source hostname or explicitly approved API hosts. Enrichment is restricted to the linked official source hostname and does not follow redirects.
-- Latest independent CI run #102 (commit a0c626b) completed successfully, including clean install, type-checks, runtime tests, production build, Pages fallback and artifact upload.
+- Latest independent CI run #118 (commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully: 26 runtime tests passed, zero failed; frontend and serverless type-checks and production build also passed. Cloudflare Pages main deployment #9 succeeded at https://oportia-1zg.pages.dev.
 
 ## Confirmed product contracts
 
@@ -22,14 +22,14 @@
 5. Saved opportunities may outlive their public listing; the UI communicates that state instead of claiming a stale listing is verified.
 6. The independent runtime reuses the existing Supabase project. The existing Floot production site remains authoritative until the replacement passes release gates.
 
-## Risks and known product limitations
+## Current source-catalogue snapshot (19 December 2026)\n\nA read-only audit found 19 source records (18 active), 468 opportunity records, 451 pending UN Careers imports, and zero verified-and-published opportunities. Only two active sources have feed URLs configured. Source coverage work must validate official feed/API access and keep all new imports private until a human checks the original listing, deadline, eligibility and application route.\n\n## Risks and known product limitations
 
 - Client-side type, country, availability and personalised-match filters operate on records loaded so far; the interface discloses this.
 - Admin approval/rejection currently uses separate REST operations. A verification log can exist without a successful listing update if a concurrent review or policy failure occurs. A transactional database RPC is a future improvement after schema and RLS are reviewed.
 - URL syntax and hostname allowlists reduce arbitrary-host SSRF exposure, but do not pin DNS results or prevent a public-looking hostname from resolving to a private address. Deployment-level egress controls or DNS/IP validation with connection pinning remain a release blocker.
 - A read-only review of the existing Supabase project found RLS enabled on all 11 application tables and reviewed broad policy boundaries. This is not a substitute for end-to-end role and ownership tests against the deployed application.
 - Supabase security advisor reported leaked-password protection disabled. This setting has not been changed.
-- No independent hosting deployment or production cutover has been made. The Cloudflare preview workflow requires a pre-created Pages project plus repository Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+- The independent runtime is deployed to Cloudflare Pages at https://oportia-1zg.pages.dev. The Floot domain remains the established production URL; custom-domain cutover and full end-to-end acceptance are still pending.
 - Supabase Auth redirect allow-list must be updated only after the preview/production host URL is known. Browser push needs an Oportia-owned service worker and sender.
 
 ## Acceptance tests before release
