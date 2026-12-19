@@ -30,6 +30,10 @@ The current repository contains core pages, shared components, Supabase helper c
 
 See [the independence audit](docs/INDEPENDENCE_AUDIT_2026-12-17.md) for the reviewed architecture, risks and execution order. See the [independent build blueprint](docs/INDEPENDENT_BUILD_BLUEPRINT.md) for the recovered page map, API contracts, configuration requirements and release gates. See the [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md) for confirmed safeguards, deployment risks and required security acceptance tests. See the [matching rules](docs/MATCHING_RULES.md) for the personalised discovery scoring, country eligibility boundaries and regression coverage. See the [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md) for completed fixes, known limitations and acceptance tests. See the [discovery pagination test plan](docs/DISCOVERY_PAGINATION_TEST_PLAN.md) for page behavior and manual acceptance scenarios. The admin review client also rejects stale conditional edits instead of showing a false save-success state; this does not yet make approval/rejection atomic.
 
+## Independent runtime
+
+A standalone Vite + React runtime and GitHub Actions build workflow are being assembled on the `independent-runtime` branch. See [the migration status and remaining release gates](docs/INDEPENDENT_RUNTIME_STATUS_2026-12-19.md). This branch is not production-ready until its clean install, lockfile, typecheck, build, API migration and Supabase redirect tests pass.
+
 ## Required release gates
 
 1. Recover and verify the complete original source inventory.
