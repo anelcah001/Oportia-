@@ -14,9 +14,15 @@ export async function handle(request:Request){
   const auth=await fetch(SUPABASE_URL+"/auth/v1/user",{headers});if(!auth.ok)return new Response(superjson.stringify({error:"Session expired. Sign in again."}),{status:401});
   const user=await auth.json();const pr=await fetch(SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(user.id)+"&select=role&limit=1",{headers});const profiles=pr.ok?await pr.json():[];
   if(profiles[0]?.role!=="admin")return new Response(superjson.stringify({error:"Administrator access required."}),{status:403});
-  const rr=await fetch(SUPABASE_URL+"/rest/v1/opportunities?id=eq."+input.opportunityId+"&verification_status=eq.pending&select=id,title,application_url,source_url,canonical_url&limit=1",{headers});
+  const rr=await fetch(SUPABASE_URL+"/rest/v1/opportunities?id=eq."+input.opportunityId+"&verification_status=eq.pending&select=id,title,application_url,source_url,canonical_url,source_id&limit=1",{headers});
   if(!rr.ok)throw new Error("Could not load pending opportunity.");const rows=await rr.json();if(!rows[0])throw new Error("This record is no longer pending review.");
-  const target=safePublicHttpsUrl(rows[0].application_url||rows[0].source_url||rows[0].canonical_url||"");if(!target)throw new Error("Only public HTTPS pages on named public hosts can be analyzed.");
+  if(!rows[0].source_id)throw new Error("This opportunity has no linked official source; review it manually.");
+  const sourceResponse=await fetch(SUPABASE_URL+"/rest/v1/oportia_sources?id=eq."+encodeURIComponent(rows[0].source_id)+"&select=url&limit=1",{headers});
+  if(!sourceResponse.ok)throw new Error("Could not confirm the official source homepage.");
+  const sourceRows=await sourceResponse.json();
+  const officialHome=safePublicHttpsUrl(sourceRows[0]?.url||"");
+  const target=safePublicHttpsUrl(rows[0].source_url||rows[0].application_url||rows[0].canonical_url||"");
+  if(!officialHome||!target||target.hostname!==officialHome.hostname)throw new Error("For safety, page analysis is limited to the official source's own hostname. Review other application domains manually.");
   const response=await fetch(target,{redirect:"manual",headers:{"User-Agent":"OportiaOfficialPageReview/1.0",Accept:"text/html"},signal:AbortSignal.timeout(10000)});
   if(response.status>=300&&response.status<400)throw new Error("This page redirects. Open it manually and confirm the destination before analysis.");
   if(!response.ok)throw new Error("Official page returned HTTP "+response.status+".");
