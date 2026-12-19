@@ -151,7 +151,7 @@ export const supabase = {
       ...values,
       source_url: source.toString(),
       canonical_url: source.toString(),
-      slug: values.title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90) || null,
+      slug: `${values.title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,78) || "opportunity"}-${crypto.randomUUID().slice(0,8)}`,
       verification_status:"pending",
       status:"draft",
       publication_status:"draft",
