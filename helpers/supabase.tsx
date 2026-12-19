@@ -1,7 +1,7 @@
 import { safePublicHttpsUrl } from "./safeUrl";
 
-const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://cnmnhqeewmxyjcncmriu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
 const SESSION_KEY = "oportia.auth.session";
 
 type RequestOptions = RequestInit & { query?: Record<string, string> };
