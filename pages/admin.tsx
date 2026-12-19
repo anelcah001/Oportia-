@@ -53,6 +53,9 @@ export default function AdminPage(){
   const [savingReliefWeb,setSavingReliefWeb]=useState(false);
   const [editing,setEditing]=useState({organization:"",opportunity_type:"",description:"",application_url:"",eligibility:"",application_requirements:"",benefits:"",eligible_countries:""});
   const [savingDetails,setSavingDetails]=useState(false);
+  const [manualSaving,setManualSaving]=useState(false);
+  const [manualOpen,setManualOpen]=useState(true);
+  const [manual,setManual]=useState({title:"",organization:"",opportunity_type:"Scholarship",source_url:"",application_url:"",description:"",country:"",location:"",application_deadline:"",eligibility:"",application_requirements:"",benefits:""});
   const [enriching,setEnriching]=useState(false);
   const [suggestions,setSuggestions]=useState<EnrichmentResult|null>(null);
   const current=items.find(item=>item.id===selected)||items[0];
@@ -87,6 +90,27 @@ export default function AdminPage(){
   useEffect(()=>{if(current)setEditing({organization:current.organization||"",opportunity_type:current.opportunity_type||"",description:current.description||"",application_url:current.application_url||"",eligibility:current.eligibility||"",application_requirements:current.application_requirements||"",benefits:current.benefits||"",eligible_countries:(current.eligible_countries||[]).join(", ")});},[current?.id]);
   function choose(item:Opportunity){setSelected(item.id);setEvidence(item.source_url||item.canonical_url||"");setNotes("");setChecks({source:false,deadline:false,eligibility:false,requirements:false});setEditing({organization:item.organization||"",opportunity_type:item.opportunity_type||"",description:item.description||"",application_url:item.application_url||"",eligibility:item.eligibility||"",application_requirements:item.application_requirements||"",benefits:item.benefits||"",eligible_countries:(item.eligible_countries||[]).join(", ")});}
   async function saveDetails(){if(!current)return;setSavingDetails(true);try{await supabase.updateAdminOpportunity(current.id,{organization:editing.organization.trim(),opportunity_type:editing.opportunity_type.trim()||"Opportunity",description:editing.description.trim()||null,application_url:editing.application_url.trim()||null,eligibility:editing.eligibility.trim()||null,application_requirements:editing.application_requirements.trim()||null,benefits:editing.benefits.trim()||null,eligible_countries:editing.eligible_countries.split(",").map(v=>v.trim()).filter(Boolean)});toast("Opportunity details saved. It remains pending and private.");await refetch();}catch(e){toast.error((e as Error).message);}finally{setSavingDetails(false);}}
+  async function createManualDraft(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(!session?.user?.id)return;
+    if(!safePublicHttpsUrl(manual.source_url.trim())){toast.error("Enter the official opportunity page using a valid public HTTPS URL.");return;}
+    if(manual.application_url.trim()&&!safePublicHttpsUrl(manual.application_url.trim())){toast.error("The application URL must be a valid public HTTPS URL.");return;}
+    setManualSaving(true);
+    try{
+      await supabase.createAdminOpportunity({
+        title:manual.title.trim(),organization:manual.organization.trim(),description:manual.description.trim(),
+        opportunity_type:manual.opportunity_type.trim()||"Opportunity",country:manual.country.trim()||null,
+        location:manual.location.trim()||null,eligibility:manual.eligibility.trim()||null,
+        application_requirements:manual.application_requirements.trim()||null,benefits:manual.benefits.trim()||null,
+        application_url:manual.application_url.trim()||null,
+        application_deadline:manual.application_deadline?new Date(manual.application_deadline+"T23:59:59.000Z").toISOString():null,
+        source_url:manual.source_url.trim(),created_by:session.user.id
+      });
+      setManual({title:"",organization:"",opportunity_type:"Scholarship",source_url:"",application_url:"",description:"",country:"",location:"",application_deadline:"",eligibility:"",application_requirements:"",benefits:""});
+      toast("Private draft created. It has not been verified or published.");
+      await refetch();
+    }catch(error){toast.error((error as Error).message);}finally{setManualSaving(false);}
+  }
   async function analyzeOfficialPage(){if(!current||!session?.access_token)return;setEnriching(true);setSuggestions(null);try{const result=await postEnrich({opportunityId:current.id},{headers:{Authorization:"Bearer "+session.access_token}});setSuggestions(result);toast("Official page analysis complete. Review suggestions before using them.");}catch(e){toast.error((e as Error).message);}finally{setEnriching(false);}}
   function applySuggestions(){if(!suggestions)return;setEditing(old=>({...old,organization:old.organization||suggestions.organization||"",description:old.description||suggestions.description||"",eligibility:old.eligibility||suggestions.eligibility||"",benefits:old.benefits||suggestions.benefits||"",application_requirements:old.application_requirements||suggestions.requirements||""}));toast("Suggestions copied into the editor. Check them before saving.");}
   async function approve(){if(!current||!session?.user?.id)return;if(!editing.organization.trim()||!editing.description.trim()||!editing.eligibility.trim()||!editing.application_requirements.trim()){toast.error("Complete the organisation, description, eligibility and requirements before publishing.");return;}if(!safePublicHttpsUrl(evidence.trim())||!safePublicHttpsUrl(editing.application_url.trim())){toast.error("Use valid public HTTPS links for both the official evidence and application page.");return;}setBusy(current.id);try{await supabase.updateAdminOpportunity(current.id,{organization:editing.organization.trim(),opportunity_type:editing.opportunity_type.trim()||"Opportunity",description:editing.description.trim(),application_url:editing.application_url.trim(),eligibility:editing.eligibility.trim()||null,application_requirements:editing.application_requirements.trim()||null,benefits:editing.benefits.trim()||null,eligible_countries:editing.eligible_countries.split(",").map(v=>v.trim()).filter(Boolean)});await supabase.approveOpportunity(current.id,session.user.id,evidence,checks,notes);toast("Verified and published. It is now eligible for public discovery.");setSelected("");setEvidence("");setNotes("");setChecks({source:false,deadline:false,eligibility:false,requirements:false});await refetch();}catch(e){toast.error((e as Error).message);}finally{setBusy("");}}
@@ -101,6 +125,27 @@ export default function AdminPage(){
     <header className={styles.header}><a href="/" className={styles.back}><ArrowLeft size={16}/> Oportia</a><span className={styles.brand}>oportia<span>.</span></span><a href="/admin/reports" style={{fontSize:12,color:"var(--primary)",fontWeight:700,textDecoration:"none"}}>User reports</a><a href="/admin/news" style={{fontSize:12,color:"var(--primary)",fontWeight:700,textDecoration:"none"}}>Newsroom editor</a><a href="/admin/guides" style={{fontSize:12,color:"var(--primary)",fontWeight:700,textDecoration:"none"}}>Application guides</a><Badge variant="success"><ShieldCheck size={12}/> Admin</Badge></header>
     <section className={styles.hero}><div><span className={styles.kicker}>TRUST & QUALITY CONTROL</span><h1>Review opportunities.</h1><p>Check the original source and key application details before a listing becomes public.</p></div><Button variant="outline" onClick={()=>refetch()} disabled={isLoading}><RefreshCw size={15}/> Refresh queue</Button></section>
     <section className={styles.stats}><article><span>Awaiting review</span><strong>{items.length}{items.length===5000?"+":""}</strong><small>Pending records loaded</small></article><article><span>Needs data</span><strong>{intelligence.filter(row=>row.missing.length>0).length}</strong><small>Missing key information</small></article><article><span>Expired / duplicate flags</span><strong>{intelligence.filter(row=>row.expired||row.duplicate).length}</strong><small>Requires human checking</small></article></section>
+    <section className={styles.manualIntake}>
+      <div className={styles.manualHead}>
+        <div><span className={styles.kicker}>MANUAL OPPORTUNITY INTAKE</span><h2>Add from an official source.</h2><p className={styles.editorHint}>Capture an opportunity that has no feed. Oportia stores it as a private draft; a separate human verification step is still required.</p></div>
+        <Button variant="outline" onClick={()=>setManualOpen(value=>!value)}>{manualOpen?"Hide intake form":"Add an opportunity"}</Button>
+      </div>
+      {manualOpen&&<form className={styles.manualForm} onSubmit={createManualDraft}>
+        <label>Opportunity title<Input required maxLength={220} value={manual.title} onChange={e=>setManual(v=>({...v,title:e.target.value}))} placeholder="Exact title from the official page"/></label>
+        <label>Organisation / provider<Input required maxLength={180} value={manual.organization} onChange={e=>setManual(v=>({...v,organization:e.target.value}))} placeholder="Official organisation name"/></label>
+        <label>Opportunity type<Input required value={manual.opportunity_type} onChange={e=>setManual(v=>({...v,opportunity_type:e.target.value}))} placeholder="Scholarship, job, grant, fellowship…"/></label>
+        <label>Official source page<Input required type="url" value={manual.source_url} onChange={e=>setManual(v=>({...v,source_url:e.target.value}))} placeholder="https://official-organisation.org/opportunity"/></label>
+        <label>Application URL (if different)<Input type="url" value={manual.application_url} onChange={e=>setManual(v=>({...v,application_url:e.target.value}))} placeholder="https://official-organisation.org/apply"/></label>
+        <label>Deadline (optional)<Input type="date" value={manual.application_deadline} onChange={e=>setManual(v=>({...v,application_deadline:e.target.value}))}/></label>
+        <label>Country / eligible region<Input value={manual.country} onChange={e=>setManual(v=>({...v,country:e.target.value}))} placeholder="Global, Kenya, Germany…"/></label>
+        <label>Location<Input value={manual.location} onChange={e=>setManual(v=>({...v,location:e.target.value}))} placeholder="Remote, Nairobi, Berlin…"/></label>
+        <label className={styles.manualWide}>Description<textarea required rows={4} value={manual.description} onChange={e=>setManual(v=>({...v,description:e.target.value}))} placeholder="Summarise the official opportunity. Do not guess missing details."/></label>
+        <label className={styles.manualWide}>Eligibility<textarea rows={3} value={manual.eligibility} onChange={e=>setManual(v=>({...v,eligibility:e.target.value}))} placeholder="Who is eligible? Leave blank if the source does not state it."/></label>
+        <label className={styles.manualWide}>Application requirements<textarea rows={3} value={manual.application_requirements} onChange={e=>setManual(v=>({...v,application_requirements:e.target.value}))} placeholder="Required documents, qualifications and application steps."/></label>
+        <label className={styles.manualWide}>Benefits / funding<textarea rows={2} value={manual.benefits} onChange={e=>setManual(v=>({...v,benefits:e.target.value}))} placeholder="Only enter benefits confirmed by the official source."/></label>
+        <div className={styles.manualActions}><Button type="submit" disabled={manualSaving||!safePublicHttpsUrl(manual.source_url.trim())}>{manualSaving?"Creating private draft…":"Save private draft"}</Button><span>Pending · Unverified · Not public</span></div>
+      </form>}
+    </section>
     <section className={styles.workspace}>
       <aside className={styles.queue}><div className={styles.queueHead}><div><span className={styles.kicker}>REVIEW QUEUE</span><h2>Prioritized listings</h2></div><Badge>{items.length}</Badge></div><div className={styles.search}><Filter size={15}/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter by title or organisation"/></div>
         <div className={styles.intelFilters}>{([{id:"all",label:"All"},{id:"incomplete",label:"Incomplete"},{id:"expired",label:"Expired"},{id:"duplicates",label:"Duplicates"},{id:"no-deadline",label:"No deadline"},{id:"no-link",label:"No application link"}] as {id:QueueFilter;label:string}[]).map(option=><button key={option.id} className={queueFilter===option.id?styles.intelFilterActive:styles.intelFilter} onClick={()=>setQueueFilter(option.id)}>{option.label}</button>)}</div>
