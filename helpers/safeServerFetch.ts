@@ -3,10 +3,11 @@ import { isIP } from "node:net";
 import { Agent, request as httpsRequest } from "node:https";
 import ipaddr from "ipaddr.js";
 
-const MAX_REQUEST_BYTES = 1_000_000;
+const MAX_REQUEST_BYTES = 8_000_000;
 const MAX_RESPONSE_BYTES = 8_000_000;
 const MAX_REDIRECTS = 3;
 const DEFAULT_TIMEOUT_MS = 20_000;
+const BLOCKED_IPS = new Set(["168.63.129.16"]);
 const BLOCKED_SUFFIXES = [
   ".localhost", ".local", ".internal", ".test", ".invalid",
   ".example", ".lan", ".home", ".arpa", ".corp",
@@ -14,10 +15,23 @@ const BLOCKED_SUFFIXES = [
 
 export function isPublicIp(address: string): boolean {
   try {
-    return ipaddr.parse(address).range() === "unicast";
+    if (BLOCKED_IPS.has(address)) return false;
+    const parsed = ipaddr.parse(address);
+    if (parsed.kind() === "ipv6") {
+      if (parsed.match(ipaddr.parse("64:ff9b::"), 96)) return false;
+      if (parsed.match(ipaddr.parse("64:ff9b:1::"), 48)) return false;
+    }
+    return parsed.range() === "unicast";
   } catch {
     return false;
   }
+}
+
+export function validateResolvedAddresses(addresses: Array<{ address: string; family: number }>) {
+  if (!addresses.length || addresses.some((entry) => !isPublicIp(entry.address))) {
+    throw new Error("The destination resolved to a private, reserved or otherwise non-public IP address.");
+  }
+  return [...addresses].sort((a, b) => a.family === b.family ? 0 : a.family === 4 ? -1 : 1);
 }
 
 function validateOutboundUrl(url: URL): string {
@@ -40,10 +54,7 @@ function validateOutboundUrl(url: URL): string {
 
 async function resolvePinnedPublicAddress(host: string) {
   const addresses = await lookup(host, { all: true, verbatim: true });
-  if (!addresses.length || addresses.some((entry) => !isPublicIp(entry.address))) {
-    throw new Error("The destination resolved to a private, reserved or otherwise non-public IP address.");
-  }
-  return addresses[0];
+  return validateResolvedAddresses(addresses)[0];
 }
 
 function pinnedLookup(host: string, address: { address: string; family: number }) {
