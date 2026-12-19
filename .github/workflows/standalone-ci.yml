@@ -56,3 +56,14 @@ jobs:
 
       - name: Build deployment container
         run: docker build -t oportia-standalone:test .
+
+      - name: Run deployment container smoke test
+        run: |
+          docker run -d --name oportia-standalone -p 8787:8787 oportia-standalone:test
+          trap 'docker rm -f oportia-standalone >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8787/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8787/healthz | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:8787/sign-in | grep -q 'Oportia'
