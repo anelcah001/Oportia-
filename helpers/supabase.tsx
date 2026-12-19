@@ -141,6 +141,27 @@ export const supabase = {
     throw new Error("The review queue contains at least 5,000 pending records. The list was capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
+  createAdminOpportunity: async (values: { title:string; organization:string; description:string; opportunity_type:string; country:string|null; location:string|null; eligibility:string|null; application_requirements:string|null; benefits:string|null; application_url:string|null; application_deadline:string|null; source_url:string; created_by:string }) => {
+    const source = safePublicHttpsUrl(values.source_url);
+    if (!source) throw new Error("The official source must be a valid public HTTPS URL.");
+    if (values.application_url && !safePublicHttpsUrl(values.application_url)) throw new Error("The application link must be a valid public HTTPS URL.");
+    const duplicate = await request("/rest/v1/opportunities", { query: { select:"id", canonical_url:`eq.${source.toString()}`, limit:"1" } });
+    if (Array.isArray(duplicate) && duplicate.length) throw new Error("A listing with this canonical source URL already exists. Review the existing record instead.");
+    const payload = {
+      ...values,
+      source_url: source.toString(),
+      canonical_url: source.toString(),
+      slug: values.title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90) || null,
+      verification_status:"pending",
+      status:"draft",
+      publication_status:"draft",
+      published_at:null,
+    };
+    const created = await request("/rest/v1/opportunities", { method:"POST", headers:{ Prefer:"return=representation" }, body:JSON.stringify(payload) });
+    if (!Array.isArray(created) || created.length !== 1) throw new Error("The opportunity draft could not be confirmed.");
+    return created[0];
+  },
+
   updateAdminOpportunity: async (id: string, values: Record<string, string | string[] | null>) => {
     const updated = await request("/rest/v1/opportunities", {
       method: "PATCH",
