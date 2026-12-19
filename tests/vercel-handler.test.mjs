@@ -106,3 +106,26 @@ test("accepts a trailing-dot public hostname without changing its URL", () => {
   assert.ok(result instanceof URL);
   assert.equal(result.hostname, "example.org.");
 });
+
+test("rejects alternate numeric and encoded loopback address forms", () => {
+  for (const value of [
+    "https://127.1/feed",
+    "https://2130706433/feed",
+    "https://0x7f000001/feed",
+    "https://0177.0.0.1/feed",
+    "https://[::ffff:127.0.0.1]/feed",
+    "https://169.254.169.254/latest/meta-data/",
+    "https://172.16.0.1/feed",
+    "https://192.0.2.1/feed",
+  ]) assert.equal(safePublicHttpsUrl(value), null, value);
+});
+
+test("rejects reserved and single-label hostnames", () => {
+  for (const value of [
+    "https://localhost./feed",
+    "https://service.localhost/feed",
+    "https://host.internal/feed",
+    "https://example.test/feed",
+    "https://metadata/feed",
+  ]) assert.equal(safePublicHttpsUrl(value), null, value);
+});
