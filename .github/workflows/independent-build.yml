@@ -5,6 +5,11 @@ on:
     branches: [independent-runtime, main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: oportia-independent-build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
