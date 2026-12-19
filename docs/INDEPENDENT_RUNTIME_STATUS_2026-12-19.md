@@ -36,10 +36,9 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 
 ## Next gates
 
-1. Resolve every CI dependency-install, TypeScript and production-build failure.
-2. Commit a generated npm lockfile and change CI to `npm ci`.
-3. Cloudflare Pages adapters now expose the existing `/_api/discover` and `/_api/enrich` handlers through `functions/_api/`. The handlers retain bearer-token and admin-role checks. Before deployment, add and test a runtime-safe outbound-fetch egress guard; the current hostname-only URL validator does not prevent DNS rebinding or private-IP DNS answers.
-4. Harden outbound server-side fetches against DNS resolution to private, loopback and link-local addresses.
-5. Configure a free independent static host and SPA fallback; add its domain to Supabase Auth redirects.
-6. Test sign-in, callback/password reset, saved opportunities, application tracking, admin review, discovery and publishing protections against the existing Supabase project.
-7. Switch traffic only after all gates pass.
+1. Add and test a runtime-safe outbound-fetch egress guard; the current hostname-only URL validator does not prevent DNS rebinding or private-IP DNS answers.
+2. Configure a free Cloudflare Pages project from this GitHub branch and confirm the `functions/_api/` handlers are deployed with the static build.
+3. Add the final host URL to Supabase Auth's allowed redirect URLs alongside the current production callback.
+4. Replace or explicitly disable the remaining Floot-managed browser push service-worker dependency on the independent host.
+5. Test sign-in, callback/password reset, saved opportunities, application tracking, admin review, source discovery, enrichment and publishing protections against the existing Supabase project.
+6. Switch traffic only after all gates pass.
