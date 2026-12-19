@@ -28,7 +28,7 @@ Floot exposed the resolved application dependency map but not the original packa
 
 GitHub Actions run #118 (19 December 2026, commit a3df993d9d738a8ea8d2cca51a526a3795e9124d) completed successfully. The clean install, frontend type-check, runtime adapter tests, serverless-function type-check, production build, Pages fallback generation and artifact upload all passed. The runtime test suite reported 26 tests passed and zero failed, including URL validation, request-body limits, API security headers and adapter behaviour.
 
-Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), was dispatched after the expanded test suite passed; its final result must be checked separately. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
+Cloudflare Pages production deployment run #9 (GitHub Actions run 50489631302) also completed successfully. The live independent host is https://oportia-1zg.pages.dev. A subsequent controlled main deployment, run #10 (50489872513), also completed successfully. Browser verification of the deployed site confirmed the homepage, sign-in, sign-up, password-reset and signed-out admin-gate routes render without visible errors; no forms were submitted and no account or production data was changed. The live Pages URL does not mean the custom domain has been cut over or that all user flows have passed end-to-end.
 
 ## Existing Supabase verification
 
