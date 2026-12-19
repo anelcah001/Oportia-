@@ -37,7 +37,7 @@ The existing Supabase project was confirmed active and healthy in West EU. The p
 
 ## Next gates
 
-1. Add and test a runtime-safe outbound-fetch egress guard; the current hostname-only URL validator does not prevent DNS rebinding or private-IP DNS answers.
+1. Complete outbound-fetch egress hardening. Discovery feeds are now restricted to the linked source's official hostname or approved API host, and enrichment is restricted to the linked source hostname. This reduces arbitrary-host SSRF exposure but does not pin DNS results or fully prevent DNS rebinding/private-IP answers.
 2. Connect a Vercel account or configure a free Cloudflare Pages project from this GitHub branch; verify the selected provider deploys the matching API adapters with the static build. No hosting account is connected and no independent deployment has been made yet.
 3. Add the final host URL to Supabase Auth's allowed redirect URLs alongside the current production callback.
 4. Rebuild browser push using an Oportia-owned service worker and sender; the independent build now avoids registering Floot's managed worker and clearly reports that browser push is temporarily unavailable.
