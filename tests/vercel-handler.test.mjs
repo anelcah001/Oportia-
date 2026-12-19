@@ -68,3 +68,41 @@ test("passes an allowed request to the API handler and returns its response", as
   assert.equal(new TextDecoder().decode(res.body), "accepted");
   assert.equal(res.headers["content-type"], "text/plain");
 });
+
+import { safePublicHttpsUrl } from "../helpers/safeUrl.tsx";
+
+test("accepts public HTTPS hostnames and normalizes host case", () => {
+  const result = safePublicHttpsUrl("https://WWW.Example.org/opportunities");
+  assert.ok(result instanceof URL);
+  assert.equal(result.hostname, "www.example.org");
+});
+
+test("rejects non-HTTPS, credentialed, malformed and overlong URLs", () => {
+  for (const value of [
+    "http://example.org/feed",
+    "javascript:alert(1)",
+    "https://user:pass@example.org/feed",
+    "not a url",
+    "https://" + "a".repeat(2050) + ".org",
+  ]) assert.equal(safePublicHttpsUrl(value), null, value.slice(0, 80));
+});
+
+test("rejects local, internal and IP-literal destinations", () => {
+  for (const value of [
+    "https://localhost/feed",
+    "https://service.local/feed",
+    "https://metadata.internal/feed",
+    "https://printer.lan/feed",
+    "https://127.0.0.1/feed",
+    "https://192.168.1.10/feed",
+    "https://[::1]/feed",
+    "https://10.0.0.1/feed",
+    "https://intranet/feed",
+  ]) assert.equal(safePublicHttpsUrl(value), null, value);
+});
+
+test("accepts a trailing-dot public hostname without changing its URL", () => {
+  const result = safePublicHttpsUrl("https://example.org./feed");
+  assert.ok(result instanceof URL);
+  assert.equal(result.hostname, "example.org.");
+});
