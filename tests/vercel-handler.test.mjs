@@ -129,3 +129,38 @@ test("rejects reserved and single-label hostnames", () => {
     "https://metadata/feed",
   ]) assert.equal(safePublicHttpsUrl(value), null, value);
 });
+
+import { secureApiResponse } from "../helpers/secureApiResponse.ts";
+
+test("applies private no-store security headers without changing API payloads", async () => {
+  const original = new Response("private result", {
+    status: 202,
+    headers: { "content-type": "text/plain", "x-request-id": "req-123" },
+  });
+  const secured = secureApiResponse(original);
+  assert.equal(secured.status, 202);
+  assert.equal(await secured.text(), "private result");
+  assert.equal(secured.headers.get("content-type"), "text/plain");
+  assert.equal(secured.headers.get("x-request-id"), "req-123");
+  assert.equal(secured.headers.get("cache-control"), "no-store, max-age=0");
+  assert.equal(secured.headers.get("pragma"), "no-cache");
+  assert.equal(secured.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(secured.headers.get("x-frame-options"), "DENY");
+  assert.equal(secured.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(secured.headers.get("cross-origin-resource-policy"), "same-origin");
+});
+
+test("Vercel adapter marks authenticated API responses as non-cacheable", async () => {
+  const req = {
+    method: "POST",
+    url: "/_api/discover",
+    headers: { host: "oportia.example", "content-type": "application/json" },
+    async *[Symbol.asyncIterator]() { yield Buffer.from("{}"); },
+  };
+  const res = responseSink();
+  await runVercelWebHandler(req, res, async () =>
+    new Response('{"ok":true}', { status: 200, headers: { "content-type": "application/json" } })
+  );
+  assert.equal(res.headers["cache-control"], "no-store, max-age=0");
+  assert.equal(res.headers["x-content-type-options"], "nosniff");
+});
