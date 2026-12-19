@@ -23,6 +23,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Type-check
         run: npm run typecheck
+      - name: Test standalone API adapter
+        run: npm run test:runtime
       - name: Type-check serverless API adapters
         run: npm run typecheck:functions
       - name: Build production bundle
