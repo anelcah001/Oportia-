@@ -47,7 +47,8 @@
 
 ### Administration and trust
 - Only administrators can read or mutate review queues, sources, reports, guides and newsroom drafts.
-- Publishing requires evidence and all manual checks.
+- Opportunity publishing requires evidence and all manual checks.
+- Newsroom publishing requires a named source organisation and a syntactically valid public HTTPS source URL; optional image URLs must also pass the public-HTTPS URL validator.
 - Approval/rejection writes and status transitions are atomic.
 - Feed and official-page fetches cannot reach private, loopback, link-local, metadata or internal network targets.
 - All status gates and audit trails are verified against live RLS policies.
