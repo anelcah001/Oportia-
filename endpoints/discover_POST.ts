@@ -40,14 +40,22 @@ export async function handle(request: Request) {
     const profiles = profileResponse.ok ? await profileResponse.json() : [];
     if (profiles[0]?.role !== "admin") return new Response(superjson.stringify({ error: "Administrator access is required." }), { status: 403 });
 
-    const sourceResponse = await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}&select=id,name,feed_url,active,categories&limit=1`, { headers });
+    const sourceResponse = await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}&select=id,name,url,feed_url,active,categories&limit=1`, { headers });
     if (!sourceResponse.ok) throw new Error("Could not read the configured source.");
     const sources = await sourceResponse.json();
     const source = sources[0];
     if (!source || !source.active) throw new Error("This source is missing or inactive.");
     if (!source.feed_url) throw new Error("This source has no feed URL. It requires manual discovery.");
 
+    const sourceHome = safePublicHttpsUrl(source.url || "");
+    if (!sourceHome) throw new Error("The source homepage must be a valid public HTTPS URL.");
     const feedUrl = safeFeedUrl(source.feed_url);
+    const approvedFeedHosts = new Set([sourceHome.hostname]);
+    if (sourceHome.hostname === "www.grants.gov") approvedFeedHosts.add("api.grants.gov");
+    if (sourceHome.hostname === "reliefweb.int" || sourceHome.hostname === "www.reliefweb.int") approvedFeedHosts.add("api.reliefweb.int");
+    if (!approvedFeedHosts.has(new URL(feedUrl).hostname)) {
+      throw new Error("The feed host must match the official source homepage or an approved API host.");
+    }
     const reliefWebUrl = new URL(feedUrl);
     const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
