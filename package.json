@@ -12,7 +12,8 @@
     "dev:api": "tsx watch server.ts",
     "build": "tsc -p standalone/tsconfig.json && vite build --config standalone/vite.config.ts",
     "typecheck": "tsc --noEmit -p standalone/tsconfig.json",
-    "start": "tsx server.ts"
+    "start": "tsx server.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.3",
