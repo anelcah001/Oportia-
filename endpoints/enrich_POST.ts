@@ -1,4 +1,5 @@
 import superjson from "superjson";
+import { readLimitedRequestText, RequestBodyTooLargeError } from "../helpers/readLimitedRequestText";
 import { schema, EnrichmentResult } from "./enrich_POST.schema";
 import { safePublicHttpsUrl } from "../helpers/safeUrl";
 import { readLimitedText } from "../helpers/readLimitedText";
@@ -8,7 +9,7 @@ function plain(value:string){return value.replace(/<[^>]*>/g," ").replace(/&amp;
 function meta(html:string,key:string){const tags=html.split("<meta");for(const tag of tags){if(tag.toLowerCase().includes(key.toLowerCase())){const match=tag.match(/content="([^"]+)"/i);if(match)return plain(match[1]);}}return "";}
 export async function handle(request:Request){
  try{
-  const input=schema.parse(superjson.parse(await request.text()));const authorization=request.headers.get("Authorization")||"";
+  const input=schema.parse(superjson.parse(await readLimitedRequestText(request)));const authorization=request.headers.get("Authorization")||"";
   if(!authorization.startsWith("Bearer "))return new Response(superjson.stringify({error:"Administrator sign-in required."}),{status:401});
   const headers={apikey:SUPABASE_KEY,Authorization:authorization};
   const auth=await fetch(SUPABASE_URL+"/auth/v1/user",{headers});if(!auth.ok)return new Response(superjson.stringify({error:"Session expired. Sign in again."}),{status:401});
@@ -37,5 +38,5 @@ export async function handle(request:Request){
   const requirementMatch=text.match(/(?:application requirements|required documents|how to apply)\s*[:\-]?\s*(.{30,500}?)(?=\s(?:eligibility|benefits|deadline|contact)\b|$)/i);
   const result:EnrichmentResult={sourceUrl:target.toString(),pageTitle,description,organization:null,deadline:deadlineMatch?.[1]||null,eligibility:eligibilityMatch?.[1]||null,benefits:benefitMatch?.[1]||null,requirements:requirementMatch?.[1]||null,notes:["These are page-text suggestions, not verified facts. Confirm every value on the official page before saving or publishing.",...(!description?["No page description detected."]:[]),...(!deadlineMatch?["No reliable deadline detected."]:[]),...(!eligibilityMatch?["Eligibility not confidently detected."]:[]),...(!benefitMatch?["Funding or benefits not confidently detected."]:[]),...(!requirementMatch?["Requirements not confidently detected."]:[])]};
   return new Response(superjson.stringify(result),{headers:{"Content-Type":"application/json"}});
- }catch(error){return new Response(superjson.stringify({error:error instanceof Error?error.message:"Official page analysis failed."}),{status:400,headers:{"Content-Type":"application/json"}});}
+ }catch(error){return new Response(superjson.stringify({error:error instanceof Error?error.message:"Official page analysis failed."}),{status:error instanceof RequestBodyTooLargeError?413:400,headers:{"Content-Type":"application/json"}});}
 }
