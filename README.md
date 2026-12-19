@@ -12,7 +12,7 @@ The existing Floot application remains the established production service at htt
 
 The `independent-runtime` branch now contains a standalone Vite + React runtime, route map, PWA assets, Supabase client, and serverless adapters for discovery and enrichment.
 
-The independent runtime has completed successful clean installs, frontend type-checks, serverless adapter checks, production builds, and Cloudflare Pages deployments. The latest independent build ran 26 tests with 26 passing and zero failures. The current Cloudflare Pages deployment is live at https://oportia-1zg.pages.dev. A successful build or deployment does not by itself prove every account flow or security control in production.
+The independent runtime has completed successful clean installs, frontend type-checks, serverless adapter checks, production builds, and Cloudflare Pages deployments. The latest independent build ran 29 tests with 29 passing and zero failures. The current Cloudflare Pages deployment is live at https://oportia-1zg.pages.dev. A successful build or deployment does not by itself prove every account flow or security control in production.
 
 Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; see `.env.example`. These are browser-visible public settings. Never put a service-role key or other privileged secret in frontend configuration.
 
@@ -34,9 +34,9 @@ The runtime continues to use the existing Supabase project in West EU/Ireland:
 - Project reference: `cnmnhqeewmxyjcncmriu`
 - Preserve this project and its data. Do not create a replacement database or run destructive migrations as part of the hosting migration.
 
-## Critical publishing rule
+## Catalogue quality snapshot (19 December 2026)\n\nThe live database contains 468 opportunity records, including 451 pending imports, and no verified-and-published opportunities. A read-only audit found that all 468 records currently lack populated eligibility and application-requirements fields; 349 have past deadlines and 17 lack an application URL. Only two of 18 active source records currently have feed URLs configured. These records are not ready for public publishing. The immediate priority is official-source review, valid feed coverage and clear eligibility/deadline data—not inflating listing counts.\n\n## Critical publishing rule
 
-Imported opportunities must remain pending/unverified drafts. Only an administrator may publish an opportunity after checking its source, deadline, eligibility and requirements and recording a public HTTPS evidence URL. Automated discovery or enrichment must never publish records.
+Imported opportunities must remain pending/unverified drafts. Only an administrator may publish an opportunity after checking its source, deadline, eligibility and requirements and recording a public HTTPS evidence URL. Automated discovery or enrichment must never publish records. Feed discovery skips entries whose deadline day has already passed and reports that count separately; existing records are not silently rewritten or archived.
 
 ## Remaining release blockers
 
