@@ -6,13 +6,13 @@ Oportia is a mobile-first global opportunity discovery platform for scholarships
 
 ## Production application
 
-The current production application remains available at https://oportia.floot.app. Do not switch production traffic until the independent deployment and all release checks have passed.
+The existing Floot application remains the established production service at https://oportia.floot.app. The independent Cloudflare Pages deployment is now live at https://oportia-1zg.pages.dev and has passed repeated production builds. Keep Floot available until the independent host passes the remaining end-to-end release gates and any custom-domain cutover is deliberately completed.
 
 ## Independent runtime
 
 The `independent-runtime` branch now contains a standalone Vite + React runtime, route map, PWA assets, Supabase client, and serverless adapters for discovery and enrichment.
 
-The GitHub Actions workflow has completed a successful clean install, frontend type-check, runtime adapter tests, serverless adapter type-check, production build, and artifact upload. The generated `oportia-independent-dist` artifact is a build output, not a live deployment.
+The independent runtime has completed successful clean installs, frontend type-checks, serverless adapter checks, production builds, and Cloudflare Pages deployments. The latest independent build ran 26 tests with 26 passing and zero failures. The current Cloudflare Pages deployment is live at https://oportia-1zg.pages.dev. A successful build or deployment does not by itself prove every account flow or security control in production.
 
 Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; see `.env.example`. These are browser-visible public settings. Never put a service-role key or other privileged secret in frontend configuration.
 
@@ -20,9 +20,13 @@ Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` 
 
 Vercel and Cloudflare Pages configurations include baseline response headers: `nosniff`, clickjacking protection, a strict referrer policy, and disabled camera/microphone/geolocation permissions. These headers are defense-in-depth and do not replace server-side authorization, Supabase RLS, or outbound-fetch egress controls.
 
-## Independent preview deployment
+## Independent Cloudflare Pages deployment
 
-A manual Cloudflare Pages preview workflow is prepared at `.github/workflows/cloudflare-preview.yml`. It deploys only the `independent-runtime` branch to the `oportia` Pages project; it does not change the current Floot production site. Before it can run, create the Cloudflare Pages project named `oportia` and add the repository Actions secrets `CLOUDFLARE_API_TOKEN` (Pages edit/deploy permissions) and `CLOUDFLARE_ACCOUNT_ID`. Then run **Actions → Oportia Cloudflare Pages preview → Run workflow**. The workflow repeats all quality gates before deployment. The preview deployment still requires Supabase Auth redirect allow-list configuration and end-to-end verification before any production cutover. Do not put credentials in source files.
+The Cloudflare Pages project is named `oportia`. The production Pages URL is https://oportia-1zg.pages.dev and the independent-runtime branch preview is https://independent-runtime.oportia-1zg.pages.dev. The `cloudflare-main.yml` workflow checks out the `independent-runtime` branch, runs the frontend type-check, runtime tests, serverless-function type-check and production build, preserves the SPA fallback, then deploys the output to the Pages production branch.
+
+GitHub Actions requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put their values in source files, issue comments, documentation or frontend configuration. The Cloudflare token should be scoped to the minimum Pages deployment permission needed.
+
+The independent Pages host is live, but a custom domain and production traffic cutover have not been completed. Supabase Auth redirect allow-list and end-to-end checks must be confirmed for the new host before changing the primary public domain. Keep the Floot service available as a rollback path.
 
 ## Existing backend and data
 
@@ -36,7 +40,7 @@ Imported opportunities must remain pending/unverified drafts. Only an administra
 
 ## Remaining release blockers
 
-- No independent hosting account is connected and no independent deployment has been made.
+- A custom domain and public production traffic cutover have not been completed.
 - Outbound fetches still need deployment-level egress protection against DNS rebinding and private-address resolution.
 - Supabase RLS and Auth redirects must be tested against the new host with anonymous, member and admin accounts.
 - Sign-in, callback/password reset, saved items, application tracking, admin review, discovery, enrichment and publishing safeguards need end-to-end preview testing.
