@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   promote:
-    if: inputs.confirm_production == 'deploy-oportia-production'
+    if: github.ref == 'refs/heads/independent-runtime' && inputs.confirm_production == 'deploy-oportia-production'
     runs-on: ubuntu-latest
     environment: oportia-production
     steps:
