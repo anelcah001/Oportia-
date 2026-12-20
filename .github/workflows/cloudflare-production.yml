@@ -1,0 +1,61 @@
+name: Oportia Cloudflare production promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type deploy-oportia-production to promote independent-runtime to the Pages production branch."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oportia-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: inputs.confirm_production == 'deploy-oportia-production'
+    runs-on: ubuntu-latest
+    environment: oportia-production
+    steps:
+      - name: Check out the independent runtime
+        uses: actions/checkout@v4
+        with:
+          ref: independent-runtime
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check frontend
+        run: npm run typecheck
+
+      - name: Test runtime adapters
+        run: npm run test:runtime
+
+      - name: Type-check serverless functions
+        run: npm run typecheck:functions
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify Pages SPA fallback
+        run: |
+          test -f dist/_redirects
+          grep -Fxq '/* /index.html 200' dist/_redirects
+          test ! -f dist/404.html
+
+      - name: Promote to Cloudflare Pages production branch
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=oportia --branch=main
