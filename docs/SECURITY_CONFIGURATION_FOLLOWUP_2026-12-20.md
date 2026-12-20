@@ -13,6 +13,17 @@ It:
 
 A follow-up read-only privilege query confirmed exactly the 12 intended authenticated UPDATE columns and no UPDATE columns for anon. The migration is recorded in Supabase migration history and tracked in this repository at `supabase/migrations/20261220060532_profiles_least_privilege_update_grants.sql`.
 
+## Anonymous RLS subquery compatibility fix
+
+A live anonymous browser smoke test exposed a regression after removing all anonymous privileges: public opportunity/news RLS policies query the profiles table to distinguish administrators, and Postgres needs the role to have SELECT privilege for that policy subquery even though row-level security must still return zero profile rows to anonymous users.
+
+A second migration, `20261220060804_restore_anon_profile_select_for_rls_subqueries`, restores **SELECT only** to anon. It does not restore anonymous writes or add an anonymous profile SELECT policy. A read-only SQL test executed as role `anon` confirmed:
+- Visible profile rows: 0.
+- Public verified/published opportunities: 0 (there are currently no verified/published listings).
+- Public published news: 0.
+
+This preserves least-privilege profile access while allowing the public RLS policy expressions to execute. Both migration files are tracked under `supabase/migrations/` with their exact applied version identifiers.
+
 ## Remaining account-level security setting
 
 Supabase Security Advisor currently reports one warning:
