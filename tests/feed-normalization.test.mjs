@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cleanFeedTitle, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization.ts";
+
+const trusted = new Set(["careers.who.int", "www.who.int"]);
+
+test("upgrades HTTP item links only on the trusted WHO host", () => {
+  assert.equal(
+    normalizeFeedItemUrl("http://careers.who.int/careersection/intern/jobdetail.ftl?job=2605454", trusted),
+    "https://careers.who.int/careersection/intern/jobdetail.ftl?job=2605454"
+  );
+});
+
+test("rejects HTTP links on untrusted hosts and unsafe destinations", () => {
+  assert.equal(normalizeFeedItemUrl("http://evil.example/apply", trusted), null);
+  assert.equal(normalizeFeedItemUrl("https://localhost/apply", trusted), null);
+  assert.equal(normalizeFeedItemUrl("javascript:alert(1)", trusted), null);
+});
+
+test("replaces punctuation-only feed descriptions with safe source context", () => {
+  assert.equal(
+    meaningfulFeedDescription(".", "World Health Organization Careers"),
+    "Imported from the official World Health Organization Careers feed. Review the original listing for full details."
+  );
+  assert.equal(meaningfulFeedDescription("Apply online before the deadline.", "WHO"), "Apply online before the deadline.");
+});
+
+test("repairs common UTF-8 punctuation mojibake in feed titles", () => {
+  assert.equal(cleanFeedTitle("Internship â€” Vaccine Surveillance"), "Internship — Vaccine Surveillance");
+});
