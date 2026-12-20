@@ -39,14 +39,15 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/assets/") || APP_SHELL.includes(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        const update = fetch(request).then((response) => {
+        if (cached) return cached;
+        return fetch(request).then(async (response) => {
           if (response.ok && response.type === "basic") {
             const copy = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, copy);
           }
           return response;
         });
-        return cached || update;
       })
     );
   }
