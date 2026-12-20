@@ -1,4 +1,4 @@
-import { safePublicHttpsUrl } from "./safeUrl";
+import { safePublicHttpsUrl } from "./safeUrl.ts";
 
 /**
  * Upgrade insecure item links only when their exact hostname is already trusted
