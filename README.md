@@ -46,7 +46,7 @@ Imported opportunities must remain pending/unverified drafts. Only an administra
 - Sign-in, callback/password reset, saved items, application tracking, admin review, discovery, enrichment and publishing safeguards need end-to-end preview testing.
 - Browser push is temporarily unavailable until an Oportia-owned service worker and sender are implemented.
 
-See [the live launch-readiness audit (20 December)](docs/LAUNCH_READINESS_AUDIT_2026-12-20.md), [the independent runtime status](docs/INDEPENDENT_RUNTIME_STATUS_2026-12-19.md), [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md), [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md), and [matching rules](docs/MATCHING_RULES.md) for detailed architecture, safeguards and remaining acceptance tests.
+See [the live launch-readiness audit (20 December)](docs/LAUNCH_READINESS_AUDIT_2026-12-20.md), [the official feed validation audit](docs/FEED_SOURCE_VALIDATION_2026-12-20.md), [the independent runtime status](docs/INDEPENDENT_RUNTIME_STATUS_2026-12-19.md), [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md), [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md), and [matching rules](docs/MATCHING_RULES.md) for detailed architecture, safeguards and remaining acceptance tests.
 
 ## Operating rule
 
