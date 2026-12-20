@@ -21,7 +21,7 @@ The Pages preview will show a controlled 503 for discovery/enrichment until both
 
 ## Verification
 
-- Latest successful GitHub Actions build: run #212, including dependency install, frontend type-check, 61 runtime tests, serverless adapter type-check, production build, Pages fallback validation, Docker image build and container smoke test.
+- Latest successful GitHub Actions build: run #232; matching pull-request validation: run #233, including dependency install, frontend type-check, 61 runtime tests, serverless adapter type-check, production build, Pages fallback validation, Docker image build and container smoke test.
 - The container smoke test checks `/healthz`, the sign-in route, and rejection of API requests with a missing or incorrect gateway secret.
 - This validates build and local container behavior. It does not yet validate a deployed Render service, Cloudflare-to-Node connectivity, DNS behavior against live malicious DNS fixtures, or full Supabase auth/admin flows.
 
