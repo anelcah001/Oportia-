@@ -19,10 +19,11 @@ describe("opportunity matching", () => {
     expect(result.reasons.length).toBeGreaterThan(1);
   });
 
-  it("flags an explicit country exclusion instead of presenting a false match", () => {
+  it("asks applicants to confirm nationality when it is absent from a possibly incomplete list", () => {
     const result = matchOpportunity({ nationality: "Canada", field_of_study: "computer science" }, opportunity);
-    expect(result.excluded).toBeTrue();
-    expect(result.label).toBe("Check eligibility");
+    expect(result.excluded).toBeFalse();
+    expect(result.label).toBe("Possible match");
+    expect(result.reasons.some(reason => reason.includes("confirm eligibility"))).toBeTrue();
   });
 
   it("does not treat missing eligible-country data as an exclusion", () => {
@@ -49,7 +50,8 @@ describe("opportunity matching", () => {
 
   it("does not confuse a country with another country sharing its name prefix", () => {
     const result = matchOpportunity({ nationality: "India" }, { ...opportunity, eligible_countries: ["Indiana"] });
-    expect(result.excluded).toBeTrue();
+    expect(result.excluded).toBeFalse();
+    expect(result.reasons.some(reason => reason.includes("confirm eligibility"))).toBeTrue();
   });
 
   it("does not match short country codes inside unrelated country names", () => {
