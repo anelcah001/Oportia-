@@ -74,6 +74,7 @@ export default function AdminPage(){
       if(!item.eligibility)missing.push("eligibility");
       if(!item.application_requirements)missing.push("requirements");
       if(!item.description)missing.push("description");
+      if(!item.benefits&&!item.funding_details)missing.push("benefits / funding");
       if(!item.application_deadline)missing.push("deadline / confirm no deadline");
       const score=(expired?5:0)+(missing.length*2)+(duplicate?3:0);
       return {item,expired,duplicate,missing,score};
