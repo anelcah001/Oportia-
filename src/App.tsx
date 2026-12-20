@@ -37,6 +37,8 @@ export default function App() {
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin/sources" element={<Navigate to="/admin#source-directory" replace />} />
+      <Route path="/admin/discovery" element={<Navigate to="/admin#discovery" replace />} />
       <Route path="/admin/guides" element={<AdminGuidesPage />} />
       <Route path="/admin/news" element={<AdminNewsPage />} />
       <Route path="/admin/reports" element={<AdminReportsPage />} />
