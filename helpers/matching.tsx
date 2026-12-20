@@ -61,7 +61,8 @@ export function matchOpportunity(profile: MatchProfile, opportunity: MatchOpport
   const reasons: string[] = [];
   const body = norm([opportunity.title, opportunity.description, opportunity.eligibility, opportunity.application_requirements, opportunity.benefits, opportunity.funding_details, opportunity.opportunity_type].filter(Boolean).join(" "));
   let score = 0;
-  let excluded = false;
+  // A feed's eligible-country array may be incomplete. Absence from that array
+  // is not proof of ineligibility, so matching must never silently exclude a person.
   const nationality = canonicalCountry(profile.nationality || "");
   const eligible = (opportunity.eligible_countries || []).map(canonicalCountry).filter(Boolean);
   const globalTerms = /^(global|worldwide|international|all countries|any country|all nationalities|any nationality|open to all)$/;
@@ -73,7 +74,7 @@ export function matchOpportunity(profile: MatchProfile, opportunity: MatchOpport
     } else if (hasGlobalEligibility) {
       score += 3; reasons.push("The listing appears open internationally; confirm any additional restrictions");
     } else {
-      excluded = true; reasons.push("Your nationality is not in the listed eligible countries");
+      reasons.push("Your nationality is not listed; confirm eligibility with the official provider");
     }
   } else if (nationality && /citizens?|nationals?|passport holders?/i.test(opportunity.eligibility || "")) {
     reasons.push("Check nationality restrictions in the official listing");
@@ -99,8 +100,7 @@ export function matchOpportunity(profile: MatchProfile, opportunity: MatchOpport
   if (profile.remote_only && opportunity.is_remote) {
     score += 1; reasons.push("Remote opportunity");
   }
-  if (excluded) return { score, label: "Check eligibility", reasons, excluded };
   const label = score >= 5 ? "Strong match" : score >= 2 ? "Possible match" : "Check eligibility";
   if (!reasons.length) reasons.push("Add more profile details to improve this match");
-  return { score, label, reasons, excluded };
+  return { score, label, reasons, excluded: false };
 }
