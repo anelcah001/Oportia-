@@ -54,6 +54,7 @@ export async function handle(request: Request) {
     const feedUrl = safeFeedUrl(source.feed_url);
     const approvedFeedHosts = new Set([sourceHome.hostname]);
     if (sourceHome.hostname === "www.grants.gov") approvedFeedHosts.add("api.grants.gov");
+    if (sourceHome.hostname === "www.who.int") approvedFeedHosts.add("careers.who.int");
     if (sourceHome.hostname === "reliefweb.int" || sourceHome.hostname === "www.reliefweb.int") approvedFeedHosts.add("api.reliefweb.int");
     if (!approvedFeedHosts.has(new URL(feedUrl).hostname)) {
       throw new Error("The feed host must match the official source homepage or an approved API host.");
