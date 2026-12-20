@@ -7,6 +7,7 @@ import { canonicalUrlKey } from "../helpers/urlIdentity";
 import { readLimitedText } from "../helpers/readLimitedText";
 import { decodeXmlEntities } from "../helpers/xmlEntities";
 import { isPastDeadlineDay } from "../helpers/discoveryDeadline";
+import { cleanFeedTitle, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -144,12 +145,14 @@ export async function handle(request: Request) {
     let skipped = 0, invalid = 0, expired = 0;
     const rows: any[] = [];
     for (const entry of entries.slice(0, 500)) {
-      const { title, itemLink, externalId } = entry;
+      const title = cleanFeedTitle(entry.title);
+      const itemLink = normalizeFeedItemUrl(entry.itemLink, approvedFeedHosts);
+      const externalId = entry.externalId && entry.externalId !== entry.itemLink ? entry.externalId : (itemLink || "");
       if (isPastDeadlineDay(entry.deadline)) { expired++; continue; }
-      if (!title || !itemLink || !safePublicHttpsUrl(itemLink) || !externalId) { invalid++; continue; }
+      if (!title || !itemLink || !externalId) { invalid++; continue; }
       const urlKey=canonicalUrlKey(itemLink);
       if (knownIds.has(externalId) || (urlKey&&knownUrls.has(urlKey))) { skipped++; continue; }
-      const description = entry.description || `Imported from the official ${source.name} feed. Review the original listing for full details.`;
+      const description = meaningfulFeedDescription(entry.description, source.name);
       const categoryName = (source.categories || [])[0] || "Opportunity";
       const classificationText = `${source.name} ${categoryName} ${title} ${entry.description}`;
       const type = isReliefWeb || /\b(job|jobs|career|careers|vacanc|employment)\b/i.test(classificationText) ? "Job" : /scholar|bursar|education award/i.test(classificationText) ? "Scholarship" : /\b(grant|funding|seed fund)\b/i.test(classificationText) ? "Grant" : /fellow(ship)?/i.test(classificationText) ? "Fellowship" : /competition|contest|challenge|prize/i.test(classificationText) ? "Competition" : "Opportunity";
