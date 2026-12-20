@@ -1,5 +1,9 @@
-import { handle } from "../../endpoints/discover_POST";
 import { secureApiResponse } from "../../helpers/secureApiResponse";
+import superjson from "superjson";
 
-export const onRequestPost = async ({ request }: { request: Request }) =>
-  secureApiResponse(await handle(request));
+// Cloudflare Pages' fetch runtime cannot pin a validated DNS answer to its TLS
+// socket. Fail closed until this route is moved behind the Node egress-safe API.
+export const onRequestPost = async () => secureApiResponse(new Response(
+  superjson.stringify({ error: "Secure discovery is temporarily unavailable on this preview host. The Node-based secure API deployment is required." }),
+  { status: 503, headers: { "Content-Type": "application/json" } },
+));
