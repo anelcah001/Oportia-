@@ -50,7 +50,7 @@ These are catalogue-quality findings, not permission to mass-edit records. Do no
 - Admin manual intake and a four-check verification/review flow.
 - Public discovery pagination, saved-item unavailable states, and matching/date regression tests.
 
-## Release blockers — ordered by risk
+## Additional security work completed 20 December\n\n- Applied migration `20261220060532_profiles_least_privilege_update_grants`: anonymous profile table privileges revoked; authenticated UPDATE narrowed to 12 editable profile fields, excluding role, id and timestamps. Verified the resulting column grants with a read-only privilege query.\n- Supabase Security Advisor re-check: no health or performance warnings; one security warning remains — leaked password protection disabled. See [security configuration follow-up](SECURITY_CONFIGURATION_FOLLOWUP_2026-12-20.md). Enable this in Supabase Auth dashboard and re-run the advisor.\n\n## Release blockers — ordered by risk
 
 ### P0 — Outbound-fetch network safety
 Hostname allowlists and redirect rejection do not prevent DNS rebinding or a public-looking hostname resolving to a private address. Before enabling public feed fetching, implement a deployment-level egress control or a fetch layer that validates and pins resolved IPs while preserving TLS hostname verification. Until independently proven, keep discovery/enrichment restricted to trusted admins and trusted source configuration; never accept arbitrary user-supplied fetch URLs.
