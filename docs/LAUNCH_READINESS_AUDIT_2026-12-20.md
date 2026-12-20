@@ -68,7 +68,7 @@ Run a non-destructive acceptance matrix with anonymous, ordinary-member and admi
 
 Do not infer success from RLS being enabled alone.
 
-### P1 — Production deployment workflow and Cloudflare confirmation\nThe repository currently tracks a manual preview deployment workflow only; the build workflow does not deploy. The Cloudflare dashboard inspection attempt failed, so the connected Git integration, production branch and custom-domain state have not been independently confirmed. Confirm these in Cloudflare and establish a controlled production deployment workflow before relying on automatic releases.\n\n### P1 — Auth and account flows on the independent host
+### P1 — Production deployment workflow and Cloudflare confirmation\nThe repository now tracks a push-triggered preview deployment workflow for the `independent-runtime` branch, plus a separate CI build workflow. The preview deployment completed successfully (GitHub Actions run #4), and the public route smoke test passed on all six checked routes. The Cloudflare dashboard inspection attempt failed, so the connected Git integration, production branch and custom-domain state have not been independently confirmed. A separate production-deploy workflow and controlled custom-domain cutover are still required before relying on automatic production releases.\n\n### P1 — Auth and account flows on the independent host
 Test sign-up, email confirmation, sign-in, auth callback, sign-out, forgot-password and reset-password on the Pages host, including mobile browsers. Only after the exact host is confirmed should it be added alongside the current callback in Supabase Auth redirect allow-lists. Do not remove the Floot callback.
 
 ### P1 — Member workflows
