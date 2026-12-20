@@ -35,8 +35,11 @@ jobs:
         run: npm run typecheck:functions
       - name: Build production bundle
         run: npm run build
-      - name: Preserve a Pages fallback
-        run: cp dist/index.html dist/404.html
+      - name: Verify Pages SPA fallback
+        run: |
+          test -f dist/_redirects
+          grep -Fxq '/* /index.html 200' dist/_redirects
+          test ! -f dist/404.html
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
