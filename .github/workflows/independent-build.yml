@@ -52,6 +52,8 @@ jobs:
           done
           curl -fsS http://127.0.0.1:18787/healthz | grep -q '"ok":true'
           curl -fsS http://127.0.0.1:18787/sign-in | grep -q 'Oportia'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18787/_api/discover)" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Oportia-Node-Secret: wrong-secret' http://127.0.0.1:18787/_api/discover)" = "403"
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
