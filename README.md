@@ -22,7 +22,7 @@ Vercel and Cloudflare Pages configurations include baseline response headers: `n
 
 ## Independent Cloudflare Pages deployment
 
-The Cloudflare Pages project is named `oportia`. The production Pages URL is https://oportia-1zg.pages.dev and the independent-runtime branch preview is https://independent-runtime.oportia-1zg.pages.dev. The `cloudflare-main.yml` workflow checks out the `independent-runtime` branch, runs the frontend type-check, runtime tests, serverless-function type-check and production build, preserves the SPA fallback, then deploys the output to the Pages production branch.
+The Cloudflare Pages project is named `oportia`. The independent-runtime branch preview is https://independent-runtime.oportia-1zg.pages.dev. The project also responds at https://oportia-1zg.pages.dev, but its production-branch source and deployment ownership have not yet been independently confirmed. The repository currently tracks `cloudflare-preview.yml`, which deploys only to the `independent-runtime` preview branch, and `independent-build.yml`, which validates and uploads a build artifact. There is no `cloudflare-main.yml` or production-deploy workflow in this branch; do not treat preview pushes as production releases.
 
 GitHub Actions requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put their values in source files, issue comments, documentation or frontend configuration. The Cloudflare token should be scoped to the minimum Pages deployment permission needed.
 
