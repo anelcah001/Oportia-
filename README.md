@@ -12,7 +12,7 @@ The existing Floot application remains the established production service at htt
 
 The `independent-runtime` branch now contains a standalone Vite + React runtime, route map, PWA assets, Supabase client, and serverless adapters for discovery and enrichment.
 
-The independent runtime has completed successful clean installs, frontend type-checks, serverless adapter checks, production builds, and Cloudflare Pages deployments. The latest independent build ran 29 tests with 29 passing and zero failures. The current Cloudflare Pages deployment is live at https://oportia-1zg.pages.dev. A successful build or deployment does not by itself prove every account flow or security control in production.
+The independent runtime has completed successful clean installs, frontend type-checks, serverless adapter checks, production builds, and Cloudflare Pages deployments. The latest verified independent build ran 34 runtime tests with 34 passing and zero failures. The current Cloudflare Pages deployment is live at https://oportia-1zg.pages.dev. A successful build or deployment does not by itself prove every account flow or security control in production.
 
 Configure the existing public Supabase client settings with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; see `.env.example`. These are browser-visible public settings. Never put a service-role key or other privileged secret in frontend configuration.
 
