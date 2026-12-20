@@ -42,3 +42,25 @@ The initial `/news` error was retested after the database fix and now displays t
 ## Important limitation
 
 These are public, signed-out browser checks. They do not prove sign-up email delivery, sign-in, password reset, member data isolation, authenticated profile editing, administrator discovery/enrichment/review, or publication flows. Those require controlled test accounts and an administrator session.
+
+## Post-deployment preview retest — build #171 / preview deployment #7
+
+After commit `81a3f51c1c724cf12cd39377ac26a647ef8a1e6f` passed CI and was deployed to the independent-runtime Pages preview, a second live browser test checked all six routes again.
+
+| Route | Result |
+|---|---|
+| `/` | Loads; homepage, search, filters and 14 category tiles render |
+| `/how-it-works` | Loads |
+| `/sign-in` | Sign-in form renders |
+| `/sign-up` | Registration form renders |
+| `/news` | Editorial empty state renders |
+| `/admin` | Signed-out admin gate renders |
+
+The homepage opportunity query completed and showed the intended empty state (zero verified/published opportunities), without a loading spinner, permission error, white screen or visible JavaScript error. No account was used and no data was changed.
+
+Validation:
+- [GitHub build #171](https://github.com/anelcah001/Oportia-/actions/runs/50590638960): successful; 34 runtime tests passed, 0 failed; frontend and serverless type-checks, production build, SPA fallback check and artifact upload all passed.
+- [Cloudflare preview deployment #7](https://github.com/anelcah001/Oportia-/actions/runs/50590638946): successful; build, tests, type-checks, SPA fallback and preview deploy all passed.
+- Browser session: read-only post-deployment route smoke test.
+
+This still does not cover authenticated member/admin flows, email delivery, password recovery, RLS isolation between two users, or live admin approval/rejection.
