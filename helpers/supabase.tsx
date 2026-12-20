@@ -202,17 +202,32 @@ export const supabase = {
     return updated;
   },
   updateSourceFeedUrl: (sourceId:string, feedUrl:string) => request("/rest/v1/oportia_sources", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${sourceId}` }, body:JSON.stringify({ feed_url:feedUrl, collection_method:"api" }) }),
-  approveOpportunity: async (id: string, reviewerId: string, evidenceUrl: string, checks: { source: boolean; deadline: boolean; eligibility: boolean; requirements: boolean }, notes: string) => {
-    if (!safePublicHttpsUrl(evidenceUrl.trim()) || !checks.source || !checks.deadline || !checks.eligibility || !checks.requirements) throw new Error("Complete all four verification checks and provide a valid public HTTPS evidence URL before publishing.");
-    await request("/rest/v1/verification_logs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ opportunity_id: id, reviewer_id: reviewerId, verification_status: "verified", evidence_url: evidenceUrl.trim(), notes: notes.trim() || null, source_checked: checks.source, deadline_checked: checks.deadline, eligibility_checked: checks.eligibility, requirements_checked: checks.requirements }) });
-    const updated = await request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify({ verification_status: "verified", status: "published", publication_status: "published", published_at: new Date().toISOString(), last_verified_at: new Date().toISOString() }) });
-    if (!Array.isArray(updated) || updated.length !== 1) throw new Error("This listing is no longer pending review. Refresh the queue before taking another action; it was not published by this review.");
-    return updated;
+  approveOpportunity: async (id: string, evidenceUrl: string, checks: { source: boolean; deadline: boolean; eligibility: boolean; requirements: boolean }, notes: string) => {
+    const evidence = evidenceUrl.trim();
+    if (!safePublicHttpsUrl(evidence) || !checks.source || !checks.deadline || !checks.eligibility || !checks.requirements) throw new Error("Complete all four verification checks and provide a valid public HTTPS evidence URL before publishing.");
+    return request("/rest/v1/rpc/approve_opportunity", {
+      method: "POST",
+      body: JSON.stringify({
+        p_opportunity_id: id,
+        p_evidence_url: evidence,
+        p_notes: notes.trim() || null,
+        p_source_checked: checks.source,
+        p_deadline_checked: checks.deadline,
+        p_eligibility_checked: checks.eligibility,
+        p_requirements_checked: checks.requirements,
+      }),
+    });
   },
-  rejectOpportunity: async (id: string, reviewerId: string, evidenceUrl: string, notes: string) => {
-    await request("/rest/v1/verification_logs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ opportunity_id: id, reviewer_id: reviewerId, verification_status: "rejected", evidence_url: evidenceUrl.trim() || null, notes: notes.trim() || "Rejected during administrative review.", source_checked: false, deadline_checked: false, eligibility_checked: false, requirements_checked: false }) });
-    const updated = await request("/rest/v1/opportunities", { method: "PATCH", headers: { Prefer: "return=representation" }, query: { id: `eq.${id}`, verification_status: "eq.pending" }, body: JSON.stringify({ verification_status: "rejected", status: "archived", publication_status: "draft" }) });
-    if (!Array.isArray(updated) || updated.length !== 1) throw new Error("This listing is no longer pending review. Refresh the queue before taking another action.");
-    return updated;
+  rejectOpportunity: async (id: string, evidenceUrl: string, notes: string) => {
+    const evidence = evidenceUrl.trim();
+    if (evidence && !safePublicHttpsUrl(evidence)) throw new Error("Evidence URL must be a valid public HTTPS URL.");
+    return request("/rest/v1/rpc/reject_opportunity", {
+      method: "POST",
+      body: JSON.stringify({
+        p_opportunity_id: id,
+        p_evidence_url: evidence || null,
+        p_notes: notes.trim() || null,
+      }),
+    });
   },
 };
