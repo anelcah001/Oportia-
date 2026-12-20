@@ -1,9 +1,22 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client"],
+    "types": [
+      "vite/client",
+      "node"
+    ],
     "noEmit": true
   },
-  "include": ["functions/**/*.ts", "api/**/*.ts", "endpoints/**/*.ts", "helpers/**/*.tsx"],
-  "exclude": ["node_modules", "dist", "**/*.spec.tsx", "**/*.example.tsx"]
+  "include": [
+    "functions/**/*.ts",
+    "api/**/*.ts",
+    "endpoints/**/*.ts",
+    "helpers/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.tsx",
+    "**/*.example.tsx"
+  ]
 }
