@@ -29,7 +29,8 @@ GRANT SELECT ON TABLE public.categories TO authenticated;
 -- has an RLS policy or a product workflow for this table.
 REVOKE ALL ON TABLE public.source_import_runs FROM anon, authenticated;
 
--- Remove non-application privileges while preserving admin CRUD subject to RLS.
+-- Remove non-application privileges while preserving admin CRUD that remains
+-- governed by the existing RLS policies.
 REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE
   public.application_guides,
   public.opportunity_news,
@@ -43,4 +44,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
+  REVOKE USAGE, SELECT ON SEQUENCES FROM anon, authenticated, service_role;
