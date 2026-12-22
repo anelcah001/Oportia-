@@ -76,8 +76,10 @@ export default function HomePage() {
     if (countryFilter.trim() && !`${item.country || ""} ${item.location || ""}`.toLocaleLowerCase().includes(countryFilter.trim().toLocaleLowerCase())) return false;
     if (availabilityFilter === "remote" && !item.is_remote) return false;
     if (availabilityFilter === "onsite" && item.is_remote) return false;
-    if (availabilityFilter === "closing" && (!item.application_deadline || isDeadlinePassed(item.application_deadline) || new Date(item.application_deadline).getTime() > Date.now() + 30*24*60*60*1000)) return false;
-    if (availabilityFilter === "open" && item.application_deadline && isDeadlinePassed(item.application_deadline)) return false;
+    const deadlineTime = item.application_deadline ? new Date(item.application_deadline).getTime() : NaN;
+    const hasKnownDeadline = Number.isFinite(deadlineTime);
+    if (availabilityFilter === "closing" && (!hasKnownDeadline || isDeadlinePassed(item.application_deadline) || deadlineTime > Date.now() + 30*24*60*60*1000)) return false;
+    if (availabilityFilter === "open" && (!hasKnownDeadline || isDeadlinePassed(item.application_deadline))) return false;
     return true;
   }), [opportunities,typeFilter,countryFilter,availabilityFilter]);
 
