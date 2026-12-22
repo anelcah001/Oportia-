@@ -64,3 +64,23 @@ No public listing is currently ready to display. Continue to require a human adm
 ## Evidence boundary
 
 This audit contains aggregate counts and source-level counts only. It does not claim that authenticated discovery, member account workflows, admin review or publication were tested.
+
+## Fresh pending-queue check — 22 December 2026
+
+A second read-only query against the live database examined the 453 records still marked pending verification. This is a queue-only check, not a replacement for the full catalogue/source snapshot above.
+
+| Pending-record quality check | Live result |
+|---|---:|
+| Pending records | 453 |
+| Past application deadlines | 361 |
+| No application deadline recorded | 2 |
+| Missing application URL | 0 |
+| Missing eligibility text | 453 |
+| Missing application requirements | 453 |
+| Missing description | 0 |
+
+The initial snapshot above reports 366 expired records across the full catalogue; the fresh query reports 361 expired records within the 453 pending subset. These are different scopes and should not be compared as though they were the same denominator.
+
+The current blockers are now clearer: pending records have source/detail text and application URLs, but none of the 453 has eligibility or application-requirement text. The team must retrieve those details from each official notice before publication. A present application URL is not proof that the link is current or official, and a non-empty description is not proof of completeness.
+
+The latest query did not modify any rows. No records were approved, archived, or deleted.
