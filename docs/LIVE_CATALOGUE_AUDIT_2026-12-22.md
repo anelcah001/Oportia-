@@ -123,3 +123,21 @@ A read-only query of `pg_policies` confirmed the main access rules are present:
 Supabase Security Advisor still reports one warning: leaked-password protection is disabled. This is an Auth dashboard setting, not a SQL privilege issue. It remains open until enabled in project Auth settings and confirmed cleared by a fresh advisor run.
 
 No rows were updated, published, archived or deleted during these checks.
+
+
+## Independent preview smoke test — 22 December 2026
+
+The latest commit `89d193cfe9daeb380484e3c413a05ddf50210c4d` passed both GitHub Actions workflows:
+- Independent build: success.
+- Cloudflare Pages preview deployment: success.
+
+A live browser smoke test against the deployed preview confirmed:
+- The homepage renders with Oportia branding and discovery interface.
+- Client-side navigation to `/how-it-works` succeeds.
+- Client-side navigation to `/sign-in` succeeds and renders the sign-in form.
+- `/opportunities` is intentionally routed to the homepage via the explicit React route redirect; it is not a separate listing page.
+- The Cloudflare SPA fallback file `public/_redirects` routes unknown paths to `/index.html`.
+
+An automated content fetcher initially reported 404s for client-rendered routes, but the live browser navigation test showed that `/how-it-works` and `/sign-in` work. Treat the browser result as the route acceptance evidence. The `/opportunities` redirect is intentional in `src/App.tsx`, not a deployment 404.
+
+This smoke test did not submit authentication forms or verify Supabase sign-up, email confirmation, password reset, session persistence, member data isolation, or admin authorization. Those remain release gates.
