@@ -105,7 +105,7 @@ export default function HomePage() {
           <div className={styles.eyebrow}><span className={styles.eyebrowDot} /> YOUR NEXT CHAPTER STARTS HERE</div>
           <h1>Find the opportunity<br /><em>that moves you forward.</em></h1>
           <p className={styles.heroText}>Scholarships, meaningful work, grants and programmes — gathered in one trusted place, so you can focus on what comes next.</p>
-          <div className={styles.heroProof}><span><ShieldCheck size={16} /> Verified opportunities</span><i /> <span><Compass size={16} /> Built for everywhere</span></div>
+          <div className={styles.heroProof}><span><ShieldCheck size={16} /> Reviewed before publication</span><i /> <span><Compass size={16} /> Built for everywhere</span></div>
         </div>
         <div className={styles.heroAside}>
           <div className={styles.orbit}><div className={styles.orbitInner}><Compass size={35} strokeWidth={1.3} /></div><span className={styles.orbitDotOne} /><span className={styles.orbitDotTwo} /></div>
