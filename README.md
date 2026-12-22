@@ -34,7 +34,11 @@ The runtime continues to use the existing Supabase project in West EU/Ireland:
 - Project reference: `cnmnhqeewmxyjcncmriu`
 - Preserve this project and its data. Do not create a replacement database or run destructive migrations as part of the hosting migration.
 
-## Catalogue quality snapshot (19 December 2026)\n\nThe live database contains 468 opportunity records, including 451 pending imports, and no verified-and-published opportunities. A read-only audit found that all 468 records currently lack populated eligibility and application-requirements fields; 349 have past deadlines and 17 lack an application URL. Only two of 18 active source records currently have feed URLs configured. These records are not ready for public publishing. The immediate priority is official-source review, valid feed coverage and clear eligibility/deadline data—not inflating listing counts.\n\n## Critical publishing rule
+## Live catalogue quality snapshot (22 December 2026)
+
+A fresh read-only audit of the live database found 470 opportunity records, including 453 pending imports and zero verified-and-published opportunities. 366 records have past deadlines; all 470 currently lack populated eligibility and application-requirements fields; 17 lack an application URL. Of 18 active sources, 3 have feed/API URLs and 16 have never recorded a check. The newsroom contains 2 drafts and no published articles. See [the live catalogue audit (22 December)](docs/LIVE_CATALOGUE_AUDIT_2026-12-22.md). These records are not ready for public publishing. Prioritize official-source review, valid feed coverage and complete eligibility/deadline data—not inflated listing counts.
+
+## Critical publishing rule
 
 Imported opportunities must remain pending/unverified drafts. Only an administrator may publish an opportunity after checking its source, deadline, eligibility and requirements and recording a public HTTPS evidence URL. Automated discovery or enrichment must never publish records. Feed discovery skips entries whose deadline day has already passed and reports that count separately; existing records are not silently rewritten or archived.
 
@@ -46,7 +50,7 @@ Imported opportunities must remain pending/unverified drafts. Only an administra
 - Sign-in, callback/password reset, saved items, application tracking, admin review, discovery, enrichment and publishing safeguards need end-to-end preview testing.
 - Browser push is temporarily unavailable until an Oportia-owned service worker and sender are implemented.
 
-See [the live launch-readiness audit (20 December)](docs/LAUNCH_READINESS_AUDIT_2026-12-20.md), [the official feed validation audit](docs/FEED_SOURCE_VALIDATION_2026-12-20.md), [the security configuration follow-up](docs/SECURITY_CONFIGURATION_FOLLOWUP_2026-12-20.md), [the public browser smoke-test report](docs/BROWSER_SMOKE_TEST_2026-12-20.md), [the atomic review implementation](docs/ATOMIC_OPPORTUNITY_REVIEW_2026-12-20.md), [the independent runtime status](docs/INDEPENDENT_RUNTIME_STATUS_2026-12-19.md), [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md), [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md), and [matching rules](docs/MATCHING_RULES.md) for detailed architecture, safeguards and remaining acceptance tests.
+See [the public API grants hardening report (22 December)](docs/PUBLIC_API_GRANTS_HARDENING_2026-12-22.md), [the live launch-readiness audit (20 December)](docs/LAUNCH_READINESS_AUDIT_2026-12-20.md), [the official feed validation audit](docs/FEED_SOURCE_VALIDATION_2026-12-20.md), [the security configuration follow-up](docs/SECURITY_CONFIGURATION_FOLLOWUP_2026-12-20.md), [the public browser smoke-test report](docs/BROWSER_SMOKE_TEST_2026-12-20.md), [the atomic review implementation](docs/ATOMIC_OPPORTUNITY_REVIEW_2026-12-20.md), [the independent runtime status](docs/INDEPENDENT_RUNTIME_STATUS_2026-12-19.md), [source-level security review](docs/SECURITY_REVIEW_2026-12-18.md), [quality and release gates](docs/QUALITY_AND_RELEASE_GATES_2026-12-18.md), and [matching rules](docs/MATCHING_RULES.md) for detailed architecture, safeguards and remaining acceptance tests.
 
 ## Operating rule
 
