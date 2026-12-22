@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { matchOpportunity } from "../helpers/matching.tsx";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+
+// Node type stripping does not support .tsx; transpile this JSX-free utility in memory.
+const matchingSource = await readFile(new URL("../helpers/matching.tsx", import.meta.url), "utf8");
+const compiled = ts.transpileModule(matchingSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const moduleUrl = "data:text/javascript;base64," + Buffer.from(compiled).toString("base64");
+const { matchOpportunity } = await import(moduleUrl);
 
 const opportunity = (overrides = {}) => ({
   id: "opp-1",
