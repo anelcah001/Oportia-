@@ -142,6 +142,8 @@ export const supabase = {
     throw new Error("The review queue contains at least 5,000 pending records. The list was capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
+  getAdminQualityQueue: () => request("/rest/v1/admin_opportunity_quality_queue", { query: { select: "id,quality_flags,content_ready_for_human_review,deadline_passed", limit: "1000" } }),
+  getAdminSourceHealth: () => request("/rest/v1/admin_source_operations_health", { query: { select: "id,name,operations_status,total_opportunities,pending_verification,published_opportunities,expired_opportunities", order: "name.asc" } }),
   createAdminOpportunity: async (values: { title:string; organization:string; description:string; opportunity_type:string; country:string|null; location:string|null; eligibility:string|null; application_requirements:string|null; benefits:string|null; application_url:string|null; application_deadline:string|null; source_url:string; created_by:string }) => {
     const session = readSession();
     if (!session?.user?.id || session.user.id !== values.created_by) throw new Error("Your administrator session is missing or has changed. Sign in again before creating a draft.");
