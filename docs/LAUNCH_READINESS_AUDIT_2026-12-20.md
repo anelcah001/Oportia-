@@ -101,3 +101,16 @@ Implement an Oportia-owned service worker and secure push sender or explicitly d
 - No fabricated opportunity details or automatic publishing.
 - No claims that a browser, account, auth or admin flow passed unless it was actually tested.
 - Record test evidence and deployment IDs in this document or a dated follow-up before changing the release decision.
+
+
+## Addendum — 22 December 2026
+
+A fresh read-only database audit supersedes the 19–20 December catalogue counts: 470 opportunities, 453 pending, 0 verified-and-published, 366 past-deadline, 470 missing eligibility text, 470 missing application-requirements text and 17 missing application URLs. There are 18 active sources, 3 active feed/API URLs and 16 active sources never checked. The newsroom has 2 drafts and 0 published articles. See [the live catalogue audit](LIVE_CATALOGUE_AUDIT_2026-12-22.md).
+
+The Cloudflare Pages Functions outbound-fetch risk has been refined after reviewing current Cloudflare Workers Fetch documentation. Deployed global `fetch()` blocks direct private/loopback/link-local IP literals, hostnames resolving to reserved/private IP ranges, and internal Cloudflare IPs. Oportia retains its HTTPS/hostname allowlists, same-source enrichment restriction and manual redirect rejection. For Cloudflare Pages, classify private/reserved IP egress as **platform-protected, pending Oportia-specific deployed negative tests** rather than an unmitigated platform gap. Do not extend this conclusion to the Vercel/Node adapter; no equivalent Vercel egress control has been demonstrated. See [the Cloudflare egress review](CLOUDFLARE_EGRESS_SECURITY_REVIEW_2026-12-22.md).
+
+On 22 December, least-privilege grants were tightened for remaining public-schema tables and future `postgres`-owned public-schema objects. The existing public read paths were preserved. Read-only privilege checks confirmed anonymous SELECT remains available only where the public UI needs it among the affected tables; browser writes to categories/guides/news, reads of reports/import runs, and non-application trigger/truncate privileges were removed. The `postgres` default ACL now grants no Data API privileges to anon/authenticated/service_role on future tables, no default function EXECUTE to API roles/PUBLIC, and no default sequence privileges to API roles. See [the grant-hardening report](PUBLIC_API_GRANTS_HARDENING_2026-12-22.md).
+
+A post-migration anonymous browser smoke test passed the homepage, categories, newsroom, saved sign-in gate, applications sign-in gate and How It Works page with no permission-denied errors or broken pages. This remains a public-only test; member/admin workflows and two-account isolation remain unverified.
+
+Supabase Security Advisor still reports one warning: leaked-password protection is disabled. This setting must be enabled in the Auth dashboard and the advisor re-run. No Auth setting was changed by the database migrations.
