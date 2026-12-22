@@ -41,7 +41,7 @@ Imported opportunities must remain pending/unverified drafts. Only an administra
 ## Remaining release blockers
 
 - A custom domain and public production traffic cutover have not been completed.
-- Outbound fetches still need deployment-level egress protection against DNS rebinding and private-address resolution.
+- Cloudflare Pages Functions have documented platform-level blocking for private/reserved outbound IP destinations; Oportia-specific deployed negative tests are still required. The Vercel/Node adapter is not approved for untrusted outbound fetches until it has a separate egress control. See [the Cloudflare egress security review (22 December)](docs/CLOUDFLARE_EGRESS_SECURITY_REVIEW_2026-12-22.md).
 - Supabase RLS and Auth redirects must be tested against the new host with anonymous, member and admin accounts.
 - Sign-in, callback/password reset, saved items, application tracking, admin review, discovery, enrichment and publishing safeguards need end-to-end preview testing.
 - Browser push is temporarily unavailable until an Oportia-owned service worker and sender are implemented.
