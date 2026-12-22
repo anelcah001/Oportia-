@@ -103,7 +103,7 @@ export const supabase = {
   getSaved: () => {
     const userId = readSession()?.user?.id;
     if (!userId) return Promise.resolve([]);
-    return request("/rest/v1/saved_opportunities", { query: { select: "id,opportunity_id,saved_at,opportunities(id,title,slug,organization,opportunity_type,country,location,application_deadline,is_remote,is_featured,verification_status,publication_status,status)", user_id: `eq.${userId}`, order: "saved_at.desc" } });
+    return request("/rest/v1/saved_opportunities", { query: { select: "id,opportunity_id,saved_at,opportunities(id,title,slug,organization,opportunity_type,country,location,description,eligibility,eligible_countries,benefits,funding_details,application_requirements,application_deadline,is_remote,is_featured,verification_status,publication_status,status)", user_id: `eq.${userId}`, order: "saved_at.desc" } });
   },
   saveOpportunity: (opportunityId: string, userId: string) => request("/rest/v1/saved_opportunities", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, query: { on_conflict: "user_id,opportunity_id" }, body: JSON.stringify({ opportunity_id: opportunityId, user_id: userId }) }),
   removeSaved: (opportunityId: string, userId: string) => request("/rest/v1/saved_opportunities", { method: "DELETE", query: { opportunity_id: `eq.${opportunityId}`, user_id: `eq.${userId}` } }),
