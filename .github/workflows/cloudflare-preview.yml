@@ -47,7 +47,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=oportia --branch=independent-runtime
-      - name: Smoke-test deployed preview routes
+      - name: Smoke-test deployed preview routes and API guards
         env:
           PREVIEW_ORIGIN: https://independent-runtime.oportia-1zg.pages.dev
         run: |
@@ -55,6 +55,16 @@ jobs:
           for path in / /sign-in /sign-up /news /how-it-works /admin /saved /applications; do
             html="$(curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 "${PREVIEW_ORIGIN}${path}")"
             printf '%s' "$html" | grep -Fq '<div id="root"></div>'
-            printf 'PASS %s\n' "$path"
+            printf 'PASS page %s\n' "$path"
           done
-          printf 'Cloudflare Pages preview routes are serving the application shell.\n'
+          check_unauthenticated_api() {
+            route="$1"
+            body="$2"
+            status="$(curl --silent --show-error --output /tmp/oportia-api-body --dump-header /tmp/oportia-api-headers --write-out '%{http_code}' --request POST --header 'content-type: application/json' --data "$body" "${PREVIEW_ORIGIN}${route}")"
+            test "$status" = "401"
+            grep -iq '^cache-control: no-store, max-age=0' /tmp/oportia-api-headers
+            printf 'PASS anonymous API blocked %s (401, no-store)\n' "$route"
+          }
+          check_unauthenticated_api '/_api/discover' '{"sourceId":"123e4567-e89b-42d3-a456-426614174000"}'
+          check_unauthenticated_api '/_api/enrich' '{"opportunityId":"123e4567-e89b-42d3-a456-426614174000"}'
+          printf 'Cloudflare Pages preview routes and anonymous API guards passed.\n'
