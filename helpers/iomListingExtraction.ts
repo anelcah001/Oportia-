@@ -16,11 +16,11 @@ function dateOnly(value: string): string | null {
   return date.toISOString();
 }
 function enclosingListItem(html: string, index: number): string | null {
-  const token = /<\\/?li\\b[^>]*>/gi;
+  const token = /<\/?li\b[^>]*>/gi;
   let depth = 0, start = -1;
   for (const match of html.matchAll(token)) {
     const at = match.index ?? 0;
-    const closing = /^<\\//.test(match[0]);
+    const closing = /^<\//.test(match[0]);
     if (at <= index) {
       if (!closing) {
         if (depth === 0) start = at;
