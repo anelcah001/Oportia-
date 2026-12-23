@@ -88,11 +88,11 @@ export function extractOpportunityPageFacts(html: string): OpportunityPageFacts 
   if (!due.value) notes.push("No explicit deadline was detected. This does not prove that the opportunity has no deadline.");
   notes.push("Extracted values are review suggestions. Evidence is copied from the official page; an administrator must confirm it before saving or publishing.");
   return {
-    description: fact(description?.value || null, description?.heading || null, description ? "medium" : "none"),
+    description: fact(description?.value || null, description ? `${description.heading}: ${description.value}` : null, description ? "medium" : "none"),
     deadline: due,
-    eligibility: fact(eligibility?.value || null, eligibility?.heading || null, eligibility ? "medium" : "none"),
-    benefits: fact(benefits?.value || null, benefits?.heading || null, benefits ? "medium" : "none"),
-    requirements: fact(requirements?.value || null, requirements?.heading || null, requirements ? "medium" : "none"),
+    eligibility: fact(eligibility?.value || null, eligibility ? `${eligibility.heading}: ${eligibility.value}` : null, eligibility ? "medium" : "none"),
+    benefits: fact(benefits?.value || null, benefits ? `${benefits.heading}: ${benefits.value}` : null, benefits ? "medium" : "none"),
+    requirements: fact(requirements?.value || null, requirements ? `${requirements.heading}: ${requirements.value}` : null, requirements ? "medium" : "none"),
     notes,
   };
 }
