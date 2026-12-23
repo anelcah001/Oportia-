@@ -17,10 +17,8 @@ export function extractInspiraField(html: string, fieldId: string): string | nul
   if (position < 0) return null;
   const start = html.indexOf(">", position);
   if (start < 0) return null;
-  const openTag = html.slice(position, start + 1).match(/^id="[^"]+"\s*[^>]*>/i)?.[0] || "";
-  const tagName = html.slice(position, start + 1).match(/^id="[^"]+"\s*[^>]*>/i)
-    ? (html.slice(position, start + 1).match(/<([a-z0-9]+)/i)?.[1] || "p").toLowerCase()
-    : "p";
+  const tagStart = html.lastIndexOf("<", position);
+  const tagName = html.slice(tagStart + 1, start).match(/^([a-z0-9]+)/i)?.[1]?.toLowerCase() || "p";
   let end = -1;
   if (tagName === "div") {
     const tags = new RegExp("<\\/?div\\b[^>]*>", "gi");
