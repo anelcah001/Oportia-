@@ -3,10 +3,11 @@ import { readLimitedRequestText, RequestBodyTooLargeError } from "../helpers/rea
 import { schema, EnrichmentResult } from "./enrich_POST.schema";
 import { safePublicHttpsUrl } from "../helpers/safeUrl";
 import { readLimitedText } from "../helpers/readLimitedText";
+import { extractOpportunityPageFacts } from "../helpers/evidenceExtraction";
 const SUPABASE_URL="https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY="sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
 function plain(value:string){return value.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim();}
-function meta(html:string,key:string){const tags=html.split("<meta");for(const tag of tags){if(tag.toLowerCase().includes(key.toLowerCase())){const match=tag.match(/content="([^"]+)"/i);if(match)return plain(match[1]);}}return "";}
+function meta(html:string,key:string){const tags=html.split("<meta");for(const tag of tags){if(tag.toLowerCase().includes(key.toLowerCase())){const match=tag.match(/content=["']([^"']+)["']/i);if(match)return plain(match[1]);}}return "";}
 export async function handle(request:Request){
  try{
   const input=schema.parse(superjson.parse(await readLimitedRequestText(request)));const authorization=request.headers.get("Authorization")||"";
@@ -30,13 +31,14 @@ export async function handle(request:Request){
   if(!(response.headers.get("content-type")||"").toLowerCase().includes("text/html"))throw new Error("The source did not return an HTML page.");
   const html=await readLimitedText(response,1000000);if(!html.trim())throw new Error("Page is empty.");
   const titleMatch=html.match(/<title[^>]*>(.*?)<\/title>/i);const pageTitle=titleMatch?plain(titleMatch[1]):meta(html,"og:title")||null;
-  const description=meta(html,"description")||meta(html,"og:description")||null;
-  const text=plain(html).slice(0,40000);
-  const deadlineMatch=text.match(/(?:application deadline|closing date|apply before|deadline)\s*[:\-]?\s*([A-Z][a-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i);
-  const eligibilityMatch=text.match(/(?:eligibility|who can apply)\s*[:\-]?\s*(.{30,500}?)(?=\s(?:how to apply|benefits|deadline|requirements)\b|$)/i);
-  const benefitMatch=text.match(/(?:salary|stipend|benefits|funding|award)\s*[:\-]?\s*(.{20,350}?)(?=\s(?:eligibility|how to apply|requirements|deadline)\b|$)/i);
-  const requirementMatch=text.match(/(?:application requirements|required documents|how to apply)\s*[:\-]?\s*(.{30,500}?)(?=\s(?:eligibility|benefits|deadline|contact)\b|$)/i);
-  const result:EnrichmentResult={sourceUrl:target.toString(),pageTitle,description,organization:null,deadline:deadlineMatch?.[1]||null,eligibility:eligibilityMatch?.[1]||null,benefits:benefitMatch?.[1]||null,requirements:requirementMatch?.[1]||null,notes:["These are page-text suggestions, not verified facts. Confirm every value on the official page before saving or publishing.",...(!description?["No page description detected."]:[]),...(!deadlineMatch?["No reliable deadline detected."]:[]),...(!eligibilityMatch?["Eligibility not confidently detected."]:[]),...(!benefitMatch?["Funding or benefits not confidently detected."]:[]),...(!requirementMatch?["Requirements not confidently detected."]:[])]};
+  const extracted=extractOpportunityPageFacts(html);
+  const description=meta(html,"description")||meta(html,"og:description")||extracted.description.value;
+  const result:EnrichmentResult={
+    sourceUrl:target.toString(),pageTitle,description,organization:null,
+    deadline:extracted.deadline.value,eligibility:extracted.eligibility.value,
+    benefits:extracted.benefits.value,requirements:extracted.requirements.value,
+    notes:[...extracted.notes,...(extracted.eligibility.evidence?[`Eligibility source excerpt: ${extracted.eligibility.evidence}`]:[]),...(extracted.benefits.evidence?[`Funding / benefits source excerpt: ${extracted.benefits.evidence}`]:[]),...(extracted.requirements.evidence?[`Application requirements source excerpt: ${extracted.requirements.evidence}`]:[]),...(extracted.deadline.evidence?[`Deadline source excerpt: ${extracted.deadline.evidence}`]:[])],
+  };
   return new Response(superjson.stringify(result),{headers:{"Content-Type":"application/json"}});
  }catch(error){return new Response(superjson.stringify({error:error instanceof Error?error.message:"Official page analysis failed."}),{status:error instanceof RequestBodyTooLargeError?413:400,headers:{"Content-Type":"application/json"}});}
 }
