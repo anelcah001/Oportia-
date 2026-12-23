@@ -65,7 +65,7 @@ export async function handle(request: Request) {
     const reliefWebUrl = new URL(feedUrl);
     const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
-    const isWfpListing = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && /^\\/recruiting\\/wfp\\/job_openings\\/?$/.test(reliefWebUrl.pathname);
+    const isWfpListing = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && /^\/recruiting\/wfp\/job_openings\/?$/.test(reliefWebUrl.pathname);
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
     const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
     if (isWfpListing) {
