@@ -11,6 +11,7 @@ import { cleanFeedTitle, extractFeedField, meaningfulFeedDescription, normalizeF
 import { extractUnescoListings } from "../helpers/officialListingExtraction";
 import { extractWfpListings } from "../helpers/wfpListingExtraction";
 import { extractUnicefListings } from "../helpers/unicefListingExtraction";
+import { extractIomListings } from "../helpers/iomListingExtraction";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -59,6 +60,7 @@ export async function handle(request: Request) {
     const approvedFeedHosts = new Set([sourceHome.hostname]);
     if (sourceHome.hostname === "www.grants.gov") approvedFeedHosts.add("api.grants.gov");
     if (sourceHome.hostname === "www.who.int") approvedFeedHosts.add("careers.who.int");
+    if (source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int") approvedFeedHosts.add("fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com");
     if (sourceHome.hostname === "reliefweb.int" || sourceHome.hostname === "www.reliefweb.int") approvedFeedHosts.add("api.reliefweb.int");
     if (!approvedFeedHosts.has(new URL(feedUrl).hostname)) {
       throw new Error("The feed host must match the official source homepage or an approved API host.");
@@ -68,9 +70,19 @@ export async function handle(request: Request) {
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
     const isWfpListing = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && /^\/recruiting\/wfp\/job_openings\/?$/.test(reliefWebUrl.pathname);
     const isUnicefListing = source.name === "UNICEF Careers" && sourceHome.hostname === "jobs.unicef.org" && reliefWebUrl.hostname === "jobs.unicef.org" && /^\/jobs\/search\/?$/.test(reliefWebUrl.pathname);
+    const isIomListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmUI\/CandidateExperience\/en\/sites\/CX_1001\/jobs\/?$/.test(reliefWebUrl.pathname);
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
     const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
-    if (isUnicefListing) {
+    if (isIomListing) {
+      const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(20000) });
+      if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official IOM listing redirected. Update the feed URL to its final HTTPS address.");
+      if (!listingResponse.ok) throw new Error(`IOM listing request failed (${listingResponse.status}).`);
+      if (!(listingResponse.headers.get("content-type") || "").toLowerCase().includes("text/html")) throw new Error("IOM did not return an HTML vacancy listing.");
+      const html = await readLimitedText(listingResponse, 4_000_000);
+      const listings = extractIomListings(html, feedUrl);
+      if (!listings.length) throw new Error("No official IOM vacancy detail links were found. No records were imported.");
+      entries = listings.map(item => ({ title:item.title, itemLink:item.url, externalId:item.externalId, description:item.description, deadline:item.deadline, location:item.location }));
+    } else if (isUnicefListing) {
       const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(20000) });
       if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNICEF listing redirected. Update the feed URL to its final HTTPS address.");
       if (!listingResponse.ok) throw new Error(`UNICEF listing request failed (${listingResponse.status}).`);
