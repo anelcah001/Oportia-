@@ -26,7 +26,7 @@ export function extractInspiraField(html: string, fieldId: string): string | nul
     let depth = 1;
     let match: RegExpExecArray | null;
     while ((match = tags.exec(html))) {
-      if (/^<\\s*div\\b/i.test(match[0])) depth++;
+      if (/^<\s*div\b/i.test(match[0])) depth++;
       else depth--;
       if (depth === 0) { end = match.index; break; }
     }
