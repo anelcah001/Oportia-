@@ -81,3 +81,36 @@ Use GitHub Actions, existing Supabase resources, and free hosting paths only. Do
 Stop expanding optional features. Finish in this order: (a) deploy and verify the secure egress path, or document and pass Oportia-specific Cloudflare egress negative tests; (b) run signed-out/member/admin acceptance on the preview; (c) manually verify and publish a small first batch of current opportunities; (d) mobile QA and Auth redirects; (e) guarded production promotion and rollback test.
 
 The latest feature PR #5 is still draft and is not the deployed `independent-runtime` branch. Its latest head `dfa1ee26fab8143cc66afc8537f7e7d047cdb6b1` has fresh CI runs pending/in progress. Do not merge it until the latest checks complete and its runtime/deployment target is explicitly chosen.
+
+
+## Independent preview validation — follow-up audit (23 December 2026)
+
+### CI and deployment recheck
+- PR #5 head `f97edf23587b15f365d2e2b0c2ab59c9864bbeb2`: CI run `51423494037` completed successfully; all build, runtime, serverless, production-bundle, Pages fallback, secure Node container and container smoke-test steps passed.
+- The subsequent independent-build run `51423506128` for the same feature head also completed successfully.
+- PR #5 remains open, draft and unmerged; PR #2 remains open, draft and unmerged. Do not merge either until deployment and authenticated acceptance are completed.
+- Independent Pages deployment run `51152204385` completed its deploy job successfully against `independent-runtime` at `7689ca5aff0e98372ed35564cc6f3d153a95bd13`.
+- The preview URL could not be fetched from the current validation environment, so no claim is made that browser-rendered routes or live interactions were manually exercised.
+
+### Corrected database state and policy checks
+- The earlier audit's “453 pending” wording was imprecise: the actual database status values are 453 `draft` and 17 `archived`; there are zero `published` rows. All 453 drafts remain unpublished.
+- Of the 453 drafts, 366 have past application deadlines; all 453 are missing eligibility and application-requirements text. No records were changed.
+- Sources: 19 total, 18 active, only 3 active sources have feed URLs, and 16 active sources have never been checked.
+- RLS is enabled on all 12 public tables (the earlier “11 tables” count omitted one table).
+- Policy expressions were inspected: opportunity reads are limited to published + publication_status published + verification_status verified (or admin); profile reads/updates are self-only; saved opportunities and user applications are constrained to the authenticated user's own user_id; opportunity/news write policies require admin role.
+- A read-only query under the `anon` role returned zero visible rows for opportunities, news and profiles. This is expected for the empty public catalogue and private profiles.
+- Supabase project remains `ACTIVE_HEALTHY`. One security warning remains: leaked-password protection is disabled.
+
+### Independent release verdict
+**Build/deploy: PASS. Database RLS structure: PASS by policy inspection. Public catalogue readiness: FAIL (zero published opportunities). Live browser and authenticated user journeys: NOT TESTED. Secure egress gateway: NOT DEPLOYED. Production cutover: NOT APPROVED.**
+
+The independent Pages workflow deploys the `independent-runtime` branch, whose current Pages functions still call the discovery/enrichment handlers directly. PR #2's DNS-pinned Node gateway is separate and not deployed. The preview workflow does not configure the Node API origin/secret. Do not claim end-to-end source-fetch safety until the Node service is created, configured, and tested through Pages.
+
+### Next completion actions
+1. Obtain one-time account-dashboard access to create the free Render blueprint service and configure the shared secret privately in Render and Cloudflare Pages preview settings. Never send the secret in chat or commit it.
+2. Test `/healthz`, Pages-to-Node proxy, trusted-source fetching, mixed public/private DNS rejection, redirects and failure-closed behavior.
+3. Complete signed-out, member, two-member-isolation and admin journeys on the preview; include sign-up, email callback, password reset, saved items, applications, discovery, enrichment and review.
+4. Verify current opportunities against their official sources, repair missing eligibility/requirements, archive expired records as appropriate, then publish only a small verified batch.
+5. Complete Android browser/PWA checks and confirm Supabase Auth redirect URLs. Keep Floot live until guarded promotion and rollback are both proven.
+
+No production database rows, production domains, secrets or deployment targets were changed during this audit.
