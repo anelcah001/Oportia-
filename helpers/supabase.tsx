@@ -71,6 +71,12 @@ export const supabase = {
     saveSession(data);
     return data;
   },
+  signInWithGoogle: () => {
+    const authorizeUrl = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
+    authorizeUrl.searchParams.set("provider", "google");
+    authorizeUrl.searchParams.set("redirect_to", `${window.location.origin}/auth/callback`);
+    window.location.assign(authorizeUrl.toString());
+  },
   signUp: async (email: string, password: string, fullName: string) => {
     const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email, password, data: { full_name: fullName } }) });
     if (data?.access_token) saveSession(data);
