@@ -65,7 +65,7 @@ export async function handle(request: Request) {
     const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
-    const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && /^\\/go\\/All-jobs-openings\\//i.test(new URL(feedUrl).pathname);
+    const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
     if (isUnescoListing) {
       const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(15000) });
       if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNESCO listing redirected. Update the feed URL to its final HTTPS address.");
