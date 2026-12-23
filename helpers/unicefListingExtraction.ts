@@ -8,7 +8,7 @@ function clean(value: string): string {
     .replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
 }
 function dateOnlyFromText(value: string): string | null {
-  const match = value.match(/Closing at:\\s*(\\d{1,2})\\s+([A-Za-z]{3,9})\\s+(\\d{4})/i);
+  const match = value.match(/Closing at:\s*(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})/i);
   if (!match) return null;
   const month = Date.parse(`${match[2]} 1, 2000`);
   if (Number.isNaN(month)) return null;
@@ -19,11 +19,11 @@ function dateOnlyFromText(value: string): string | null {
   return date.toISOString();
 }
 function enclosingListItem(html: string, index: number): string | null {
-  const token = /<\\/?li\\b[^>]*>/gi;
+  const token = /<\/?li\b[^>]*>/gi;
   let depth = 0, start = -1;
   for (const match of html.matchAll(token)) {
     const at = match.index ?? 0;
-    const closing = /^<\\//.test(match[0]);
+    const closing = /^<\//.test(match[0]);
     if (at <= index) {
       if (!closing) { if (depth === 0) start = at; depth++; }
       else if (depth > 0) depth--;
@@ -53,10 +53,10 @@ export function extractUnicefListings(html: string, listingUrl: string): UnicefL
     if (url.protocol !== "https:" || url.hostname !== base.hostname || !/^\/jobs\//.test(url.pathname) || /^\/jobs\/search\/?$/.test(url.pathname)) continue;
     url.hash = "";
     const card = enclosingListItem(html, match.index ?? 0) || match[2];
-    const heading = match[2].match(/<h[1-6]\\b[^>]*>([\\s\\S]*?)<\\/h[1-6]\\s*>/i)?.[1];
+    const heading = match[2].match(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>/i)?.[1];
     const cardText = clean(card);
     const anchorText = clean(match[2]);
-    const title = clean(heading || (anchorText.match(/^(.+?),\\s*#\\d{5,}/)?.[1] || anchorText));
+    const title = clean(heading || (anchorText.match(/^(.+?),\s*#\d{5,}/)?.[1] || anchorText));
     if (title.length < 5 || title.length > 260 || found.has(url.toString())) continue;
     const externalId = url.pathname.split("/").filter(Boolean).at(-1) || "";
     if (!externalId || externalId.length > 240) continue;
