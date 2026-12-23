@@ -74,7 +74,7 @@ export async function handle(request: Request) {
       const html = await readLimitedText(listingResponse, 2_000_000);
       const listings = extractUnescoListings(html, feedUrl);
       if (!listings.length) throw new Error("No official UNESCO vacancy detail links were found. No records were imported.");
-      entries = listings.map(item => ({ title:item.title, itemLink:item.url, externalId:item.externalId, description:item.description, deadline:null }));
+      entries = listings.map(item => ({ title:item.title, itemLink:item.url, externalId:item.externalId, description:item.description, deadline:item.deadline, location:item.location }));
     } else if (isGrantsGov) {
       const apiResponse = await fetch(feedUrl, { method:"POST", redirect:"manual", headers:{ "User-Agent":"OportiaOpportunityDiscovery/1.0", Accept:"application/json", "Content-Type":"application/json" }, body:JSON.stringify({ rows:100, startRecordNum:0, oppStatuses:"posted" }), signal:AbortSignal.timeout(20000) });
       if (apiResponse.status >= 300 && apiResponse.status < 400) throw new Error("The Grants.gov API redirected. Update it to the final HTTPS endpoint.");
