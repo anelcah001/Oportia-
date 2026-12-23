@@ -13,7 +13,7 @@ function clean(value: string): string {
 export type OfficialListing = { title: string; url: string; externalId: string; description: string; deadline: string | null; location: string | null };
 
 function parseDate(value: string): string | null {
-  const match = value.trim().match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
+  const match = value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!match) return null;
   const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -41,7 +41,7 @@ export function extractUnescoListings(html: string, listingUrl: string): Officia
     const rowStart = html.lastIndexOf("<tr", match.index);
     const rowEnd = rowStart >= 0 ? html.indexOf("</tr>", match.index) : -1;
     const row = rowStart >= 0 && rowEnd >= 0 ? html.slice(rowStart, rowEnd) : "";
-    const cells = [...row.matchAll(/<td\\b[^>]*>([\\s\\S]*?)<\\/td\\s*>/gi)].map(cell => clean(cell[1]));
+    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td\s*>/gi)].map(cell => clean(cell[1]));
     const location = cells[1] || null;
     const deadline = parseDate(cells[4] || "");
     const externalId = url.pathname.match(/\/(\d{7,})\/?$/)?.[1] || url.pathname;
