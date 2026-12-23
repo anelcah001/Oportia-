@@ -2,7 +2,7 @@ name: Oportia independent build
 
 on:
   push:
-    branches: [independent-runtime, secure-egress-hardening, main]
+    branches: [independent-runtime, secure-egress-hardening, opportunity-intelligence-secure, main]
   pull_request:
     branches: [main, independent-runtime]
   workflow_dispatch:
