@@ -16,8 +16,26 @@ export function extractInspiraField(html: string, fieldId: string): string | nul
   const position = html.indexOf(marker);
   if (position < 0) return null;
   const start = html.indexOf(">", position);
-  const end = html.indexOf("</p>", start);
-  if (start < 0 || end < 0) return null;
+  if (start < 0) return null;
+  const openTag = html.slice(position, start + 1).match(/^id="[^"]+"\s*[^>]*>/i)?.[0] || "";
+  const tagName = html.slice(position, start + 1).match(/^id="[^"]+"\s*[^>]*>/i)
+    ? (html.slice(position, start + 1).match(/<([a-z0-9]+)/i)?.[1] || "p").toLowerCase()
+    : "p";
+  let end = -1;
+  if (tagName === "div") {
+    const tags = new RegExp("<\\/?div\\b[^>]*>", "gi");
+    tags.lastIndex = start + 1;
+    let depth = 1;
+    let match: RegExpExecArray | null;
+    while ((match = tags.exec(html))) {
+      if (/^<\\s*div\\b/i.test(match[0])) depth++;
+      else depth--;
+      if (depth === 0) { end = match.index; break; }
+    }
+  } else {
+    end = html.indexOf("</" + tagName + ">", start);
+  }
+  if (end < 0) return null;
   const value = clean(html.slice(start + 1, end));
   return value || null;
 }
