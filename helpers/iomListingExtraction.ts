@@ -15,6 +15,27 @@ function dateOnly(value: string): string | null {
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   return date.toISOString();
 }
+function enclosingListItem(html: string, index: number): string | null {
+  const token = /<\\/?li\\b[^>]*>/gi;
+  let depth = 0, start = -1;
+  for (const match of html.matchAll(token)) {
+    const at = match.index ?? 0;
+    const closing = /^<\\//.test(match[0]);
+    if (at <= index) {
+      if (!closing) {
+        if (depth === 0) start = at;
+        depth++;
+      } else if (depth > 0) depth--;
+      continue;
+    }
+    if (!closing) depth++;
+    else if (depth > 0) {
+      depth--;
+      if (depth === 0 && start >= 0) return html.slice(start, at + match[0].length);
+    }
+  }
+  return null;
+}
 export type IomListing = { title: string; url: string; externalId: string; description: string; deadline: string | null; location: string | null };
 /** Extract first-party IOM Oracle Candidate Experience vacancies from its public search page. */
 export function extractIomListings(html: string, listingUrl: string): IomListing[] {
@@ -35,9 +56,7 @@ export function extractIomListings(html: string, listingUrl: string): IomListing
     url.hash = "";
     const title = clean(match[2]);
     if (title.length < 5 || title.length > 300 || found.has(url.toString())) continue;
-    const liStart = html.lastIndexOf("<li", match.index);
-    const liEnd = liStart >= 0 ? html.indexOf("</li>", match.index) : -1;
-    const item = liStart >= 0 && liEnd >= 0 ? html.slice(liStart, liEnd) : match[0];
+    const item = enclosingListItem(html, match.index ?? 0) || match[0];
     const locationRaw = item.match(/<posting-locations\b[^>]*>([\s\S]*?)<\/posting-locations\s*>/i)?.[1];
     const applyBefore = item.match(/Apply Before[\s\S]{0,250}?<p\b[^>]*>([\s\S]*?)<\/p\s*>/i)?.[1] || item;
     const deadline = dateOnly(clean(applyBefore));
