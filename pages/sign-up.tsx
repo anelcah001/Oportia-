@@ -40,6 +40,7 @@ export default function SignUpPage() {
         <div className={styles.kicker}>MAKE YOUR NEXT MOVE</div>
         <h1>Make room for more.</h1>
         <p className={styles.intro}>Create your free account to save opportunities and track the ones you pursue.</p>
+        <Button type="button" variant="outline" onClick={() => supabase.signInWithGoogle()} style={{width:"100%",marginBottom:16}}>Continue with Google</Button>
         <form onSubmit={submit}>
           <label>Full name</label>
           <Input required autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" />
