@@ -37,7 +37,7 @@ export async function handle(request:Request){
     sourceUrl:target.toString(),pageTitle,description,organization:null,
     deadline:extracted.deadline.value,eligibility:extracted.eligibility.value,
     benefits:extracted.benefits.value,requirements:extracted.requirements.value,
-    notes:[...extracted.notes,...(extracted.eligibility.evidence?[`Eligibility source excerpt: ${extracted.eligibility.evidence}`]:[]),...(extracted.benefits.evidence?[`Funding / benefits source excerpt: ${extracted.benefits.evidence}`]:[]),...(extracted.requirements.evidence?[`Application requirements source excerpt: ${extracted.requirements.evidence}`]:[]),...(extracted.deadline.evidence?[`Deadline source excerpt: ${extracted.deadline.evidence}`]:[])],
+    notes:[...extracted.notes,...(description?[`Description source excerpt: ${description}`]:[]),...(extracted.description.evidence? [`Description section evidence: ${extracted.description.evidence}`]:[]),...(extracted.eligibility.evidence?[`Eligibility source excerpt: ${extracted.eligibility.evidence}`]:[]),...(extracted.benefits.evidence?[`Funding / benefits source excerpt: ${extracted.benefits.evidence}`]:[]),...(extracted.requirements.evidence?[`Application requirements source excerpt: ${extracted.requirements.evidence}`]:[]),...(extracted.deadline.evidence?[`Deadline source excerpt: ${extracted.deadline.evidence}`]:[])],
   };
   return new Response(superjson.stringify(result),{headers:{"Content-Type":"application/json"}});
  }catch(error){return new Response(superjson.stringify({error:error instanceof Error?error.message:"Official page analysis failed."}),{status:error instanceof RequestBodyTooLargeError?413:400,headers:{"Content-Type":"application/json"}});}
