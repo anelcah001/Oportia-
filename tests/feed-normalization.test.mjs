@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanFeedTitle, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization.ts";
+import { cleanFeedTitle, extractFeedField, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization.ts";
 
 const trusted = new Set(["careers.who.int", "www.who.int"]);
 
@@ -27,4 +27,12 @@ test("replaces punctuation-only feed descriptions with safe source context", () 
 
 test("repairs common UTF-8 punctuation mojibake in feed titles", () => {
   assert.equal(cleanFeedTitle("Internship â€” Vaccine Surveillance"), "Internship — Vaccine Surveillance");
+});
+
+
+test("extracts department and duty station from official UN feed metadata", () => {
+  const metadata = "Level : CON Job ID : 289749 Job Network : Job Family : Environmental Affairs Department/Office : United Nations Environment Programme Duty Station : PARIS Staffing Exercise : undefined Recruitment Type : Consultant Posted Date : 12/03/2026";
+  assert.equal(extractFeedField(metadata, "Department/Office", ["Duty Station", "Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]), "United Nations Environment Programme");
+  assert.equal(extractFeedField(metadata, "Duty Station", ["Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]), "PARIS");
+  assert.equal(extractFeedField("Department/Office : undefined Duty Station : NAIROBI", "Department/Office", ["Duty Station"]), null);
 });
