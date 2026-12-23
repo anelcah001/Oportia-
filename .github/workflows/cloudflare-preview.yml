@@ -61,10 +61,19 @@ jobs:
             route="$1"
             body="$2"
             status="$(curl --silent --show-error --output /tmp/oportia-api-body --dump-header /tmp/oportia-api-headers --write-out '%{http_code}' --request POST --header 'content-type: application/json' --data "$body" "${PREVIEW_ORIGIN}${route}")"
-            test "$status" = "401"
-            grep -iq '^cache-control: no-store, max-age=0' /tmp/oportia-api-headers
+            if [ "$status" != "401" ]; then
+              echo "Expected 401 from $route, received $status"
+              cat /tmp/oportia-api-headers
+              cat /tmp/oportia-api-body
+              return 1
+            fi
+            if ! grep -iq '^cache-control: no-store, max-age=0' /tmp/oportia-api-headers; then
+              echo "Missing no-store response header from $route"
+              cat /tmp/oportia-api-headers
+              return 1
+            fi
             printf 'PASS anonymous API blocked %s (401, no-store)\n' "$route"
           }
-          check_unauthenticated_api '/_api/discover' '{"sourceId":"123e4567-e89b-42d3-a456-426614174000"}'
-          check_unauthenticated_api '/_api/enrich' '{"opportunityId":"123e4567-e89b-42d3-a456-426614174000"}'
+          check_unauthenticated_api '/_api/discover' '{"json":{"sourceId":"123e4567-e89b-42d3-a456-426614174000"}}'
+          check_unauthenticated_api '/_api/enrich' '{"json":{"opportunityId":"123e4567-e89b-42d3-a456-426614174000"}}'
           printf 'Cloudflare Pages preview routes and anonymous API guards passed.\n'
