@@ -35,3 +35,8 @@ test("removes scripts and navigation and decodes common entities", () => {
   const text = htmlToReadableText("<nav>menu</nav><script>secret()</script><p>Applicants &amp; students</p>");
   assert.equal(text, "Applicants & students");
 });
+
+test("retains the labelled source excerpt for manual verification", () => {
+  const result = extractOpportunityPageFacts("<h2>Eligibility</h2><p>Applicants must hold a recognised bachelor's degree and have two years of relevant experience.</p>");
+  assert.match(result.eligibility.evidence || "", /Eligibility: Applicants must hold a recognised bachelor's degree/);
+});
