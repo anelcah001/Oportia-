@@ -10,7 +10,7 @@ The live product remains https://oportia.floot.app. The independent repository w
 - Feature branch: `opportunity-intelligence-secure`
 - Pull request: https://github.com/anelcah001/Oportia-/pull/5
 - Base: `secure-egress-hardening`
-- PR state: open, draft, mergeable at the latest metadata check; not merged.
+- PR state: open and draft; not merged. GitHub reported `mergeable: false` immediately after the latest documentation commit, so the mergeability/base-branch state must be investigated and rechecked before any merge.
 - Latest head at this update: `51e164ea1beb92e52bc66e34fea58c20131b09e9`.
 
 ## Verified CI
