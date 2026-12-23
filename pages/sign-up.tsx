@@ -13,6 +13,8 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  async function googleSignIn() { try { await supabase.signInWithGoogle(); } catch (err) { toast.error((err as Error).message || "Google sign-in is unavailable. Check the Google provider settings in Supabase."); } }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -40,7 +42,7 @@ export default function SignUpPage() {
         <div className={styles.kicker}>MAKE YOUR NEXT MOVE</div>
         <h1>Make room for more.</h1>
         <p className={styles.intro}>Create your free account to save opportunities and track the ones you pursue.</p>
-        <Button type="button" variant="outline" onClick={() => supabase.signInWithGoogle()} style={{width:"100%",marginBottom:16}}>Continue with Google</Button>
+        <Button type="button" variant="outline" onClick={googleSignIn} style={{width:"100%",marginBottom:16}}>Continue with Google</Button>
         <form onSubmit={submit}>
           <label>Full name</label>
           <Input required autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" />
