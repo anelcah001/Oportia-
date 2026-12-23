@@ -71,10 +71,19 @@ export const supabase = {
     saveSession(data);
     return data;
   },
-  signInWithGoogle: () => {
+  signInWithGoogle: async () => {
+    const random = new Uint8Array(32);
+    crypto.getRandomValues(random);
+    const verifier = btoa(String.fromCharCode(...random)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challengeBytes = new Uint8Array(digest);
+    const challenge = btoa(String.fromCharCode(...challengeBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    sessionStorage.setItem("oportia.auth.pkce_verifier", verifier);
     const authorizeUrl = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
     authorizeUrl.searchParams.set("provider", "google");
     authorizeUrl.searchParams.set("redirect_to", `${window.location.origin}/auth/callback`);
+    authorizeUrl.searchParams.set("code_challenge", challenge);
+    authorizeUrl.searchParams.set("code_challenge_method", "s256");
     window.location.assign(authorizeUrl.toString());
   },
   signUp: async (email: string, password: string, fullName: string) => {
@@ -85,9 +94,25 @@ export const supabase = {
   requestPasswordReset: (email: string) => request(`/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email }) }),
   updatePassword: (password: string) => request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password }) }),
   completeAuthCallback: async () => {
+    const query = new URLSearchParams(window.location.search);
     const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const error = params.get("error_description") || params.get("error");
+    const error = query.get("error_description") || query.get("error") || params.get("error_description") || params.get("error");
     if (error) throw new Error(error.replace(/\+/g, " "));
+    const code = query.get("code");
+    if (code) {
+      const verifier = sessionStorage.getItem("oportia.auth.pkce_verifier");
+      if (!verifier) throw new Error("Your secure sign-in session expired. Please try Google sign-in again.");
+      const session = await request("/auth/v1/token?grant_type=pkce", {
+        method: "POST",
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+      });
+      sessionStorage.removeItem("oportia.auth.pkce_verifier");
+      saveSession(session);
+      const user = session.user || await request("/auth/v1/user");
+      saveSession({ ...session, user });
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return { type: "oauth", user };
+    }
     const accessToken = params.get("access_token");
     if (!accessToken) throw new Error("This email link is invalid or has expired. Request a new one.");
     const session = { access_token: accessToken, refresh_token: params.get("refresh_token"), token_type: params.get("token_type") || "bearer", expires_in: Number(params.get("expires_in") || 3600), expires_at: Math.floor(Date.now()/1000) + Number(params.get("expires_in") || 3600) };
