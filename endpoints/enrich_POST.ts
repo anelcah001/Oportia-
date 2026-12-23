@@ -5,7 +5,7 @@ import { safePublicHttpsUrl } from "../helpers/safeUrl";
 import { readLimitedText } from "../helpers/readLimitedText";
 import { isJavaScriptApplicationShell, extractInspiraJob } from "../helpers/officialPageExtraction";
 const SUPABASE_URL="https://cnmnhqeewmxyjcncmriu.supabase.co";
-const SUPABASE_KEY="sb_publishable_2Z4QJwfkPoT8JpHFcIGQHQA_7v5EGTq9";
+const SUPABASE_KEY="sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
 function plain(value:string){return value.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim();}
 function meta(html:string,key:string){const tags=html.split("<meta");for(const tag of tags){if(tag.toLowerCase().includes(key.toLowerCase())){const match=tag.match(/content="([^"]+)"/i);if(match)return plain(match[1]);}}return "";}
 export async function handle(request:Request){
