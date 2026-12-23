@@ -36,3 +36,14 @@ export function cleanFeedTitle(value: string): string {
     .replace(/â€/g, "”")
     .trim();
 }
+
+/** Extract a labeled field from the compact metadata block used by UN Careers RSS. */
+export function extractFeedField(value: string, label: string, followingLabels: string[]): string | null {
+  if (!value || !label) return null;
+  const next = followingLabels.map(item => item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  const pattern = new RegExp(`(?:^|\\s)${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*(.*?)(?=\\s+(?:${next})\\s*:|$)`, "i");
+  const match = value.match(pattern);
+  const result = (match?.[1] || "").trim();
+  if (!result || /^(?:undefined|null|n\/a)$/i.test(result)) return null;
+  return result;
+}
