@@ -51,3 +51,33 @@ The endpoint still requires a valid Supabase bearer session, administrator role,
 ## Cost constraint
 
 Use GitHub Actions, existing Supabase resources, and free hosting paths only. Do not require paid browser automation, a TinyFish top-up, a paid hosting upgrade, or a new subscription. If an account-dashboard action cannot be performed through the available connected tools, document the exact manual step instead of pretending it was completed.
+
+
+## Completion-first release audit — 23 December 2026
+
+### Latest independent preview (separate from this draft PR)
+- Deployed branch: `independent-runtime`, commit `7689ca5aff0e98372ed35564cc6f3d153a95bd13`.
+- GitHub Actions independent build run `51152204262`: successful. Frontend type-check, runtime adapter tests, serverless type-check, production bundle, Pages fallback and artifact upload all passed.
+- Cloudflare Pages preview deployment run `51152204385`: successful. Preview host: https://independent-runtime.oportia-1zg.pages.dev.
+- This confirms build and deployment, not signed-in member/admin workflows.
+
+### Fresh read-only Supabase audit
+- Project status: `ACTIVE_HEALTHY`, region `eu-west-1`.
+- Opportunities: 470 total; 453 pending; zero verified and published; 367 past deadline; all 470 missing eligibility and application-requirements text; 17 missing application URLs.
+- Sources: 19 total; 18 active; 3 active sources have feed/API URLs; 16 active sources have never been checked.
+- RLS is enabled on all 11 public application tables. Policy review shows user-owned profile, saved-item, application and push-subscription policies, and admin-only management policies for sources, opportunity review, verification, guides and reports.
+- An actual read-only query executed as role `anon` returned zero visible rows for opportunities, news and profiles. This is consistent with the current zero-public-listing state, not a successful public opportunity feed.
+- Supabase issues check reports one warning: leaked-password protection disabled. No health or performance warnings were returned.
+
+### Release blockers — do not skip
+1. **Catalogue readiness:** no public verified opportunities; the current public board is intentionally empty. Do not bulk-publish or invent missing eligibility/requirements.
+2. **Authenticated acceptance:** no verified sign-up/email confirmation, sign-in/reset, member save/application/profile, two-member isolation, or admin discovery/enrichment/review test has been completed on the current Pages preview.
+3. **Egress decision:** deployed `independent-runtime` Pages functions currently call the discovery/enrichment handlers directly. The DNS-pinned Node gateway is implemented on the separate `secure-egress-hardening` branch / PR #2, but has not been deployed or configured. Its Pages proxy fails closed until a Node API origin and shared secret are set. The `render.yaml` preview service is free-tier, but creating/configuring that service and setting matching Cloudflare environment secrets still requires account-dashboard access. Do not claim this hardened gateway is live.
+4. **Production:** no custom domain cutover; keep https://oportia.floot.app as the production fallback. The guarded Cloudflare production promotion workflow has not been run.
+5. **Auth configuration:** the Supabase Auth redirect allow-list for the final Pages host has not been confirmed. Preserve the Floot callback.
+6. **Notifications:** browser push remains deferred pending an Oportia-owned sender/service-worker deployment.
+
+### Workstream decision
+Stop expanding optional features. Finish in this order: (a) deploy and verify the secure egress path, or document and pass Oportia-specific Cloudflare egress negative tests; (b) run signed-out/member/admin acceptance on the preview; (c) manually verify and publish a small first batch of current opportunities; (d) mobile QA and Auth redirects; (e) guarded production promotion and rollback test.
+
+The latest feature PR #5 is still draft and is not the deployed `independent-runtime` branch. Its latest head `dfa1ee26fab8143cc66afc8537f7e7d047cdb6b1` has fresh CI runs pending/in progress. Do not merge it until the latest checks complete and its runtime/deployment target is explicitly chosen.
