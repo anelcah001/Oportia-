@@ -16,8 +16,16 @@ function decodeEntities(value: string): string {
     .replace(/&apos;|&#39;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\da-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (entity, n: string) => {
+      const code = Number(n);
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+        ? String.fromCodePoint(code) : entity;
+    })
+    .replace(/&#x([\da-f]+);/gi, (entity, n: string) => {
+      const code = parseInt(n, 16);
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+        ? String.fromCodePoint(code) : entity;
+    });
 }
 
 export function htmlToReadableText(html: string): string {
@@ -63,7 +71,7 @@ function section(text: string, labels: string[]): { value: string; heading: stri
 
 function deadline(text: string): ExtractedFact {
   const patterns = [
-    /(?:application deadline|submission deadline|closing date|apply before|applications close|deadline)\s*[:：-]?\s*((?:\d{1,2}\s+)?[A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/i,
+    /(?:application deadline|submission deadline|closing date|apply before|applications close|deadline)\s*[:：-]?\s*([A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4}|(?:\d{1,2}\s+)?[A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/i,
     /(?:application deadline|submission deadline|closing date|deadline)\s*[:：-]?\s*(\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4})/i,
   ];
   for (const pattern of patterns) {
