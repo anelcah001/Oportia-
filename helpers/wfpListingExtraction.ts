@@ -30,7 +30,7 @@ export function extractWfpListings(html: string, listingUrl: string): WorkdayLis
     url.hash = "";
     const title = clean(match[2]);
     if (title.length < 4 || title.length > 240) continue;
-    const requisition = url.pathname.match(/\b(JR\d{5,})\b/i)?.[1]?.toUpperCase();
+    const requisition = url.pathname.match(/(?:^|[_-])(JR\d{5,})(?:$|[_-])/i)?.[1]?.toUpperCase();
     if (!requisition || found.has(url.toString())) continue;
     const liStart = html.lastIndexOf("<li", match.index);
     const liEnd = liStart >= 0 ? html.indexOf("</li>", match.index) : -1;
