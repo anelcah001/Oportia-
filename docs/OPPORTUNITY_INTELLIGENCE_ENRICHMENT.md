@@ -24,7 +24,7 @@ The parser strips scripts, styles, navigation, forms, footer/header content and 
 - The secure Node runtime replaces global fetch with the DNS-validated, address-pinned outbound transport before the handler runs.
 
 ## Publishing boundary
-No extracted value is written to the opportunity row automatically. An administrator must review the source and values, copy only accurate details into the editor, save the record while it remains pending, and complete the separate verification checklist before publishing.
+No extracted value is written to the opportunity row automatically. An administrator must review the source and values, copy only accurate details into the editor, save the record while it remains pending, and complete the separate verification checklist before publishing. Explicitly detected deadlines can be copied into the date editor; the administrator must confirm the date before saving or publishing. The editor preserves an existing deadline unless the administrator changes it.
 
 ## Test coverage
 The regression suite covers labelled sections, unknown/missing facts, page-noise removal, entity decoding and retained source excerpts. Full acceptance still requires a passing CI run and authenticated preview tests against representative UN and WHO notices.
