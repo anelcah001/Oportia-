@@ -7,7 +7,7 @@ import { canonicalUrlKey } from "../helpers/urlIdentity";
 import { readLimitedText } from "../helpers/readLimitedText";
 import { decodeXmlEntities } from "../helpers/xmlEntities";
 import { isPastDeadlineDay } from "../helpers/discoveryDeadline";
-import { cleanFeedTitle, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization";
+import { cleanFeedTitle, extractFeedField, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -120,7 +120,20 @@ export async function handle(request: Request) {
         const itemLink = plainText(linkFor(block));
         const deadlineRaw = tag(block, "application_deadline") || tag(block, "deadline") || tag(block, "closing_date");
         const deadlineDate = deadlineRaw ? new Date(deadlineRaw) : null;
-        return { block, title:plainText(tag(block,"title")), itemLink, externalId:plainText(tag(block,"guid") || tag(block,"id") || itemLink), description:plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000), deadline:deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null, organization:plainText(tag(block,"organization") || tag(block,"author") || tag(block,"creator")) || undefined };
+        const description = plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000);
+        const isUnitedNationsFeed = source.name === "United Nations Careers — Job Feed";
+        const department = isUnitedNationsFeed ? extractFeedField(description, "Department/Office", ["Duty Station", "Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
+        const dutyStation = isUnitedNationsFeed ? extractFeedField(description, "Duty Station", ["Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
+        return {
+          block,
+          title:plainText(tag(block,"title")),
+          itemLink,
+          externalId:plainText(tag(block,"guid") || tag(block,"id") || itemLink),
+          description,
+          deadline:deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null,
+          organization:plainText(tag(block,"organization") || tag(block,"author") || tag(block,"creator")) || department || (isUnitedNationsFeed ? "United Nations" : undefined),
+          location:dutyStation || undefined
+        };
       });
     }
 
