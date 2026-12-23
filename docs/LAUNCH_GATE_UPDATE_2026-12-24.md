@@ -51,3 +51,29 @@ The independent preview and CI are green. The product is still **not cleared for
 5. Deployed egress negative tests and Supabase Auth redirect configuration still need confirmation.
 
 Keep https://oportia.floot.app as the established production service. Do not trigger the guarded production promotion or change the primary domain until these gates pass. No production records or database schema were changed.
+
+
+## Follow-up verification — latest independent-runtime head
+
+The follow-up audit was refreshed against commit `0f5a3b99df01856793d0602416825f4c1883ad6e`.
+
+- Independent build run #318: [51444651614](https://github.com/anelcah001/Oportia-/actions/runs/51444651614) — completed successfully.
+- Cloudflare Pages preview run #88: [51444651517](https://github.com/anelcah001/Oportia-/actions/runs/51444651517) — completed successfully, including deployment and public route/anonymous API guard smoke tests.
+- The preview workflow tests public HTML route delivery and confirms anonymous POST requests to discovery/enrichment are rejected with HTTP 401 and no-store headers. These checks do not exercise authenticated user journeys.
+
+## Auth delivery blocker confirmed
+
+The deployed project is still configured with Supabase's built-in email provider; custom SMTP was confirmed OFF in the dashboard during this release session. Supabase's current documentation (updated 19 December 2026) states that the built-in provider is restricted to pre-authorized organization team addresses and currently allows only 2 emails per hour across the project. This is not a viable public sign-up or recovery delivery configuration.
+
+The observed password-recovery `429` is consistent with the documented project-wide email limit. Do not repeatedly resend recovery or confirmation emails while the limit is active. Do not disable email confirmation as a workaround: Supabase explicitly warns that doing so can allow account creation using email addresses the user does not own.
+
+Supabase documents that custom SMTP and the Send Email Auth Hook are supported on the Free Plan. Both require a separately configured sending service; the sending provider's sender-identity/domain requirements and free-tier terms must be checked before selecting one. No provider credentials, sender domain, or SMTP secrets have been supplied or configured. Never commit secrets or ask the user to paste them into chat.
+
+References:
+- https://supabase.com/docs/guides/auth/auth-smtp
+- https://supabase.com/docs/guides/auth/rate-limits
+- https://supabase.com/docs/guides/auth/testing-auth-flows
+
+## Current release decision
+
+The latest code/build/preview pipeline is green. The independent preview is still not cleared for public launch. The remaining P0 items include working public email delivery, a successful real-user signup/confirmation/sign-in/recovery test, member-data persistence and cross-account isolation, admin-only workflow acceptance, deployed egress-negative tests, and a verified production-branch/domain cutover plan. Keep Floot live and keep the production promotion workflow manual and gated.
