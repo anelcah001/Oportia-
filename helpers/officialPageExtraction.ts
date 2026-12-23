@@ -12,11 +12,13 @@ export function isJavaScriptApplicationShell(html: string): boolean {
 }
 
 export function extractInspiraField(html: string, fieldId: string): string | null {
-  const escaped = fieldId.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
-  const expression = new RegExp("<p\\b[^>]*id=[\\\"']" + escaped + "[\\\"'][^>]*>([\\\\s\\\\S]*?)<\\\\/p>", "i");
-  const match = html.match(expression);
-  if (!match) return null;
-  const value = clean(match[1]);
+  const marker = 'id="' + fieldId + '"';
+  const position = html.indexOf(marker);
+  if (position < 0) return null;
+  const start = html.indexOf(">", position);
+  const end = html.indexOf("</p>", start);
+  if (start < 0 || end < 0) return null;
+  const value = clean(html.slice(start + 1, end));
   return value || null;
 }
 
