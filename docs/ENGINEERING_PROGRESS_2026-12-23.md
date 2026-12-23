@@ -10,13 +10,13 @@ The live product remains https://oportia.floot.app. The independent repository w
 - Feature branch: `opportunity-intelligence-secure`
 - Pull request: https://github.com/anelcah001/Oportia-/pull/5
 - Base: `secure-egress-hardening`
-- PR state: open and draft; not merged. GitHub reported `mergeable: false` immediately after the latest documentation commit, so the mergeability/base-branch state must be investigated and rechecked before any merge.
-- Latest head at this update: `51e164ea1beb92e52bc66e34fea58c20131b09e9`.
+- PR state: open and draft; not merged. The feature branch is now up to date with its secure base (0 commits behind); GitHub currently reports `mergeable: true` and `mergeable_state: unstable` while checks are pending.
+- Latest head at this update: `6c3731bad5089339739df6b7434562dd9391a906` (includes a merge commit from the secure base).
 
 ## Verified CI
 
 - Run `51421166037` completed successfully. All 12 build steps passed, including frontend type-check, runtime tests, serverless API type-check, production bundle, Pages SPA fallback, secure Node API container build, container smoke test and artifact upload.
-- After additional parser hardening and regression tests, run `51422010503` was queued and then entered type-check. Its final result must be checked before treating the latest commit as validated.
+- After parser hardening and regression tests, run `51422010503` passed type-check, runtime tests, serverless type-check, production build and Pages fallback validation, but was cancelled during the container build when a newer commit superseded it. The current merged-head CI run must finish all steps before the latest commit is treated as validated.
 
 ## Opportunity enrichment improvements
 
