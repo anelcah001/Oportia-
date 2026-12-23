@@ -44,5 +44,5 @@ test("does not invent missing fields", () => {
   const result = extractInspiraJob('<p id="win0divHRS_JO_WRK_POSTING_TITLE$0">Intern</p>');
   assert.equal(result.organization, null);
   assert.equal(result.deadline, null);
-  assert.equal(result.requirements, "");
+  assert.equal(result.requirements, null);
 });
