@@ -40,8 +40,8 @@ Email confirmation currently uses Supabase's built-in email sender, which has a 
 - 470 imported records in the database.
 - 453 remain pending drafts; 17 are archived/rejected.
 - 367 records have past deadlines; 19 have no deadline.
-- WFP Workday, UNESCO listing and UNICEF search-page extractors are being added behind official-host validation and draft-only import rules.
-- The Cloudflare preview workflow must pass its smoke tests before each preview is considered deployed.
+- UNESCO, WFP Workday, UNICEF and IOM Oracle listing extractors are implemented behind official-host validation and draft-only import rules. IOM and UNICEF listing-page dates are parsed where present; WFP currently supplies no closing date on its search listing, so detail-page review remains mandatory.
+- The latest independent preview has passed build and deployed-route/API-guard smoke tests; newer IOM/UNICEF refinements must pass their own workflow before being treated as deployed.
 - Public discovery is expected to show no records until approved, verified records exist.
 
 ## Production release gate
