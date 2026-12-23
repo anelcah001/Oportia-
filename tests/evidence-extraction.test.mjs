@@ -40,3 +40,15 @@ test("retains the labelled source excerpt for manual verification", () => {
   const result = extractOpportunityPageFacts("<h2>Eligibility</h2><p>Applicants must hold a recognised bachelor's degree and have two years of relevant experience.</p>");
   assert.match(result.eligibility.evidence || "", /Eligibility: Applicants must hold a recognised bachelor's degree/);
 });
+
+
+test("recognises month-first deadlines and preserves invalid numeric entities safely", () => {
+  const result = extractOpportunityPageFacts("<p>Applications close: January 15, 2027</p>");
+  assert.equal(result.deadline.value, "January 15, 2027");
+  assert.equal(htmlToReadableText("<p>Safe &#x110000; text &#55296;</p>"), "Safe &#x110000; text &#55296;");
+});
+
+test("recognises ISO and day-first explicit deadlines", () => {
+  assert.equal(extractOpportunityPageFacts("<p>Application deadline: 2027-01-15</p>").deadline.value, "2027-01-15");
+  assert.equal(extractOpportunityPageFacts("<p>Closing date: 15 January 2027</p>").deadline.value, "15 January 2027");
+});
