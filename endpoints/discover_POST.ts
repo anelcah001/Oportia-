@@ -8,6 +8,7 @@ import { readLimitedText } from "../helpers/readLimitedText";
 import { decodeXmlEntities } from "../helpers/xmlEntities";
 import { isPastDeadlineDay } from "../helpers/discoveryDeadline";
 import { cleanFeedTitle, extractFeedField, meaningfulFeedDescription, normalizeFeedItemUrl } from "../helpers/feedNormalization";
+import { extractUnescoListings } from "../helpers/officialListingExtraction";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -64,7 +65,17 @@ export async function handle(request: Request) {
     const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
-    if (isGrantsGov) {
+    const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && /^\\/go\\/All-jobs-openings\\//i.test(new URL(feedUrl).pathname);
+    if (isUnescoListing) {
+      const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(15000) });
+      if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNESCO listing redirected. Update the feed URL to its final HTTPS address.");
+      if (!listingResponse.ok) throw new Error(`UNESCO listing request failed (${listingResponse.status}).`);
+      if (!(listingResponse.headers.get("content-type") || "").toLowerCase().includes("text/html")) throw new Error("UNESCO did not return an HTML vacancy listing.");
+      const html = await readLimitedText(listingResponse, 2_000_000);
+      const listings = extractUnescoListings(html, feedUrl);
+      if (!listings.length) throw new Error("No official UNESCO vacancy detail links were found. No records were imported.");
+      entries = listings.map(item => ({ title:item.title, itemLink:item.url, externalId:item.externalId, description:item.description, deadline:null }));
+    } else if (isGrantsGov) {
       const apiResponse = await fetch(feedUrl, { method:"POST", redirect:"manual", headers:{ "User-Agent":"OportiaOpportunityDiscovery/1.0", Accept:"application/json", "Content-Type":"application/json" }, body:JSON.stringify({ rows:100, startRecordNum:0, oppStatuses:"posted" }), signal:AbortSignal.timeout(20000) });
       if (apiResponse.status >= 300 && apiResponse.status < 400) throw new Error("The Grants.gov API redirected. Update it to the final HTTPS endpoint.");
       if (!apiResponse.ok) throw new Error(`Grants.gov API request failed (${apiResponse.status}).`);
