@@ -4,7 +4,7 @@ on:
   push:
     branches: [independent-runtime, secure-egress-hardening, opportunity-intelligence-secure, main]
   pull_request:
-    branches: [main, independent-runtime]
+    branches: [main, independent-runtime, secure-egress-hardening]
   workflow_dispatch:
 
 concurrency:
