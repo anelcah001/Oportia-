@@ -73,12 +73,24 @@ Do not promote the preview or publish unverified catalogue records just to make 
 
 A second direct fetch pass reopened all ten UN Careers detail URLs in the research queue. All ten returned the same job IDs, titles, Nairobi duty station, organization, and displayed deadlines recorded above. The pages again exposed the headings for responsibilities/qualifications/languages but did not return the full body text for most of those sections. Therefore the ten remain pending full-detail review; this pass does not qualify any listing for publication.
 
-The official site links to these job-feed paths:
-- https://careers.un.org/jobSearchDescription/jobfeed
-- https://careers.un.org/jobSearchDescription/jobfeed?isPage=true
-
-Both paths currently resolve to a rendered UN Careers Job Description page shell rather than a machine-readable RSS/Atom/XML payload in the fetched response. Do not configure either URL as an RSS feed or claim automated ingestion until the actual response format and terms are confirmed. The official application guidance confirms applicants start on the UN Careers website and select “Apply Now” from each job description page: https://careers.un.org/how-to-apply.
+The initial check of the similarly named /jobSearchDescription/jobfeed page shell was not the correct test of the configured feed URL. The exact configured URL is separately confirmed below as a real RSS 2.0 feed. The official application guidance confirms applicants start on the UN Careers website and select “Apply Now” from each job description page: https://careers.un.org/how-to-apply.
 
 The Supabase warning audit was rerun. The only warning returned was **Leaked Password Protection Disabled**; security, performance and health checks all reported complete. No setting was changed. Remediation guidance: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 
 A fresh database status-group audit was also requested after the cleanup; retain the published-board rule of zero verified/public records until a human review approves a complete record.
+
+
+### Correction — exact UN Careers RSS endpoint confirmed
+
+The exact source URL already stored in Oportia, https://careers.un.org/jobfeed, was fetched directly on 24 December 2026 and returned an RSS 2.0 XML feed titled “United Nations Job Openings”, with a live GMT build timestamp and individual job items containing official detail-page URLs, job IDs, titles, duty stations, recruitment types, posting dates and deadlines. This is a valid official source feed. Keep the existing source configuration; do not replace it with the similarly named /jobSearchDescription/jobfeed page route. The feed output is broad/global and must be filtered by location and reviewed against each official detail page before publication.
+
+Four additional entries were opened from that feed for Kenya/DRC relevance:
+
+| Job ID | Official title | Duty station | Posted | Deadline | Review note |
+|---|---|---|---|---|---|
+| 290517 | PUBLIC INFORMATION ASSISTANT, G4 | Kinshasa, DRC | 16 Dec 2026 | 30 Dec 2026 | MONUSCO / Radio Okapi; full education, experience and language requirements still need capture. |
+| 290370 | LOGISTICS OFFICER, P4 | Beni, DRC | 14 Dec 2026 | 28 Dec 2026 | Recruit-from-roster opening; do not imply open eligibility to all applicants. |
+| 290176 | Program management associate | Nairobi, Kenya | 16 Dec 2026 | 27 Dec 2026 | UNEP consultant; full TOR, qualifications, duration and submission instructions still need capture. |
+| 290593 | INTERN – Programme and Communication Support (2 Positions) | Nairobi, Kenya | 17 Dec 2026 | 4 Jan 2027 | UNEP internship; physical presence in Nairobi required; education/intern eligibility and other criteria still need capture. |
+
+All four remain research candidates, not approved or imported. The official detail-page extraction still omits most qualification body text. Preserve the source and detail links, and manually verify full eligibility and the job-specific Apply Now route before any publication.
