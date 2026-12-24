@@ -132,16 +132,29 @@ export const supabase = {
     const query = new URLSearchParams(window.location.search);
     const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const error = query.get("error_description") || query.get("error") || params.get("error_description") || params.get("error");
-    if (error) throw new Error(error.replace(/\+/g, " "));
+    if (error) {
+      clearPkceFlow();
+      throw new Error(error.replace(/\+/g, " "));
+    }
     const code = query.get("code");
     if (code) {
       const verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
-      const authFlow = sessionStorage.getItem(AUTH_FLOW_KEY) || "oauth";
-      if (!verifier) throw new Error("Your secure sign-in session expired. Please restart the account confirmation or recovery flow.");
-      const session = await request("/auth/v1/token?grant_type=pkce", {
-        method: "POST",
-        body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
-      });
+      const storedFlow = sessionStorage.getItem(AUTH_FLOW_KEY);
+      const authFlow = storedFlow === "signup" || storedFlow === "recovery" ? storedFlow : "oauth";
+      if (!verifier) {
+        clearPkceFlow();
+        throw new Error("Your secure sign-in session expired. Please restart the account confirmation or recovery flow.");
+      }
+      let session;
+      try {
+        session = await request("/auth/v1/token?grant_type=pkce", {
+          method: "POST",
+          body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+        });
+      } catch (error) {
+        clearPkceFlow();
+        throw error;
+      }
       clearPkceFlow();
       saveSession(session);
       const user = session.user || await request("/auth/v1/user");
