@@ -201,3 +201,19 @@ This audit explains why the opportunity board remains empty despite many configu
 
 
 A final scheduler check found none of `pg_cron`, `pg_net` or `http` installed in the Supabase database. Combined with the empty `source_import_runs` table, this confirms there is no database-side scheduled importer evidenced in this project today. No extension was enabled because a safe schedule also requires a secured invocation credential and a tested endpoint; installing a scheduler without those would not create a working pipeline.
+
+
+## Import observability hardening — 24 December 2026 (latest)
+
+- Added database function `public.record_admin_source_import_run` through migration `secure_admin_source_import_run_logging`.
+- The function is `SECURITY DEFINER`, fixes its search path, requires a valid authenticated user whose `profiles.role` is `admin`, validates run status and non-negative counts, and only accepts a configured source ID.
+- Execution is granted to `authenticated`; execution is revoked from `public` and `anon`. Permission inspection confirmed authenticated execution = true and anonymous execution = false.
+- Discovery endpoint now records successful source runs with received/inserted/duplicate/invalid/expired counts and marks logging failure explicitly in its response.
+- Follow-up endpoint change records `failed` or `partial` runs when an authorized administrator's discovery attempt fails after source authorization. It preserves the original discovery error if history logging is unavailable.
+- Import writes remain `verification_status=pending`, `status=draft`, and `publication_status=draft`; no auto-publication path was added.
+- Latest endpoint commit: `e750bb1857e8a06b6d58b68c101ebefca43e44ef`.
+- Latest regression-test commit: `563cf10de3aa6d02663af584b501f5ad98d23880`.
+- Cloudflare preview workflow for endpoint commit completed successfully: [run 51652532194](https://github.com/anelcah001/Oportia-/actions/runs/51652532194). It passed frontend type-check, runtime adapter tests, serverless function type-check, production build, SPA fallback verification, Cloudflare preview deployment, and route/API guard smoke tests.
+- Current catalogue audit: 18 active sources; 8 have feed/listing URLs supported by the current discovery endpoint; 10 active sources still require feed URL configuration or dedicated adapters.
+- Source import history remains empty because no signed-in administrator has yet triggered discovery. The preview deployment and public route checks do not establish an authenticated end-to-end import.
+- The public board correctly continues to show zero verified/published opportunities. No unverified feed records were exposed.
