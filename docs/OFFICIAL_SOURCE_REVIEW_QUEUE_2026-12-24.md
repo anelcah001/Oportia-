@@ -1,60 +1,87 @@
 # Official-source opportunity research queue — 24 December 2026
 
-This document records discovery leads found on the official UN Careers portal. It is **not** an approval to publish them. Each item remains a research candidate until an administrator opens the official detail page, captures the complete eligibility and application requirements, checks the live application route, and confirms the deadline immediately before approval.
+This is an evidence-backed review queue, **not a publication approval**. All ten entries below were opened directly on the official UN Careers detail pages on 24 December 2026. The page extraction exposed identity, duty station, category, posting date, deadline, and a short description of the work/result. It did **not** expose the full qualification, experience, language, duration, or application-document sections for most roles. Keep every record pending until a human reviewer captures those fields and rechecks the live deadline and application route.
 
-## Candidate 1 — UN Environment Programme
+## Review findings — ten official detail pages opened
 
-- Title: PROGRAMME MANAGEMENT OFFICER, P4
-- Job opening ID: 290287
-- Organization: United Nations Environment Programme
-- Duty station: Nairobi
-- Recruitment: Temporary Opportunities
-- Date posted: 23 December 2026
-- Deadline shown by the official UN Careers job-search listing: 6 January 2027
-- Official evidence: https://careers.un.org/jobSearchDescription/290287?language=en
-- Discovery evidence: official UN Careers results/search listing, indexed 24 December 2026.
-- Review status: **Pending full-detail review.** The official listing confirms the identity, station and deadline. The detail page could not be retrieved in this review session; eligibility, education, years of experience, language requirements and application route must be captured from the official detail page before approval.
+| Job ID | Official title | Organization / office | Duty station | Category | Posted | Deadline |
+|---|---|---|---|---|---|---|
+| 290287 | PROGRAMME MANAGEMENT OFFICER, P4 | United Nations Environment Programme | Nairobi | P-4, Temporary Opportunities | 23 Dec 2026 | 6 Jan 2027 |
+| 290887 | POLITICAL AFFAIRS OFFICER, P3 | Office of the Special Envoy for the Horn of Africa | Nairobi | P-3, Temporary Opportunities | 22 Dec 2026 | 28 Dec 2026 |
+| 290764 | Gender and Human Rights Consultant | Office of the High Commissioner for Human Rights | Nairobi | Consultant | 22 Dec 2026 | 4 Jan 2027 |
+| 290760 | Video Editor | United Nations Environment Programme | Nairobi | Consultant | 22 Dec 2026 | **18 Jan 2027** |
+| 290753 | Urban Planner | United Nations Human Settlements Programme | Nairobi | Consultant | 21 Dec 2026 | 30 Dec 2026 |
+| 290493 | Communication Consultant – UN Decade on Ecosystem Restoration | United Nations Environment Programme | Nairobi | Consultant | 18 Dec 2026 | 27 Dec 2026 |
+| 289735 | SENIOR ADMINISTRATIVE ASSISTANT, G7 | United Nations Human Settlements Programme | Nairobi | G-7, Position Specific Job Opening | 18 Dec 2026 | 16 Jan 2027 |
+| 290673 | International Consultant (Law Enforcement Expert – Trafficking in Persons and Smuggling of Migrants) | United Nations Office on Drugs and Crime | Nairobi | Consultant | 18 Dec 2026 | 28 Dec 2026 |
+| 290496 | Partnerships and Resource Mobilization | United Nations Environment Programme | Nairobi | Consultant | 18 Dec 2026 | 7 Jan 2027 |
+| 289882 | GEF-9 SCCF Project Development Consultant – Bahamas | United Nations Environment Programme | Nairobi | Consultant | 22 Dec 2026 | 31 Dec 2026 |
 
-## Candidate 2 — Office of the Special Envoy for the Horn of Africa
+**Deadline correction:** the Video Editor listing (290760) is shown on its official detail page with a deadline of **18 January 2027**, not 31 December 2026 as the earlier discovery note stated. The official page is authoritative; discard the earlier date.
 
-- Title: POLITICAL AFFAIRS OFFICER, P3
-- Job opening ID: 290887
-- Department/office: Office of the Special Envoy for the Horn of Africa
-- Duty station: Nairobi
-- Recruitment: Temporary Opportunities
-- Date posted: 22 December 2026
-- Deadline shown by the official UN Careers detail result: 28 December 2026
-- Initial availability described in the official indexed detail: four months.
-- Official evidence: https://careers.un.org/jobSearchDescription/290887
-- Review status: **Pending full-detail review.** The official indexed detail confirms the role, office, location, posting date and deadline, and describes focus areas including hate speech/disinformation and climate, peace and security. Capture full education, experience, language and application requirements before approval.
+## Official detail-page evidence and extracted work summaries
 
-## Candidate 3 — Office of the High Commissioner for Human Rights
+1. **290287 — Programme Management Officer, P4**  
+   Official page: https://careers.un.org/jobSearchDescription/290287?language=en  
+   UNEP Regional Office for Africa, Nairobi. The page describes programme management responsibilities under the Regional Director and Deputy Regional Director. The role sits in the Economic, Social and Development network / Programme Management family. The full responsibilities, competencies, education, work experience, language, assessment and special-notice sections were not returned in the extracted page text.
 
-- Title: Gender and Human Rights Consultant
-- Job opening ID: 290764
-- Department/office: Office of the High Commissioner for Human Rights
-- Duty station: Nairobi
-- Recruitment: Consultant
-- Date posted: 22 December 2026
-- Deadline shown by the official UN Careers detail result: 4 January 2027
-- Official evidence: https://careers.un.org/jobSearchDescription/290764?language=en
-- Result of service shown in the official indexed detail: a desk review of the relationship between the Madqa and international human rights obligations, with actionable recommendations for human-rights-compliant legal and customary governance frameworks.
-- Review status: **Pending full-detail review.** Capture required expertise, deliverables, duration, eligibility, application documents and application route from the official detail page before approval.
+2. **290887 — Political Affairs Officer, P3**  
+   Official page: https://careers.un.org/jobSearchDescription/290887?language=en  
+   Office of the Special Envoy for the Horn of Africa, Nairobi. The page describes work on hate speech and disinformation, climate, peace and security, and wider mediation, prevention and peacebuilding. It states an initial availability of four months. Full education, experience, language and assessment criteria still need human capture.
 
-## Additional official Nairobi search leads — not yet reviewed
+3. **290764 — Gender and Human Rights Consultant**  
+   Official page: https://careers.un.org/jobSearchDescription/290764?language=en  
+   OHCHR, Nairobi. Result of service: a desk review of the relationship between the Madqa and international human-rights obligations, with actionable recommendations for human-rights-compliant legal and customary governance frameworks. Qualifications/special skills, duration, language and application documents still need capture.
 
-The official UN Careers Nairobi results also showed the following entries on 24 December 2026. These are discovery leads only; no eligibility or requirements are asserted here:
+4. **290760 — Video Editor**  
+   Official page: https://careers.un.org/jobSearchDescription/290760?language=en  
+   UNEP, Nairobi. Result of service: strategic video content, including documentaries, public-service announcements and corporate communications products aligned with UNEP messages and campaign objectives. Full portfolio, experience, language and submission requirements still need capture.
 
-- GEF-9 SCCF Project Development Consultant – Bahamas, job ID 289882, deadline shown as 31 December 2026.
-- Video Editor, job ID 290760, deadline shown as 31 December 2026.
-- Urban Planner, job ID 290753, deadline shown as 30 December 2026.
-- Communication Consultant – UN Decade on Ecosystem Restoration, job ID 290493, deadline shown as 27 December 2026.
-- Senior Administrative Assistant, G7, job ID 289735, deadline shown as 16 January 2027.
-- International Consultant (Law Enforcement Expert – Trafficking in Persons and Smuggling of Migrants), job ID 290673, deadline shown as 28 December 2026.
-- Partnerships and Resource Mobilization, job ID 290496, deadline shown as 7 January 2027.
+5. **290753 — Urban Planner**  
+   Official page: https://careers.un.org/jobSearchDescription/290753?language=en  
+   UN-Habitat, Nairobi. Result of service: planning and design outputs supporting UN-Habitat technical assistance. Full specialist qualifications, experience, deliverables, duration and submission requirements still need capture.
 
-Official search result: https://careers.un.org/jobopening?data=%257B%2522aoe%2522%3A%255B%255D%2C%2522aoi%2522%3A%255B%255D%2C%2522el%2522%3A%255B%255D%2C%2522ct%2522%3A%255B%255D%2C%2522ds%2522%3A%255B%2522NAIROBI%2522%255D%252C%2522jn%2522%3A%255B%255D%252C%2522jf%2522%3A%255B%255D%252C%2522jc%2522%3A%255B%255D%2C%2522jle%2522%3A%255B%255D%2C%2522recrtype%2522%3A%255B%255D%2C%2522dept%2522%3A%255B%255D%2C%2522span%2522%3A%255B%255D%257D
+6. **290493 — Communication Consultant – UN Decade on Ecosystem Restoration**  
+   Official page: https://careers.un.org/jobSearchDescription/290493?language=en  
+   UNEP, Nairobi. Result of service: support an education initiative involving onboarding 500 schools and developing teacher resources. Full communications experience, language, deliverables and application documents still need capture. The displayed deadline is 27 December 2026, so recheck immediately before any publication.
+
+7. **289735 — Senior Administrative Assistant, G7**  
+   Official page: https://careers.un.org/jobSearchDescription/289735?language=en  
+   UN-Habitat, Nairobi, Office of the Chief of Staff. The page places the role in Management and Administration / Administration, General Service G-7. Detailed responsibilities, education, work experience and language criteria still need capture.
+
+8. **290673 — International Consultant (Law Enforcement Expert – Trafficking in Persons and Smuggling of Migrants)**  
+   Official page: https://careers.un.org/jobSearchDescription/290673?language=en  
+   UNODC, Nairobi. The result-of-service text references technical assessment, situational analysis, methodology/questionnaire development, law-enforcement and criminal-justice capacity needs, and training/workshop outputs. The extracted result appears to include historical project deliverables; do not treat them as current assignment requirements until the full terms of reference are reviewed. Deadline displayed: 28 December 2026.
+
+9. **290496 — Partnerships and Resource Mobilization**  
+   Official page: https://careers.un.org/jobSearchDescription/290496?language=en  
+   UNEP, Nairobi. Result of service: partnership development and resource mobilization for UNEP's digital transformation portfolio, including partner intelligence, engagement materials, a funding pipeline, submissions and consolidated records. Full qualifications and application requirements still need capture.
+
+10. **289882 — GEF-9 SCCF Project Development Consultant – Bahamas**  
+    Official page: https://careers.un.org/jobSearchDescription/289882?language=en  
+    UNEP, Nairobi duty station, with work concerning a Bahamas project. Result of service includes development of a project idea aligned with adaptation priorities, a draft and final Project Identification Form package, UNEP CAG form, and revisions following GEF Secretariat comments. The Bahamas reference is the project context; the official page lists Nairobi as duty station. Full eligibility and experience requirements still need capture.
+
+## Application route
+
+Each official detail page exposes an **Apply Now** control linking into the UN Inspira recruitment system. The job-specific application endpoint follows this official pattern (verify live before publishing):
+
+`https://inspira.un.org/psp/PUNA1J/EMPLOYEE/HRMS/c/UN_CUSTOMIZATIONS.UN_JOB_DETAIL.GBL?Action=A&UNAction=Apply&JobOpeningId={JOB_ID}&languageCd=ENG`
+
+General UN Careers application guidance: https://careers.un.org/how-to-apply  
+UN Inspira sign-in: https://inspira.un.org/psp/PUNA1J/?cmd=login&languageCd=ENG
+
+## Required reviewer checklist — before creating or publishing a record
+
+- Re-open the official detail page and confirm the opening is still accepting applications.
+- Capture the full eligibility, education, specialist qualification, years/type of experience, language, and any nationality/residency restrictions exactly as stated.
+- Capture expected duration, deliverables, work location and contract type where relevant.
+- Capture required documents, portfolio/work samples, references and submission instructions.
+- Confirm the job-specific Apply Now URL works and does not redirect to an unrelated or expired opening.
+- Record deadline date and timezone only when explicitly stated; otherwise mark timezone as not stated.
+- Preserve the official evidence URL and the date/time checked.
+- Do not infer eligibility from job title, location, seniority or the short result-of-service summary.
+- Do not mark any of these ten as verified or published based only on this research pass.
 
 ## Publication rule
 
-Do not insert these candidates as verified or published based only on search-result snippets. Before approval, capture from the employer's official page: complete eligibility, qualifications, experience, language criteria, application requirements, benefits/terms where stated, closing date and timezone, application link, and direct evidence URL. If the official page cannot be checked, keep the record pending or do not create it.
+All ten remain **research candidates / pending full-detail review**. These page checks establish that official detail pages existed and displayed the metadata above at the time checked; they do not establish that a particular applicant is eligible, that the opening remains open later, or that all application requirements have been captured.
