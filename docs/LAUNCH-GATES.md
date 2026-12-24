@@ -23,26 +23,31 @@
    - `http://localhost:3000/auth/callback`
 7. Save provider settings. Test sign-in from the independent preview on a real browser, complete the Google consent flow, and verify that the account session returns to Oportia.
 8. Never commit or share the OAuth client secret. Enter it only in the Supabase provider settings.
+9. Treat any client secret previously exposed in a screenshot as compromised and rotate it before enabling the provider.
 
 Email confirmation currently uses Supabase's built-in email sender, which has a strict low-volume limit. Do not turn off email confirmation to work around that limit. Google OAuth is the preferred low-cost sign-in path once the provider credentials are configured.
 
+## Latest database and source audit (2026-12-24)
+
+Read-only audit of `public.opportunities` and `public.oportia_sources`:
+
+- 470 opportunity records total: 453 pending drafts and 17 archived/rejected.
+- All 453 pending drafts are missing both eligibility and application requirements; none are ready for automatic publication.
+- 367 pending drafts have a past deadline. Two pending drafts have no deadline. The remaining pending drafts must still be checked against their official detail pages.
+- 18 active sources are configured: 7 have a feed/listing URL and 11 currently require manual discovery or a verified integration.
+- The configured feed/listing sources include Grants.gov, IOM, UNESCO, UNICEF, United Nations Careers, WFP and WHO.
+- The IOM, UNESCO, UNICEF and WFP specialist listing extractors are restricted to their approved official hosts and create drafts only.
+- Imported records are not published automatically. No bulk publication or bulk archival should be performed from this audit alone.
+
 ## Data-quality and publishing gate
 
-- Imported feed records are drafts, not public opportunities.
 - Every record must have a valid official source, current application URL, deadline or explicit no-deadline confirmation, organization, location/country where stated, eligibility, requirements and a useful description.
 - Recheck deadline and vacancy status on the official detail page immediately before publication.
 - Never infer citizenship eligibility, funding amount, benefits, or required documents.
 - Reject expired, withdrawn, duplicate, suspicious or unverifiable records.
 - Approval must use the administrator review workflow so the review audit is retained.
-
-## Current known state (2026-12-24)
-
-- 470 imported records in the database.
-- 453 remain pending drafts; 17 are archived/rejected.
-- 367 records have past deadlines; 19 have no deadline.
-- UNESCO, WFP Workday, UNICEF and IOM Oracle listing extractors are implemented behind official-host validation and draft-only import rules. IOM and UNICEF listing-page dates are parsed where present; WFP currently supplies no closing date on its search listing, so detail-page review remains mandatory.
-- The latest independent preview has passed build and deployed-route/API-guard smoke tests; newer IOM/UNICEF refinements must pass their own workflow before being treated as deployed.
-- Public discovery is expected to show no records until approved, verified records exist.
+- Past-deadline records must be individually checked for extensions, reopening or withdrawal before archival.
+- No-deadline records must remain unpublished until the official page confirms the closing-date policy.
 
 ## Production release gate
 
