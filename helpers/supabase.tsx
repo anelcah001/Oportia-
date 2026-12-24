@@ -4,6 +4,24 @@ import { canonicalUrlKey } from "./urlIdentity";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
 const SESSION_KEY = "oportia.auth.session";
+const PKCE_VERIFIER_KEY = "oportia.auth.pkce_verifier";
+const AUTH_FLOW_KEY = "oportia.auth.flow";
+
+async function createPkceChallenge(flow: "oauth" | "signup" | "recovery") {
+  const random = crypto.getRandomValues(new Uint8Array(32));
+  const verifier = btoa(String.fromCharCode(...random)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const challengeBytes = new Uint8Array(digest);
+  const challenge = btoa(String.fromCharCode(...challengeBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  sessionStorage.setItem(PKCE_VERIFIER_KEY, verifier);
+  sessionStorage.setItem(AUTH_FLOW_KEY, flow);
+  return challenge;
+}
+
+function clearPkceFlow() {
+  sessionStorage.removeItem(PKCE_VERIFIER_KEY);
+  sessionStorage.removeItem(AUTH_FLOW_KEY);
+}
 
 type RequestOptions = RequestInit & { query?: Record<string, string> };
 
@@ -72,13 +90,7 @@ export const supabase = {
     return data;
   },
   signInWithGoogle: async () => {
-    const random = new Uint8Array(32);
-    crypto.getRandomValues(random);
-    const verifier = btoa(String.fromCharCode(...random)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-    const challengeBytes = new Uint8Array(digest);
-    const challenge = btoa(String.fromCharCode(...challengeBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-    sessionStorage.setItem("oportia.auth.pkce_verifier", verifier);
+    const challenge = await createPkceChallenge("oauth");
     const authorizeUrl = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
     authorizeUrl.searchParams.set("provider", "google");
     authorizeUrl.searchParams.set("redirect_to", `${window.location.origin}/auth/callback`);
@@ -87,11 +99,34 @@ export const supabase = {
     window.location.assign(authorizeUrl.toString());
   },
   signUp: async (email: string, password: string, fullName: string) => {
-    const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email, password, data: { full_name: fullName } }) });
-    if (data?.access_token) saveSession(data);
-    return data;
+    const codeChallenge = await createPkceChallenge("signup");
+    try {
+      const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, {
+        method: "POST",
+        body: JSON.stringify({ email, password, data: { full_name: fullName }, code_challenge: codeChallenge, code_challenge_method: "s256" }),
+      });
+      if (data?.access_token) {
+        saveSession(data);
+        clearPkceFlow();
+      }
+      return data;
+    } catch (error) {
+      clearPkceFlow();
+      throw error;
+    }
   },
-  requestPasswordReset: (email: string) => request(`/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, { method: "POST", body: JSON.stringify({ email }) }),
+  requestPasswordReset: async (email: string) => {
+    const codeChallenge = await createPkceChallenge("recovery");
+    try {
+      return await request(`/auth/v1/recover?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, {
+        method: "POST",
+        body: JSON.stringify({ email, code_challenge: codeChallenge, code_challenge_method: "s256" }),
+      });
+    } catch (error) {
+      clearPkceFlow();
+      throw error;
+    }
+  },
   updatePassword: (password: string) => request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password }) }),
   completeAuthCallback: async () => {
     const query = new URLSearchParams(window.location.search);
@@ -100,18 +135,19 @@ export const supabase = {
     if (error) throw new Error(error.replace(/\+/g, " "));
     const code = query.get("code");
     if (code) {
-      const verifier = sessionStorage.getItem("oportia.auth.pkce_verifier");
-      if (!verifier) throw new Error("Your secure sign-in session expired. Please try Google sign-in again.");
+      const verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
+      const authFlow = sessionStorage.getItem(AUTH_FLOW_KEY) || "oauth";
+      if (!verifier) throw new Error("Your secure sign-in session expired. Please restart the account confirmation or recovery flow.");
       const session = await request("/auth/v1/token?grant_type=pkce", {
         method: "POST",
         body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
       });
-      sessionStorage.removeItem("oportia.auth.pkce_verifier");
+      clearPkceFlow();
       saveSession(session);
       const user = session.user || await request("/auth/v1/user");
       saveSession({ ...session, user });
       window.history.replaceState({}, document.title, window.location.pathname);
-      return { type: "oauth", user };
+      return { type: authFlow, user };
     }
     const accessToken = params.get("access_token");
     if (!accessToken) throw new Error("This email link is invalid or has expired. Request a new one.");
