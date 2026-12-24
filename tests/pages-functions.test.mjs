@@ -29,3 +29,11 @@ for (const item of cases) {
     assert.match(source, /status:\s*401/);
   });
 }
+
+test("discovery records failed and partial source runs without publishing imports", async () => {
+  const source = await readFile(new URL("../endpoints/discover_POST.ts", import.meta.url), "utf8");
+  assert.match(source, /p_run_status:\s*insertedCount\s*>\s*0\s*\?\s*"partial"\s*:\s*"failed"/);
+  assert.match(source, /record_admin_source_import_run/);
+  assert.match(source, /verification_status:\s*"pending"/);
+  assert.match(source, /publication_status:\s*"draft"/);
+});
