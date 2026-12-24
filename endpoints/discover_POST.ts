@@ -36,11 +36,17 @@ function safeFeedUrl(value: string) {
 }
 
 export async function handle(request: Request) {
+  let adminHeaders: Record<string, string> | null = null;
+  let authorizedSourceId: string | null = null;
+  let requestedCount = 0;
+  let receivedCount = 0;
+  let insertedCount = 0;
   try {
     const input = schema.parse(superjson.parse(await readLimitedRequestText(request)));
     const authorization = request.headers.get("Authorization") || "";
     if (!authorization.startsWith("Bearer ")) return new Response(superjson.stringify({ error: "Sign in as an Oportia administrator." }), { status: 401 });
     const headers = { apikey: SUPABASE_KEY, Authorization: authorization };
+    adminHeaders = headers;
     const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers });
     if (!userResponse.ok) return new Response(superjson.stringify({ error: "Your session is invalid or expired. Sign in again." }), { status: 401 });
     const user = await userResponse.json();
@@ -53,6 +59,7 @@ export async function handle(request: Request) {
     const sources = await sourceResponse.json();
     const source = sources[0];
     if (!source || !source.active) throw new Error("This source is missing or inactive.");
+    authorizedSourceId = source.id;
     if (!source.feed_url) throw new Error("This source has no feed URL. It requires manual discovery.");
 
     const sourceHome = safePublicHttpsUrl(source.url || "");
@@ -209,6 +216,8 @@ export async function handle(request: Request) {
     const categoryResponse = await fetch(`${SUPABASE_URL}/rest/v1/categories?select=id,name`, { headers });
     const categories = categoryResponse.ok ? await categoryResponse.json() : [];
     const preferred = (source.categories || []).map((name: string) => categories.find((item: any) => item.name.toLowerCase() === name.toLowerCase())).find(Boolean);
+    requestedCount = entries.length;
+    receivedCount = entries.length;
     // Read all existing records for this source in bounded pages. A single 5,000-row
     // query silently misses older identities once a source grows beyond that size.
     const existing:any[] = [];
@@ -268,6 +277,7 @@ export async function handle(request: Request) {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/opportunities`, { method: "POST", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(rows.slice(index, index + 100)) });
       if (!response.ok) throw new Error(`Import stopped after ${inserted} records: ${(await response.text()).slice(0, 500)}`);
       inserted += rows.slice(index, index + 100).length;
+      insertedCount = inserted;
     }
     await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}`, { method: "PATCH", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ last_checked_at: new Date().toISOString() }) });
     let runLogged = false;
@@ -293,6 +303,26 @@ export async function handle(request: Request) {
     const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, runLogged, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.${logNote}` };
     return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
-    return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: error instanceof RequestBodyTooLargeError ? 413 : 400, headers: { "Content-Type": "application/json" } });
+    const message = error instanceof Error ? error.message : "Feed discovery failed.";
+    if (adminHeaders && authorizedSourceId) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_admin_source_import_run`, {
+          method: "POST",
+          headers: { ...adminHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            p_source_id: authorizedSourceId,
+            p_run_status: insertedCount > 0 ? "partial" : "failed",
+            p_requested_count: requestedCount,
+            p_received_count: receivedCount,
+            p_inserted_count: insertedCount,
+            p_error_message: message,
+            p_metadata: { importer: "admin-discovery-v1", outcome: insertedCount > 0 ? "partial" : "failed" }
+          })
+        });
+      } catch {
+        // Preserve the original discovery error if run-history logging is unavailable.
+      }
+    }
+    return new Response(superjson.stringify({ error: message }), { status: error instanceof RequestBodyTooLargeError ? 413 : 400, headers: { "Content-Type": "application/json" } });
   }
 }
