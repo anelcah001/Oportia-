@@ -94,3 +94,51 @@ Four additional entries were opened from that feed for Kenya/DRC relevance:
 | 290593 | INTERN – Programme and Communication Support (2 Positions) | Nairobi, Kenya | 17 Dec 2026 | 4 Jan 2027 | UNEP internship; physical presence in Nairobi required; education/intern eligibility and other criteria still need capture. |
 
 All four remain research candidates, not approved or imported. The official detail-page extraction still omits most qualification body text. Preserve the source and detail links, and manually verify full eligibility and the job-specific Apply Now route before any publication.
+
+
+## Live verification addendum — 24 December 2026, 21:56 EAT
+
+This addendum supersedes earlier workflow identifiers above where they differ.
+
+### Independent preview CI
+
+The current independent-runtime head `3878066aa77c5946f19c0f63e6d2dd0a9027a91e` has two completed successful push workflows:
+- Independent build: run `51637357628`, conclusion `success`.
+- Cloudflare Pages preview: run `51637357560`, conclusion `success`.
+
+The preview remains available at https://independent-runtime.oportia-1zg.pages.dev/. A successful workflow is evidence of build/deployment and configured smoke checks; it is not a substitute for authenticated end-to-end acceptance.
+
+### Fresh catalogue and access-policy audit
+
+A new read-only Supabase audit reconfirmed 470 opportunity records:
+- 369 expired / pending verification / draft publication.
+- 84 draft / pending verification / draft publication.
+- 17 archived / rejected / draft publication.
+- 0 verified and publicly published.
+- 19 missing deadlines; 17 missing application URLs.
+- All 84 remaining draft/pending records currently have a non-empty application URL and either no deadline or a deadline not earlier than the database timestamp. This makes them review candidates only, not verified opportunities.
+
+The public opportunity SELECT policy requires all three conditions: `status='published'`, `publication_status='published'`, and `verification_status='verified'`. Admins retain separate review access. No opportunity was published or otherwise modified during this audit.
+
+The live `pg_policies` audit confirmed:
+- Public users can read only published/verified opportunities and published news/guides under their respective policies.
+- Opportunity/news/source/guide/verification mutations are admin-gated by authenticated profile role.
+- Saved opportunities, applications and push subscriptions are scoped to `auth.uid()`.
+- Opportunity reports can be submitted by authenticated users; report reads and moderation are admin-only.
+- Profiles have own-row read/update policies for authenticated users; there is no anon SELECT policy despite the anon table grant, so RLS still denies anonymous profile reads.
+- `source_import_runs` remains service-only as documented above.
+
+No RLS policy, grant, schema, auth setting, or user record was changed by this audit.
+
+### PR state
+
+The three infrastructure PRs remain open drafts:
+- #1 standalone extraction
+- #2 DNS-pinned outbound fetch protection
+- #5 evidence-backed enrichment, based on the secure runtime
+
+PR #5 currently has no inline review threads. These PRs were deliberately not merged: #2 still requires deployed Node-origin connectivity and live egress-negative tests; #5 requires authenticated preview acceptance; #1 still requires end-to-end auth, user-data isolation, notification decision and device acceptance. Merging them without those gates would weaken the release posture.
+
+### Current release decision
+
+Keep the independent preview in validation and keep https://oportia.floot.app as the production fallback. The public board correctly remains empty until complete, current, official opportunities are human-verified. Do not weaken verification or RLS to create the appearance of a populated launch.
