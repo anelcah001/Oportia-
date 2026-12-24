@@ -186,11 +186,11 @@ export async function handle(request: Request) {
       if (!atomEntries.length) throw new Error("No RSS items or Atom entries were found in this feed.");
       entries = atomEntries.map(block => {
         const itemLink = plainText(linkFor(block));
+        const description = plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000);
         const deadlineRaw = tag(block, "application_deadline") || tag(block, "deadline") || tag(block, "closing_date");
         const deadlineDate = deadlineRaw ? new Date(deadlineRaw) : null;
         const isUnitedNationsFeed = source.name === "United Nations Careers — Job Feed";
         const metadataDeadline = isUnitedNationsFeed ? extractFeedDeadline(description) : null;
-        const description = plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000);
         const department = isUnitedNationsFeed ? extractFeedField(description, "Department/Office", ["Duty Station", "Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
         const dutyStation = isUnitedNationsFeed ? extractFeedField(description, "Duty Station", ["Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
         return {
