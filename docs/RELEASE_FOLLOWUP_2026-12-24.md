@@ -22,7 +22,7 @@ This proves the implementation and automated tests, not successful real-mailbox 
 
 A fresh read-only audit found 470 total opportunity records:
 - 453 records were pending verification and draft publication.
-- 367 had deadlines earlier than the current date/time at the initial audit.
+- 367 had deadlines earlier than the database's current date at the initial audit (a date-only comparison, not an exact-time comparison).
 - 19 records had no deadline.
 - 17 records had no application URL.
 - Zero records were verified and publicly published.
