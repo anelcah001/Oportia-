@@ -12,6 +12,7 @@ import { extractUnescoListings } from "../helpers/officialListingExtraction";
 import { extractWfpListings } from "../helpers/wfpListingExtraction";
 import { extractUnicefListings } from "../helpers/unicefListingExtraction";
 import { extractIomListings } from "../helpers/iomListingExtraction";
+import { parseUndpOracleListing, normalizeUndpOracleDetail } from "../helpers/undpOracleListingExtraction";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -61,6 +62,7 @@ export async function handle(request: Request) {
     if (sourceHome.hostname === "www.grants.gov") approvedFeedHosts.add("api.grants.gov");
     if (sourceHome.hostname === "www.who.int") approvedFeedHosts.add("careers.who.int");
     if (source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int") approvedFeedHosts.add("fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com");
+    if (source.name === "UNDP Careers" && sourceHome.hostname === "www.undp.org") approvedFeedHosts.add("estm.fa.em2.oraclecloud.com");
     if (sourceHome.hostname === "reliefweb.int" || sourceHome.hostname === "www.reliefweb.int") approvedFeedHosts.add("api.reliefweb.int");
     if (!approvedFeedHosts.has(new URL(feedUrl).hostname)) {
       throw new Error("The feed host must match the official source homepage or an approved API host.");
@@ -71,9 +73,29 @@ export async function handle(request: Request) {
     const isWfpListing = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && /^\/recruiting\/wfp\/job_openings\/?$/.test(reliefWebUrl.pathname);
     const isUnicefListing = source.name === "UNICEF Careers" && sourceHome.hostname === "jobs.unicef.org" && reliefWebUrl.hostname === "jobs.unicef.org" && /^\/jobs\/search\/?$/.test(reliefWebUrl.pathname);
     const isIomListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmUI\/CandidateExperience\/en\/sites\/CX_1001\/jobs\/?$/.test(reliefWebUrl.pathname);
-    let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null }>;
+    let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null; eligibility?:string|null }>;
     const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
-    if (isIomListing) {
+    if (isUndpOracleListing) {
+      const listingUrl = new URL(feedUrl);
+      listingUrl.searchParams.set("onlyData", "true");
+      listingUrl.searchParams.set("expand", "requisitionList");
+      listingUrl.searchParams.set("finder", "findReqs;siteNumber=CX_1,limit=200,offset=0,sortBy=POSTING_DATES_DESC");
+      const listingResponse = await fetch(listingUrl.toString(), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
+      if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNDP Oracle listing redirected. Update the feed URL to its final HTTPS endpoint.");
+      if (!listingResponse.ok) throw new Error(`UNDP Oracle listing request failed (${listingResponse.status}).`);
+      const payload = JSON.parse(await readLimitedText(listingResponse, 8_000_000));
+      const listings = parseUndpOracleListing(payload);
+      if (!listings.length) throw new Error("No official UNDP vacancy records were returned. No records were imported.");
+      entries = listings.map(item => ({
+        title:String(item.Title || ""),
+        itemLink:`https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/${encodeURIComponent(String(item.Id))}`,
+        externalId:String(item.Id),
+        description:"",
+        deadline:null,
+        organization:"United Nations Development Programme",
+        location:item.PrimaryLocation || undefined
+      }));
+    } else if (isIomListing) {
       const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(20000) });
       if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official IOM listing redirected. Update the feed URL to its final HTTPS address.");
       if (!listingResponse.ok) throw new Error(`IOM listing request failed (${listingResponse.status}).`);
@@ -199,6 +221,27 @@ export async function handle(request: Request) {
       if (page.length < identityPageSize) break;
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
+    if (isUndpOracleListing) {
+      const pendingDetails = entries.filter(entry => !knownIds.has(entry.externalId)).slice(0, 25);
+      const detailUrl = (id:string) => {
+        const url = new URL(feedUrl);
+        url.pathname = "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails";
+        url.searchParams.set("expand", "all");
+        url.searchParams.set("onlyData", "true");
+        url.searchParams.set("finder", `ById;Id="${id}",siteNumber=CX_1`);
+        return url.toString();
+      };
+      const detailed = await Promise.all(pendingDetails.map(async entry => {
+        const response = await fetch(detailUrl(entry.externalId), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
+        if (response.status >= 300 && response.status < 400) throw new Error("A UNDP vacancy detail request redirected. No partial import was attempted.");
+        if (!response.ok) throw new Error(`UNDP vacancy detail request failed (${response.status}). No partial import was attempted.`);
+        const payload = JSON.parse(await readLimitedText(response, 4_000_000));
+        const detail = payload?.items?.[0];
+        if (!detail) throw new Error(`UNDP vacancy detail ${entry.externalId} was unavailable. No partial import was attempted.`);
+        return normalizeUndpOracleDetail(detail, "https://estm.fa.em2.oraclecloud.com");
+      }));
+      entries.splice(0, entries.length, ...detailed);
+    }
     const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
     let skipped = 0, invalid = 0, expired = 0;
     const rows: any[] = [];
@@ -215,7 +258,7 @@ export async function handle(request: Request) {
       const classificationText = `${source.name} ${categoryName} ${title} ${entry.description}`;
       const type = isReliefWeb || /\b(job|jobs|career|careers|vacanc|employment)\b/i.test(classificationText) ? "Job" : /scholar|bursar|education award/i.test(classificationText) ? "Scholarship" : /\b(grant|funding|seed fund)\b/i.test(classificationText) ? "Grant" : /fellow(ship)?/i.test(classificationText) ? "Fellowship" : /competition|contest|challenge|prize/i.test(classificationText) ? "Competition" : "Opportunity";
       const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 65) || "opportunity"}-${crypto.randomUUID().slice(0, 8)}`;
-      rows.push({ title, slug, organization: entry.organization || source.name, description, opportunity_type: type, category_id: preferred?.id || null, application_url: itemLink, source_url: itemLink, canonical_url: itemLink, external_item_id: externalId, source_id: source.id, application_deadline: entry.deadline, country:entry.country || null, location:entry.location || null, application_requirements:entry.requirements || null, verification_status: "pending", status: "draft", publication_status: "draft", discovered_at: new Date().toISOString() });
+      rows.push({ title, slug, organization: entry.organization || source.name, description, opportunity_type: type, category_id: preferred?.id || null, application_url: itemLink, source_url: itemLink, canonical_url: itemLink, external_item_id: externalId, source_id: source.id, application_deadline: entry.deadline, country:entry.country || null, location:entry.location || null, application_requirements:entry.requirements || null, eligibility:entry.eligibility || null, verification_status: "pending", status: "draft", publication_status: "draft", discovered_at: new Date().toISOString() });
       knownIds.add(externalId);if(urlKey)knownUrls.add(urlKey);
     }
     let inserted = 0;
