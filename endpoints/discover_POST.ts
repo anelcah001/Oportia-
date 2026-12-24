@@ -270,7 +270,27 @@ export async function handle(request: Request) {
       inserted += rows.slice(index, index + 100).length;
     }
     await fetch(`${SUPABASE_URL}/rest/v1/oportia_sources?id=eq.${input.sourceId}`, { method: "PATCH", headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ last_checked_at: new Date().toISOString() }) });
-    const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.` };
+    let runLogged = false;
+    try {
+      const logResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_admin_source_import_run`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_source_id: source.id,
+          p_run_status: "completed",
+          p_requested_count: entries.length,
+          p_received_count: entries.length,
+          p_inserted_count: inserted,
+          p_error_message: null,
+          p_metadata: { skipped, invalid, expired, importer: "admin-discovery-v1" }
+        })
+      });
+      runLogged = logResponse.ok;
+    } catch {
+      // Import success must not be misreported as failure if observability is temporarily unavailable.
+    }
+    const logNote = runLogged ? "" : " Import completed, but its run-history record could not be saved.";
+    const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, runLogged, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.${logNote}` };
     return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     return new Response(superjson.stringify({ error: error instanceof Error ? error.message : "Feed discovery failed." }), { status: error instanceof RequestBodyTooLargeError ? 413 : 400, headers: { "Content-Type": "application/json" } });
