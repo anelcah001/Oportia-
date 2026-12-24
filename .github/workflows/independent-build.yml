@@ -2,9 +2,9 @@ name: Oportia independent build
 
 on:
   push:
-    branches: [independent-runtime, main]
+    branches: [independent-runtime, secure-egress-hardening, opportunity-intelligence-secure, main]
   pull_request:
-    branches: [main]
+    branches: [main, independent-runtime, secure-egress-hardening]
   workflow_dispatch:
 
 concurrency:
@@ -40,6 +40,20 @@ jobs:
           test -f dist/_redirects
           grep -Fxq '/* /index.html 200' dist/_redirects
           test ! -f dist/404.html
+      - name: Build secure Node API container
+        run: docker build -t oportia-secure-api:test .
+      - name: Run secure Node API container smoke test
+        run: |
+          docker run -d --name oportia-secure-api -e O_PORTIA_NODE_API_SECRET=ci-smoke-secret -p 18787:8787 oportia-secure-api:test
+          trap 'docker rm -f oportia-secure-api >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:18787/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18787/healthz | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:18787/sign-in | grep -q 'Oportia'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18787/_api/discover)" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Oportia-Node-Secret: wrong-secret' http://127.0.0.1:18787/_api/discover)" = "403"
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
