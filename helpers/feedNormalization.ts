@@ -54,7 +54,7 @@ export function extractFeedDeadline(value: string): string | null {
   const raw = extractFeedField(value, "Deadline", []);
   if (!raw) return null;
   const normalized = raw.replace(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s*/i, "").trim();
-  const match = normalized.match(/^(d{1,2})/(d{1,2})/(d{4})$/);
+  const match = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   const parsed = match
     ? new Date(Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2]), 23, 59, 59))
     : new Date(normalized);
