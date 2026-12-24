@@ -198,3 +198,6 @@ A read-only audit of `oportia_sources`, `opportunities`, `source_import_runs` an
 | Public publishing | Remains fail-closed; zero verified/public opportunities |
 
 This audit explains why the opportunity board remains empty despite many configured sources. The next implementation step is not to loosen verification; it is to build and validate a secure, observable import orchestration path, beginning with the already-deployed Grants.gov importer and the validated UN Careers RSS adapter.
+
+
+A final scheduler check found none of `pg_cron`, `pg_net` or `http` installed in the Supabase database. Combined with the empty `source_import_runs` table, this confirms there is no database-side scheduled importer evidenced in this project today. No extension was enabled because a safe schedule also requires a secured invocation credential and a tested endpoint; installing a scheduler without those would not create a working pipeline.
