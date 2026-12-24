@@ -217,3 +217,18 @@ A final scheduler check found none of `pg_cron`, `pg_net` or `http` installed in
 - Current catalogue audit: 18 active sources; 8 have feed/listing URLs supported by the current discovery endpoint; 10 active sources still require feed URL configuration or dedicated adapters.
 - Source import history remains empty because no signed-in administrator has yet triggered discovery. The preview deployment and public route checks do not establish an authenticated end-to-end import.
 - The public board correctly continues to show zero verified/published opportunities. No unverified feed records were exposed.
+
+
+## Live upstream source spot-check — 24 December 2026
+
+The configured official listing endpoints were fetched again after the importer changes. This validates source availability only; it does not mean Oportia has imported or verified the listings.
+
+- IOM official Oracle careers page responded with 198 open jobs and current vacancy/deadline fields.
+- UNDP Oracle API requires the exact search-finder parameters used by the importer. A base request without those parameters returned zero; the importer's configured finder query returned 136 requisitions.
+- UNESCO official careers listing returned vacancy rows with location, contract type, grade and closing dates.
+- UNICEF official careers search returned current listings with requisition IDs, location and closing timestamps.
+- UN Careers RSS returned a live feed with job IDs, office, duty station, recruitment type, posted date and deadline metadata.
+- WFP Workday listing returned 103 jobs in the live spot-check.
+- WHO's configured RSS endpoint responded with a current feed entry.
+- Grants.gov uses a POST API request and was not validated by this GET-based page fetch.
+- All source records remain private pending human verification. No upstream count was inserted into Oportia as a verified count.
