@@ -68,3 +68,17 @@ Ten UN Careers detail pages were opened and key metadata captured. The queue exp
 8. Confirm production branch, domain, DNS/TLS and rollback ownership before cutover.
 
 Do not promote the preview or publish unverified catalogue records just to make the public board look populated.
+
+## Additional official-source recheck — 24 December 2026
+
+A second direct fetch pass reopened all ten UN Careers detail URLs in the research queue. All ten returned the same job IDs, titles, Nairobi duty station, organization, and displayed deadlines recorded above. The pages again exposed the headings for responsibilities/qualifications/languages but did not return the full body text for most of those sections. Therefore the ten remain pending full-detail review; this pass does not qualify any listing for publication.
+
+The official site links to these job-feed paths:
+- https://careers.un.org/jobSearchDescription/jobfeed
+- https://careers.un.org/jobSearchDescription/jobfeed?isPage=true
+
+Both paths currently resolve to a rendered UN Careers Job Description page shell rather than a machine-readable RSS/Atom/XML payload in the fetched response. Do not configure either URL as an RSS feed or claim automated ingestion until the actual response format and terms are confirmed. The official application guidance confirms applicants start on the UN Careers website and select “Apply Now” from each job description page: https://careers.un.org/how-to-apply.
+
+The Supabase warning audit was rerun. The only warning returned was **Leaked Password Protection Disabled**; security, performance and health checks all reported complete. No setting was changed. Remediation guidance: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+
+A fresh database status-group audit was also requested after the cleanup; retain the published-board rule of zero verified/public records until a human review approves a complete record.
