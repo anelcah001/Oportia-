@@ -3,7 +3,7 @@ import superjson from "superjson";
 
 export const schema = z.object({ sourceId: z.string().uuid() });
 export type InputType = z.infer<typeof schema>;
-export type OutputType = { inserted: number; skipped: number; invalid: number; expired: number; sourceName: string; message: string };
+export type OutputType = { inserted: number; skipped: number; invalid: number; expired: number; sourceName: string; runLogged?: boolean; message: string };
 
 export const postDiscover = async (body: InputType, init?: RequestInit): Promise<OutputType> => {
   const input = schema.parse(body);
