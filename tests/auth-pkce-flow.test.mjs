@@ -16,7 +16,7 @@ test("password recovery creates its own PKCE challenge and preserves recovery in
   assert.match(client, /createPkceChallenge\("recovery"\)/);
   assert.match(client, /requestPasswordReset: async/);
   assert.match(client, /return \{ type: authFlow, user \}/);
-  assert.match(callback, /result\.type === "recovery"/);
+  assert.match(callback, /result\.type\s*===\s*"recovery"/);
   assert.match(callback, /window\.location\.replace\("\/reset-password"\)/);
 });
 
