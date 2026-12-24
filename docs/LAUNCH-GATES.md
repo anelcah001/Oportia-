@@ -37,6 +37,7 @@ Read-only audit of `public.opportunities` and `public.oportia_sources`:
 - 18 active sources are configured: 7 have a feed/listing URL and 11 currently require manual discovery or a verified integration.
 - The configured feed/listing sources include Grants.gov, IOM, UNESCO, UNICEF, United Nations Careers, WFP and WHO.
 - The IOM, UNESCO, UNICEF and WFP specialist listing extractors are restricted to their approved official hosts and create drafts only.
+- UNDP Careers now uses the public Oracle Candidate Experience listing and detail endpoints on the verified `estm.fa.em2.oraclecloud.com` host; the importer enriches up to 25 new records per run with the official vacancy detail, closing date, eligibility text and requirements, then creates drafts only.
 - Imported records are not published automatically. No bulk publication or bulk archival should be performed from this audit alone.
 
 ## Data-quality and publishing gate
