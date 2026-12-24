@@ -98,3 +98,33 @@ Four additional Kenya/DRC candidates were opened directly on their official deta
 4. **290593 — INTERN – Programme and Communication Support (2 Positions)** — UNEP, Nairobi, Kenya. Posted 17 December 2026; deadline 4 January 2027. Official page: https://careers.un.org/jobSearchDescription/290593?language=en. The page explicitly says physical presence in Nairobi is required; education/internship eligibility, duration, language and other criteria still need capture.
 
 All four are research candidates only. None was inserted into Supabase, marked verified, or published. The official detail-page extraction omits most qualification sections, so a human reviewer must capture the complete criteria and recheck the application route.
+
+
+## Second official-detail review pass — 24 December 2026
+
+A fresh uncached extraction pass reopened all 14 listed official job detail URLs. All 14 returned successfully from the UN Careers domain. The pass reconfirmed their job IDs, titles, organizations, duty stations and displayed deadlines. It also exposed additional classification and work-summary evidence for several entries:
+
+| Job ID | Newly confirmed official detail | Reviewer implication |
+|---|---|---|
+| 290287 | Economic, Social and Development network; Programme Management family; UNEP Regional Office for Africa; P-4 Temporary Opportunities. | Senior professional opening; full responsibilities and eligibility still required. |
+| 290887 | Political, Peace and Humanitarian network; Political Affairs family; initial availability stated as four months. | P-3 role with specialist peace/security portfolio; full criteria still required. |
+| 290764 | OHCHR Human Rights Affairs consultant; result of service is a desk review of Madqa and international human-rights obligations. | Specialist human-rights/legal expertise likely material; do not infer candidate fit without TOR. |
+| 290760 | UNEP Public Information consultant; result of service includes documentaries, public-service announcements and corporate communications. | Portfolio and video-production requirements must be checked in the full TOR. |
+| 290753 | UN-Habitat consultant; result of service is planning/design outputs for technical support. | Urban-planning credentials and deliverables remain unknown. |
+| 289882 | UNEP Environmental Affairs consultant; deliverables include a Bahamas adaptation project idea and GEF Project Identification Form package. | Nairobi is the listed duty station; Bahamas is the project context, not the duty station. |
+| 290517 | MONUSCO / Radio Okapi, Kinshasa; General Service G-4; Position Specific Job Opening. | General Service role; local eligibility and language criteria still need capture. |
+| 290370 | MONUSCO, Beni; Logistics and Supply Chain family; P-4; Recruit from Roster Job Openings. | Roster restriction must be prominent in any eventual listing. |
+| 290176 | UNEP consultant, Nairobi; Environmental Affairs; result-of-service text describes private-sector engagement across climate, nature and pollution. | Full TOR and submission requirements still needed. |
+| 290593 | UNEP internship, Nairobi; physical presence at duty station explicitly required. | Intern-specific eligibility, degree/enrolment status and duration remain unknown. |
+
+For every fetched page, the extracted text still omitted the full eligibility/qualification, language and submission sections for most roles. A visible “Apply Now” control and job-specific Inspira link were present, but an extracted link is not proof that the application form is still accepting submissions. Recheck live before a listing is approved.
+
+### Job-specific application link pattern captured from the official page
+
+The official page exposes the following job-specific Inspira route for each ID (use the relevant ID and re-open it before publication):
+
+`https://inspira.un.org/psp/PUNA1J/EMPLOYEE/HRMS/c/UN_CUSTOMIZATIONS.UN_JOB_DETAIL.GBL?Action=A&UNAction=Apply&JobOpeningId={JOB_ID}&languageCd=ENG`
+
+### Decision after second pass
+
+The second pass strengthens source identity and metadata evidence, but **does not upgrade any candidate to verified**. No Supabase rows were inserted or changed. All 14 remain pending full human eligibility/TOR review. This is intentional: Oportia must not advertise an opening as suitable or fully verified when the official page extraction has not exposed its mandatory criteria.
