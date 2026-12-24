@@ -36,3 +36,12 @@ test("extracts department and duty station from official UN feed metadata", () =
   assert.equal(extractFeedField(metadata, "Duty Station", ["Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]), "PARIS");
   assert.equal(extractFeedField("Department/Office : undefined Duty Station : NAIROBI", "Department/Office", ["Duty Station"]), null);
 });
+
+
+test("extracts the closing date from UN Careers RSS description metadata", async () => {
+  const { extractFeedDeadline } = await import("../helpers/feedNormalization.ts");
+  assert.equal(extractFeedDeadline("Department/Office : UNEP Duty Station : NAIROBI Deadline : 12/30/2026"), "2026-12-30T23:59:59.000Z");
+  assert.equal(extractFeedDeadline("Deadline : 01/04/2027"), "2027-01-04T23:59:59.000Z");
+  assert.equal(extractFeedDeadline("Deadline : undefined"), null);
+  assert.equal(extractFeedDeadline("No deadline field"), null);
+});
