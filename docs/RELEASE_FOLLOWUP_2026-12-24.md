@@ -1,42 +1,70 @@
 # Oportia release follow-up — 24 December 2026
 
-## Current engineering checks
+## Current engineering and deployment status
 
 Branch: `independent-runtime`  
-Latest auth-fix commit reviewed: `ec9331308c5aa4ff04c3cb5f192563d49c3087f9`
+Latest code commit before this documentation update: `8795ddd2ccc867bd5819fc522148cfce44e0989e`
 
-- Cloudflare Pages preview workflow for this commit completed successfully, including frontend type-check, runtime adapter tests, Functions type-check, production build, SPA fallback validation, deployment and smoke tests.
-- The independent-build workflow for the same commit remains in GitHub's `pending` state and currently reports no jobs. Do not label it passed. The preview workflow has independently completed its build and deployment checks.
-- Public preview routes render the Oportia homepage, opportunity board and sign-in page.
-- The opportunity board correctly displays an empty state: only verified listings may be public.
-- The public content-fetch check is not an authenticated browser acceptance test and does not prove login or persistence.
+- Independent build workflow `51626262230` completed successfully: frontend type-check, standalone API tests, serverless API type-check, production bundle, Pages SPA fallback and artifact upload all passed.
+- Cloudflare preview workflow `51626262188` completed successfully: all build checks, Cloudflare Pages deployment and deployed route/API guard smoke tests passed.
+- Preview URL: https://independent-runtime.oportia-1zg.pages.dev/
+- Direct content checks confirm homepage, signup/sign-in, recovery, newsroom, saved/application sign-in gates, admin sign-in gate, and policy pages render.
+- `/opportunities` intentionally redirects to `/`; the homepage contains the opportunity board. This is the configured route, not a Pages fallback failure.
+- The independent preview remains a preview. The existing Floot deployment remains the production fallback; no production cutover was performed.
 
-## Authentication code changes
+## Authentication implementation and remaining verification
 
-The auth callback implementation now uses a shared PKCE verifier flow for OAuth, email signup and password recovery. The callback preserves whether the code exchange originated from signup, OAuth or recovery; recovery is routed to the reset-password page. Four source-level regression tests cover these flows.
+The auth callback uses a shared PKCE verifier flow for OAuth, email signup and password recovery. It preserves the originating flow and clears stale verifier state on callback errors and failed exchanges. Six regression/runtime tests pass in the latest successful workflow.
 
-This confirms the implementation and test definitions are present. It does not prove email delivery or a complete real-mailbox flow. Earlier Supabase dashboard checks documented custom SMTP as disabled and the built-in email provider as rate-limited. Do not repeatedly trigger confirmation or recovery emails. A working sender configuration is still required for public signup and recovery.
+This proves the implementation and automated tests, not successful real-mailbox delivery. Supabase's built-in email provider was previously rate-limited and custom SMTP remains disabled. Public signup confirmation and password recovery cannot be declared launch-ready until an authenticated sender is configured and complete real email flows are tested. Do not repeatedly trigger emails against the provider rate limit.
 
-## Database security recheck
+## Catalogue audit and safe cleanup — 24 December 2026
 
-- All 12 inspected public tables have Row Level Security enabled.
-- The `source_import_runs` table has no RLS policies. A privilege query shows grants only to `postgres` and `service_role`; no grants were returned for `anon` or `authenticated`. This is consistent with a service-only operational table. Keep it that way unless a reviewed feature specifically requires member access.
+A fresh read-only audit found 470 total opportunity records:
+- 453 records were pending verification and draft publication.
+- 367 had deadlines earlier than the current date/time at the initial audit.
+- 19 records had no deadline.
+- 17 records had no application URL.
+- Zero records were verified and publicly published.
+
+A narrow status cleanup was then applied to pending, unpublished draft records with a non-null deadline earlier than the database's current timestamp. It changed **369** records from `status='draft'` to `status='expired'`, preserving their content, source links, `verification_status='pending'`, and `publication_status='draft'`. No records were deleted or published.
+
+Post-update verification:
+- 369 expired / pending / draft-publication records.
+- 84 still draft / pending / draft-publication records.
+- 17 rejected / archived / draft-publication records.
+- 470 total records.
+- Zero publicly verified listings.
+- 19 records still have no deadline; 17 still lack an application URL.
+
+The public site must continue withholding all unverified records. Expired records remain in the database for audit/history and must not be republished without fresh official evidence.
+
+## Official-source review work
+
+The official-source review queue was expanded in commit `79261e9a9b7b42f392a507b210a729bc3606c914`:
+https://github.com/anelcah001/Oportia-/blob/independent-runtime/docs/OFFICIAL_SOURCE_REVIEW_QUEUE_2026-12-24.md
+
+Ten UN Careers detail pages were opened and key metadata captured. The queue explicitly keeps all ten as candidates pending complete eligibility, qualifications, language, required documents and live application-route review. The UNEP Video Editor listing's official deadline was corrected to 18 January 2027 (the earlier discovery note had 31 December 2026). No candidates were imported or published from this research.
+
+## Database security posture
+
+- The previous security audit found RLS enabled on all 12 inspected public tables.
+- `source_import_runs` is service-only: no public/member grants were found; keep it that way.
 - Existing member-owned profile, saved-opportunity and application policies remain in place.
-- Supabase Auth leaked-password protection remains an open dashboard warning. It was not changed by this review.
+- Supabase Auth leaked-password protection remains an open dashboard warning and needs review.
+- No schema, credentials, auth-provider or service configuration was changed in this follow-up.
 
-## Catalogue integrity
+## Launch decision and P0 gates
 
-The last recorded live catalogue audit found 470 opportunity records, with 453 pending drafts and zero verified/published opportunities. The public site must continue to withhold these drafts until official-source evidence, current deadlines, eligibility and requirements have been checked and an administrator approves publication. Never promote old imports merely to populate the homepage.
+**No production cutover.** Keep https://oportia.floot.app as the production fallback while the independent Cloudflare preview is validated.
 
-## Release decision
+1. Configure an authenticated email sender and test signup, confirmation, login, password recovery and logout with a real mailbox.
+2. Confirm preview environment variables point to the intended Supabase project.
+3. Test saved opportunities and application tracking persistence, including cross-account isolation.
+4. Test admin-only review, discovery and enrichment with admin and non-admin accounts.
+5. Complete deployed network-egress negative tests and review leaked-password protection.
+6. Complete full-detail review of the first official opportunities; manually approve only those with complete current evidence.
+7. Finalize privacy/terms operator identity, contact, effective dates and required legal review.
+8. Confirm production branch, domain, DNS/TLS and rollback ownership before cutover.
 
-**No production cutover.** Keep the existing Floot service as production and retain the independent Cloudflare Pages deployment as the candidate. The remaining P0 acceptance work is:
-
-1. Configure a working, appropriately authenticated email sender and complete real signup, confirmation, login and recovery tests.
-2. Confirm the deployed preview uses the intended Supabase project and test member persistence plus cross-account isolation.
-3. Test admin-only review, discovery and enrichment with both admin and non-admin accounts.
-4. Complete deployed network-egress negative tests and review the leaked-password-protection warning.
-5. Verify a small first set of live opportunities from their official pages and approve them manually.
-6. Confirm production branch, domain, DNS/TLS and rollback ownership before any cutover.
-
-No production data, schema, credentials or service settings were changed during this follow-up.
+Do not promote the preview or publish unverified catalogue records just to make the public board look populated.
