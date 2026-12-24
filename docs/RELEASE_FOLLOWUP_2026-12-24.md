@@ -142,3 +142,30 @@ PR #5 currently has no inline review threads. These PRs were deliberately not me
 ### Current release decision
 
 Keep the independent preview in validation and keep https://oportia.floot.app as the production fallback. The public board correctly remains empty until complete, current, official opportunities are human-verified. Do not weaken verification or RLS to create the appearance of a populated launch.
+
+
+## Additional preview acceptance and source-review work — 24 December 2026
+
+### Public route checks
+
+A fresh uncached page extraction pass returned successfully for the independent Cloudflare preview's homepage, sign-in, sign-up, forgot-password, reset-password, newsroom, how-it-works, privacy, terms, admin, saved opportunities, application tracker, profile and opportunities routes. No route fetch errors were returned.
+
+Observed behaviour:
+- Admin, saved, applications and profile routes correctly show sign-in gates to a logged-out visitor.
+- The opportunities path resolves to the homepage board and renders the intended empty-state message: only confirmed listings appear; unverified feed imports are withheld.
+- The newsroom explicitly says it is being prepared and will not be filled with invented or unverified news.
+- How-it-works explains the human-review process and distinguishes Oportia verification from provider endorsement or application success.
+- Privacy and terms pages are present but explicitly identify themselves as publication drafts requiring operator/legal completion before broad public launch.
+
+The live Floot fallback homepage also loaded successfully in the same pass. These checks establish public page rendering and logged-out route gates only; they do not prove signed-in persistence or admin mutations.
+
+### Second official opportunity detail pass
+
+All 14 Kenya/DRC candidate pages in the review queue were reopened in an uncached batch against the official UN Careers domain. Every URL returned successfully. Additional metadata and work-summary evidence was recorded in:
+https://github.com/anelcah001/Oportia-/blob/independent-runtime/docs/OFFICIAL_SOURCE_REVIEW_QUEUE_2026-12-24.md
+
+The second pass still did not expose complete eligibility, language, duration and submission requirements for most roles. No candidate was imported, verified or published. The queue remains research-only until a human reviewer captures the complete TOR/criteria and rechecks each live application route.
+
+### Release interpretation
+
+Public routes and the preview's logged-out access gates are rendering. The public board and newsroom remain intentionally empty rather than displaying unverified records. This is a functioning preview with incomplete launch readiness, not a production launch. The remaining authenticated acceptance and sender configuration cannot be honestly certified from anonymous page checks.
