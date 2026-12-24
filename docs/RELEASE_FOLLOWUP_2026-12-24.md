@@ -169,3 +169,32 @@ The second pass still did not expose complete eligibility, language, duration an
 ### Release interpretation
 
 Public routes and the preview's logged-out access gates are rendering. The public board and newsroom remain intentionally empty rather than displaying unverified records. This is a functioning preview with incomplete launch readiness, not a production launch. The remaining authenticated acceptance and sender configuration cannot be honestly certified from anonymous page checks.
+
+
+### Source ingestion audit — 24 December 2026
+
+A read-only audit of `oportia_sources`, `opportunities`, `source_import_runs` and deployed Supabase Edge Functions identified the current ingestion bottleneck:
+
+- 18 source records are configured: 17 active and one inactive test-only NASA news feed.
+- The UN Careers RSS source accounts for 451 opportunity rows; WHO accounts for 2. The inactive NASA news source accounts for 16 retained test rows.
+- The other active sources currently have zero opportunity rows, including Grants.gov, IOM, UNDP, UNESCO, UNICEF, WFP, African Union, ADB, FAO, UNHCR, UN Women, UNV, Erasmus Mundus, ReliefWeb and World Bank.
+- The database's `source_import_runs` table currently contains no run records. This means the stored source catalogue is not evidence of an automated or scheduled import pipeline.
+- The Supabase project currently exposes one active Edge Function: `import-grants-gov`. Its code requires an authenticated administrator bearer token, checks the admin profile, imports only official Grants.gov results, and deliberately stores them as pending/draft. It does not publish records.
+- The importer uses the configured Grants.gov search2 API, stores no application URL until a reviewer confirms the provider's actual destination, and preserves the source detail URL.
+- No function invocation was performed during this audit; no source rows or opportunity rows were changed.
+
+**Root-cause distinction:** having a source URL or an active source record does not make a source ingest automatically. The project still needs a secure invocation/scheduling mechanism for the supported importers and dedicated adapters for other source platforms. Do not expose the admin-only importer publicly or disable its JWT/admin checks to simulate automation. The deployed function should be invoked only from an authenticated admin workflow or a separately secured scheduler.
+
+### Ingestion readiness snapshot
+
+| Layer | Current evidence |
+|---|---|
+| Official source catalogue | 18 sources configured |
+| Validated UN Careers RSS feed | Confirmed; 451 existing rows |
+| WHO feed | Configured; 2 existing rows |
+| Grants.gov importer | One active admin-only Edge Function deployed; invocation not evidenced in import log |
+| Other source adapters | Not yet evidenced as deployed importers |
+| Import-run observability | No rows in `source_import_runs` |
+| Public publishing | Remains fail-closed; zero verified/public opportunities |
+
+This audit explains why the opportunity board remains empty despite many configured sources. The next implementation step is not to loosen verification; it is to build and validate a secure, observable import orchestration path, beginning with the already-deployed Grants.gov importer and the validated UN Careers RSS adapter.
