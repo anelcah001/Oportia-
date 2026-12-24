@@ -232,3 +232,17 @@ The configured official listing endpoints were fetched again after the importer 
 - WHO's configured RSS endpoint responded with a current feed entry.
 - Grants.gov uses a POST API request and was not validated by this GET-based page fetch.
 - All source records remain private pending human verification. No upstream count was inserted into Oportia as a verified count.
+
+
+## Administrator account recovery UI and latest preview validation — 24 December 2026
+
+- Added a safe administrator-denial state to `pages/admin.tsx`: it shows a masked signed-in email, explains that the current account lacks the Oportia admin role, and provides a sign-out-and-switch-account action.
+- This is a UI recovery aid only. It does not change account roles, grant privileges, or modify user data.
+- The change is committed on `independent-runtime` as `5ad4743ded99ad029d8c0004afebfa29f323d979`.
+- Latest push workflows for that commit both completed successfully:
+  - Independent build run `51655207240`: type-check, adapter tests, serverless type-check, production build, SPA fallback verification and artifact upload all passed.
+  - Cloudflare Pages preview run `51655207294`: frontend type-check, runtime adapter tests, serverless type-check, production build, SPA fallback verification, preview deployment and deployed route/API-guard smoke tests all passed.
+- These workflows validate the deployed preview and public route guards; they do not prove authenticated admin access or a successful source import.
+- Fresh database audit: 470 opportunities, 0 verified/published, 453 pending/draft, 18 active sources, and 0 source import-run records.
+- The confirmed original administrator account is the only account currently assigned the admin role. The user must sign into that original account in the preview before an authenticated discovery run can be performed. No role changes were made.
+- Next acceptance gate: sign in with the original administrator account, open `/admin`, run discovery on supported active feeds, and confirm that `source_import_runs` records the result. Imports must remain pending/private drafts; human review is still required before publication.
