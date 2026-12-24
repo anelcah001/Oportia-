@@ -30,3 +30,13 @@ test("OAuth, signup and recovery share one verifier exchange without losing flow
 test("failed signup and recovery requests clear stale PKCE state", () => {
   assert.match(client, /catch \(error\) \{\s*clearPkceFlow\(\);\s*throw error;/);
 });
+
+test("callback errors and failed PKCE exchanges clear the stored verifier", () => {
+  assert.match(client, /if \(error\) \{\s*clearPkceFlow\(\);\s*throw new Error/);
+  assert.match(client, /if \(!verifier\) \{\s*clearPkceFlow\(\);/);
+  assert.match(client, /catch \(error\) \{\s*clearPkceFlow\(\);\s*throw error;/);
+});
+
+test("callback accepts only known account-flow intents from session storage", () => {
+  assert.match(client, /storedFlow === "signup" \|\| storedFlow === "recovery" \? storedFlow : "oauth"/);
+});
