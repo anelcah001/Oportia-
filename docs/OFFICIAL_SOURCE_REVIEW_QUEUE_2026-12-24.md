@@ -85,3 +85,16 @@ UN Inspira sign-in: https://inspira.un.org/psp/PUNA1J/?cmd=login&languageCd=ENG
 ## Publication rule
 
 All ten remain **research candidates / pending full-detail review**. These page checks establish that official detail pages existed and displayed the metadata above at the time checked; they do not establish that a particular applicant is eligible, that the opening remains open later, or that all application requirements have been captured.
+
+## Additional candidates from the official UN Careers RSS feed — 24 December 2026
+
+The exact configured source endpoint https://careers.un.org/jobfeed was fetched directly and returned RSS 2.0 XML (“United Nations Job Openings”), with a GMT build timestamp and individual official job links plus job IDs, titles, duty stations, recruitment types, posting dates and deadlines. The feed is global; filter by duty station and inspect each official detail page. Do not confuse it with the similarly named /jobSearchDescription/jobfeed page route.
+
+Four additional Kenya/DRC candidates were opened directly on their official detail pages:
+
+1. **290517 — PUBLIC INFORMATION ASSISTANT, G4** — MONUSCO / Radio Okapi, Kinshasa, DRC. Posted 16 December 2026; deadline 30 December 2026. Official page: https://careers.un.org/jobSearchDescription/290517?language=en. The detail page identifies the duty station and Radio Okapi unit, but full education, experience and language requirements were not exposed in the extraction.
+2. **290370 — LOGISTICS OFFICER, P4** — MONUSCO, Beni, DRC. Posted 14 December 2026; deadline 28 December 2026. Recruitment type is explicitly “Recruit from Roster Job Openings”; do not imply this is generally open to applicants outside the relevant roster. Official page: https://careers.un.org/jobSearchDescription/290370?language=en. Full eligibility and criteria still need capture.
+3. **290176 — Program management associate** — UNEP, Nairobi, Kenya. Posted 16 December 2026; deadline 27 December 2026. Official page: https://careers.un.org/jobSearchDescription/290176?language=en. The result-of-service text describes private-sector engagement and support to UNEP's work on climate change, nature loss and pollution; full TOR, qualifications, duration and submission instructions remain unverified.
+4. **290593 — INTERN – Programme and Communication Support (2 Positions)** — UNEP, Nairobi, Kenya. Posted 17 December 2026; deadline 4 January 2027. Official page: https://careers.un.org/jobSearchDescription/290593?language=en. The page explicitly says physical presence in Nairobi is required; education/internship eligibility, duration, language and other criteria still need capture.
+
+All four are research candidates only. None was inserted into Supabase, marked verified, or published. The official detail-page extraction omits most qualification sections, so a human reviewer must capture the complete criteria and recheck the application route.
