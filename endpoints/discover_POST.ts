@@ -81,13 +81,14 @@ export async function handle(request: Request) {
     const isUnicefListing = source.name === "UNICEF Careers" && sourceHome.hostname === "jobs.unicef.org" && reliefWebUrl.hostname === "jobs.unicef.org" && /^\/jobs\/search\/?$/.test(reliefWebUrl.pathname);
     const isIomListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmUI\/CandidateExperience\/en\/sites\/CX_1001\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isUndpOracleListing = source.name === "UNDP Careers" && sourceHome.hostname === "www.undp.org" && reliefWebUrl.hostname === "estm.fa.em2.oraclecloud.com" && /^\/hcmRestApi\/resources\/latest\/recruitingCEJobRequisitions\/?$/.test(reliefWebUrl.pathname);
+    const isIomOracleListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmRestApi\/resources\/latest\/recruitingCEJobRequisitions\/?$/.test(reliefWebUrl.pathname);
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null; eligibility?:string|null }>;
     const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
-    if (isUndpOracleListing) {
+    if (isUndpOracleListing || isIomOracleListing) {
       const listingUrl = new URL(feedUrl);
       listingUrl.searchParams.set("onlyData", "true");
       listingUrl.searchParams.set("expand", "requisitionList");
-      listingUrl.searchParams.set("finder", "findReqs;siteNumber=CX_1,limit=200,offset=0,sortBy=POSTING_DATES_DESC");
+      listingUrl.searchParams.set("finder", `findReqs;siteNumber=${isIomOracleListing ? "CX_1001" : "CX_1"},limit=200,offset=0,sortBy=POSTING_DATES_DESC`);
       const listingResponse = await fetch(listingUrl.toString(), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
       if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNDP Oracle listing redirected. Update the feed URL to its final HTTPS endpoint.");
       if (!listingResponse.ok) throw new Error(`UNDP Oracle listing request failed (${listingResponse.status}).`);
@@ -96,11 +97,13 @@ export async function handle(request: Request) {
       if (!listings.length) throw new Error("No official UNDP vacancy records were returned. No records were imported.");
       entries = listings.map(item => ({
         title:String(item.Title || ""),
-        itemLink:`https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/${encodeURIComponent(String(item.Id))}`,
+        itemLink:isIomOracleListing
+          ? `https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/${encodeURIComponent(String(item.Id))}`
+          : `https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/${encodeURIComponent(String(item.Id))}`,
         externalId:String(item.Id),
-        description:"",
-        deadline:null,
-        organization:"United Nations Development Programme",
+        description:String((item as any).ShortDescriptionStr || ""),
+        deadline:(item as any).PostingEndDate ? new Date(String((item as any).PostingEndDate)+"T23:59:59Z").toISOString() : null,
+        organization:isIomOracleListing ? "International Organization for Migration" : "United Nations Development Programme",
         location:item.PrimaryLocation || undefined
       }));
     } else if (isIomListing) {
