@@ -44,3 +44,15 @@ test("normalizes official deadline offsets without changing the instant", () => 
   }, "https://estm.fa.em2.oraclecloud.com");
   assert.equal(row.deadline, "2026-12-11T04:59:00.000Z");
 });
+
+
+test("extracts IOM first-tier and second-tier eligibility from official detail text", () => {
+  const row = normalizeUndpOracleDetail({
+    Id: "23731",
+    Title: "Programme Support Officer (P)",
+    ExternalDescriptionStr: "<p>For the purpose of this vacancy, the following are considered first-tier candidates:</p><ol><li>Internal candidates</li><li>Candidates from the following IOM Member States that are not represented among staff members in the Professional and higher categories: Congo (the), Comoros, Namibia.</li></ol><p>Second tier candidates include:</p><p>All external candidates, except candidates from non-represented member states of IOM.</p><p><strong>Organizational Context and Scope</strong></p><p>Role context.</p>"
+  }, "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com", "CX_1001", "International Organization for Migration");
+  assert.match(row.eligibility || "", /first-tier candidates/i);
+  assert.match(row.eligibility || "", /Second tier candidates include/i);
+  assert.match(row.eligibility || "", /Congo/);
+});
