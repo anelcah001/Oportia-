@@ -44,3 +44,26 @@ export function extractWfpListings(html: string, listingUrl: string): WorkdayLis
   }
   return [...found.values()];
 }
+
+
+/** Convert Workday's externalPath into the canonical public WFP job URL. */
+export function normalizeWfpExternalPath(value: string): string {
+  const raw = String(value || "").trim();
+  if (!raw || raw.length > 2048) throw new Error("WFP returned an invalid vacancy path.");
+  let candidate = raw;
+  if (/^https:\/\//i.test(raw)) {
+    const absolute = new URL(raw);
+    if (absolute.hostname !== "wd3.myworkdaysite.com" || absolute.protocol !== "https:") {
+      throw new Error("WFP vacancy links must remain on the official Workday host.");
+    }
+    candidate = absolute.pathname;
+  } else if (/^\/job\//i.test(raw)) {
+    candidate = "/en-US/recruiting/wfp/job_openings" + raw;
+  } else if (/^\/recruiting\/wfp\/job_openings\/job\//i.test(raw)) {
+    candidate = "/en-US" + raw;
+  }
+  if (!/^\/en-US\/recruiting\/wfp\/job_openings\/job\/.+_JR\d{5,}(?:-[\w-]+)?\/?$/i.test(candidate)) {
+    throw new Error("WFP returned a vacancy path outside its official job route.");
+  }
+  return new URL(candidate, "https://wd3.myworkdaysite.com").toString();
+}
