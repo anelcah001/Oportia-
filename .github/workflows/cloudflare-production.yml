@@ -6,6 +6,7 @@ on:
       - independent-runtime
     paths:
       - '.github/workflows/cloudflare-production.yml'
+      - 'helpers/**'
   workflow_dispatch:
     inputs:
       confirm_production:
