@@ -92,11 +92,11 @@ export async function handle(request: Request) {
       listingUrl.searchParams.set("expand", "requisitionList");
       listingUrl.searchParams.set("finder", `findReqs;siteNumber=${isIomOracleListing ? "CX_1001" : "CX_1"},limit=200,offset=0,sortBy=POSTING_DATES_DESC`);
       const listingResponse = await fetch(listingUrl.toString(), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
-      if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official UNDP Oracle listing redirected. Update the feed URL to its final HTTPS endpoint.");
-      if (!listingResponse.ok) throw new Error(`UNDP Oracle listing request failed (${listingResponse.status}).`);
+      if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official Oracle vacancy listing redirected. Update the feed URL to its final HTTPS endpoint.");
+      if (!listingResponse.ok) throw new Error(`Oracle vacancy listing request failed (${listingResponse.status}).`);
       const payload = JSON.parse(await readLimitedText(listingResponse, 8_000_000));
       const listings = parseUndpOracleListing(payload);
-      if (!listings.length) throw new Error("No official UNDP vacancy records were returned. No records were imported.");
+      if (!listings.length) throw new Error("No official Oracle vacancy records were returned. No records were imported.");
       entries = listings.map(item => ({
         title:String(item.Title || ""),
         itemLink:isIomOracleListing
@@ -309,7 +309,7 @@ export async function handle(request: Request) {
           headers:{ ...headers, "Content-Type":"application/json", Prefer:"return=representation" },
           body:JSON.stringify(patch)
         });
-        if (!update.ok) throw new Error("Could not safely refresh existing UNDP draft " + detail.externalId + ".");
+        if (!update.ok) throw new Error("Could not safely refresh existing Oracle draft " + detail.externalId + ".");
         const changed = await update.json();
         if (Array.isArray(changed) && changed.length) revalidated++;
       }
