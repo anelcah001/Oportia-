@@ -46,7 +46,7 @@ export function extractWfpListings(html: string, listingUrl: string): WorkdayLis
 }
 
 
-/** Convert Workday's externalPath into the canonical public WFP job URL. */
+/** Convert Workday's externalPath into the canonical, locale-qualified public WFP job URL. */
 export function normalizeWfpExternalPath(value: string): string {
   const raw = String(value || "").trim();
   if (!raw || raw.length > 2048) throw new Error("WFP returned an invalid vacancy path.");
