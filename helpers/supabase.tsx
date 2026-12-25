@@ -222,7 +222,18 @@ export const supabase = {
     throw new Error("The review queue contains at least 5,000 pending records. The list was capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
   },
   getAdminSources: () => request("/rest/v1/oportia_sources", { query: { select: "id,name,url,feed_url,source_type,collection_method,active,last_checked_at,categories", order: "name.asc" } }),
-  getAdminQualityQueue: () => request("/rest/v1/admin_opportunity_quality_queue", { query: { select: "id,quality_flags,content_ready_for_human_review,deadline_passed", limit: "1000" } }),
+  getAdminQualityQueue: async () => {
+    const rows: any[] = [];
+    const pageSize = 500;
+    // Keep quality metrics complete when the review queue grows beyond one REST page.
+    for (let offset = 0; offset < 5000; offset += pageSize) {
+      const page = await request("/rest/v1/admin_opportunity_quality_queue", { query: { select: "id,quality_flags,content_ready_for_human_review,deadline_passed", order: "id.asc", limit: String(pageSize), offset: String(offset) } });
+      if (!Array.isArray(page)) throw new Error("The administrator quality queue returned an unexpected response.");
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+    }
+    throw new Error("The quality queue contains at least 5,000 records. Metrics were capped to protect the browser; narrow the queue or increase the page limit before reviewing the remainder.");
+  },
   getAdminSourceHealth: () => request("/rest/v1/admin_source_operations_health", { query: { select: "id,name,operations_status,total_opportunities,pending_verification,published_opportunities,expired_opportunities", order: "name.asc" } }),
   createAdminOpportunity: async (values: { title:string; organization:string; description:string; opportunity_type:string; country:string|null; location:string|null; eligibility:string|null; application_requirements:string|null; benefits:string|null; application_url:string|null; application_deadline:string|null; source_url:string; created_by:string }) => {
     const session = readSession();
