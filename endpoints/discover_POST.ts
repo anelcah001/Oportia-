@@ -254,7 +254,7 @@ export async function handle(request: Request) {
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
     let revalidated = 0;
-    if (isUndpOracleListing) {
+    if (isUndpOracleListing || isIomOracleListing) {
       // Re-fetch a bounded slice of existing untouched drafts and new vacancies.
       // Existing records are refreshed separately and never block new imports.
       const existingById = new Map(existing.filter((row:any)=>row.external_item_id).map((row:any)=>[String(row.external_item_id),row]));
@@ -269,7 +269,7 @@ export async function handle(request: Request) {
         url.pathname = "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails";
         url.searchParams.set("expand", "all");
         url.searchParams.set("onlyData", "true");
-        url.searchParams.set("finder", `ById;Id="${id}",siteNumber=CX_1`);
+        url.searchParams.set("finder", `ById;Id="${id}",siteNumber=${isIomOracleListing ? "CX_1001" : "CX_1"}`);
         return url.toString();
       };
       const detailed = await Promise.all(detailCandidates.map(async entry => {
@@ -279,7 +279,7 @@ export async function handle(request: Request) {
         const payload = JSON.parse(await readLimitedText(response, 4_000_000));
         const detail = payload?.items?.[0];
         if (!detail) throw new Error(`UNDP vacancy detail ${entry.externalId} was unavailable. No partial import was attempted.`);
-        return normalizeUndpOracleDetail(detail, "https://estm.fa.em2.oraclecloud.com");
+        return normalizeUndpOracleDetail(detail, isIomOracleListing ? "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" : "https://estm.fa.em2.oraclecloud.com", isIomOracleListing ? "CX_1001" : "CX_1", isIomOracleListing ? "International Organization for Migration" : "United Nations Development Programme");
       }));
       for (const detail of detailed) {
         const current:any = existingById.get(String(detail.externalId));
