@@ -84,6 +84,7 @@ export async function handle(request: Request) {
     const isIomListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmUI\/CandidateExperience\/en\/sites\/CX_1001\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isUndpOracleListing = source.name === "UNDP Careers" && sourceHome.hostname === "www.undp.org" && reliefWebUrl.hostname === "estm.fa.em2.oraclecloud.com" && /^\/hcmRestApi\/resources\/latest\/recruitingCEJobRequisitions\/?$/.test(reliefWebUrl.pathname);
     const isIomOracleListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmRestApi\/resources\/latest\/recruitingCEJobRequisitions\/?$/.test(reliefWebUrl.pathname);
+    const isUnitedNationsFeed = source.name === "United Nations Careers — Job Feed";
     let entries: Array<{ block?:string; title:string; itemLink:string; externalId:string; description:string; deadline:string|null; organization?:string; country?:string|null; location?:string|null; requirements?:string|null; eligibility?:string|null }>;
     const isUnescoListing = source.name === "UNESCO Careers" && sourceHome.hostname === "careers.unesco.org" && new URL(feedUrl).hostname === "careers.unesco.org" && new URL(feedUrl).pathname.startsWith("/go/All-jobs-openings/");
     if (isUndpOracleListing || isIomOracleListing) {
@@ -218,7 +219,6 @@ export async function handle(request: Request) {
         const description = plainText(tag(block,"description") || tag(block,"summary") || tag(block,"content")).slice(0,12000);
         const deadlineRaw = tag(block, "application_deadline") || tag(block, "deadline") || tag(block, "closing_date");
         const deadlineDate = deadlineRaw ? new Date(deadlineRaw) : null;
-        const isUnitedNationsFeed = source.name === "United Nations Careers — Job Feed";
         const metadataDeadline = isUnitedNationsFeed ? extractFeedDeadline(description) : null;
         const department = isUnitedNationsFeed ? extractFeedField(description, "Department/Office", ["Duty Station", "Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
         const dutyStation = isUnitedNationsFeed ? extractFeedField(description, "Duty Station", ["Staffing Exercise", "Recruitment Type", "Posted Date", "Deadline"]) : null;
@@ -245,7 +245,7 @@ export async function handle(request: Request) {
     const existing:any[] = [];
     const identityPageSize = 1000;
     for (let offset = 0; offset <= 50000; offset += identityPageSize) {
-      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=id,external_item_id,canonical_url,source_url,status,publication_status,verification_status,created_at,updated_at&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
+      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=id,external_item_id,canonical_url,source_url,status,publication_status,verification_status,created_at,updated_at,application_deadline&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
       if (!identityResponse.ok) throw new Error("Could not check existing feed records for duplicates.");
       const page = await identityResponse.json();
       if (!Array.isArray(page)) throw new Error("The source identity lookup returned an unexpected response.");
@@ -255,6 +255,35 @@ export async function handle(request: Request) {
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
     let revalidated = 0;
+    if (isUnitedNationsFeed) {
+      // Repair older UN Careers drafts that were imported before the date-time
+      // deadline parser handled the feed's "23:59:59 PM (New York time)" format.
+      // Only touch still-private pending drafts, in small rotating batches.
+      const existingById = new Map(existing.filter((row:any)=>row.external_item_id).map((row:any)=>[String(row.external_item_id),row]));
+      const refreshEntries = entries.filter(entry => {
+        const row:any = existingById.get(String(entry.externalId));
+        return row && row.status === "draft" && row.publication_status === "draft" &&
+          row.verification_status === "pending" && entry.deadline &&
+          row.application_deadline !== entry.deadline;
+      }).sort((left,right) => {
+        const leftRow:any = existingById.get(String(left.externalId));
+        const rightRow:any = existingById.get(String(right.externalId));
+        return (Date.parse(leftRow.updated_at || leftRow.created_at || "") || 0) -
+          (Date.parse(rightRow.updated_at || rightRow.created_at || "") || 0);
+      }).slice(0, 50);
+      for (const entry of refreshEntries) {
+        const row:any = existingById.get(String(entry.externalId));
+        const updateUrl = SUPABASE_URL + "/rest/v1/opportunities?id=eq." + encodeURIComponent(String(row.id)) + "&status=eq.draft&publication_status=eq.draft&verification_status=eq.pending";
+        const update = await fetch(updateUrl, {
+          method:"PATCH",
+          headers:{ ...headers, "Content-Type":"application/json", Prefer:"return=representation" },
+          body:JSON.stringify({ application_deadline:entry.deadline, updated_at:new Date().toISOString() })
+        });
+        if (!update.ok) throw new Error("Could not safely refresh existing United Nations draft " + entry.externalId + ".");
+        const changed = await update.json();
+        if (Array.isArray(changed) && changed.length) revalidated++;
+      }
+    }
     if (isUndpOracleListing || isIomOracleListing) {
       // Re-fetch a bounded slice of existing untouched drafts and new vacancies.
       // Existing records are refreshed separately and never block new imports.
