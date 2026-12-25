@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/cloudflare-production.yml'
       - 'helpers/**'
+      - 'endpoints/**'
+      - 'tests/**'
   workflow_dispatch:
     inputs:
       confirm_production:
