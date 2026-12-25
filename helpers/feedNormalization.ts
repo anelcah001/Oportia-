@@ -54,10 +54,16 @@ export function extractFeedDeadline(value: string): string | null {
   const raw = extractFeedField(value, "Deadline", []);
   if (!raw) return null;
   const normalized = raw.replace(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s*/i, "").trim();
-  const match = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  const parsed = match
-    ? new Date(Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2]), 23, 59, 59))
-    : new Date(normalized);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toISOString();
+  // UN Careers includes a 24-hour clock followed by "PM" and a timezone
+  // label, which JavaScript's Date parser rejects. The displayed calendar
+  // date is month/day/year; preserve that date and use end-of-day UTC.
+  const match = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\b|\s|$)/);
+  if (match) {
+    const month = Number(match[1]), day = Number(match[2]), year = Number(match[3]);
+    const parsed = new Date(Date.UTC(year, month - 1, day, 23, 59, 59));
+    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
+    return parsed.toISOString();
+  }
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
