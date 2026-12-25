@@ -63,7 +63,7 @@ export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: stri
   const titleEligibility = title.match(/\[([^\]]*(?:open to all applicants|open to internal|tier\s*\d)[^\]]*)\]/i)?.[1] ?? title.match(/\(([^)]*(?:open to all applicants|open to internal|tier\s*\d)[^)]*)\)/i)?.[1];
   const eligibility = titleEligibility
     ? titleEligibility
-    : (siteNumber === "CX_1001" ? (requirements || null) : (tiered || null));
+    : (siteNumber === "CX_1001" ? null : (tiered || null));
   const closing = detail.ExternalPostedEndDate || null;
   const deadlineDate = closing ? new Date(closing) : null;
   const deadline = deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null;
