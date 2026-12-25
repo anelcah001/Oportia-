@@ -138,7 +138,7 @@ export default function HomePage() {
       </section>}
 
       <section className={styles.opportunitySection} id="opportunities">
-        <div className={styles.sectionHeading}><div><span className={styles.kicker}>THE OPPORTUNITY BOARD</span><h2>{activeCategory ? categories.find((c) => c.id === activeCategory)?.name : "Open opportunities"}</h2></div><span className={styles.liveLabel}><span /> LIVE DISCOVERY</span></div>
+        <div className={styles.sectionHeading}><div><span className={styles.kicker}>THE OPPORTUNITY BOARD</span><h2>{activeCategory ? categories.find((c) => c.id === activeCategory)?.name : "Open opportunities"}</h2></div><span className={styles.liveLabel}><span /> VERIFIED OPPORTUNITIES</span></div>
         <div className={styles.filterBar} aria-label="Filter opportunities">
           <div className={styles.filterControl}>
             <label htmlFor="opportunity-country">Country or location</label>
