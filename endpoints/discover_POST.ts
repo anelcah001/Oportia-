@@ -349,7 +349,7 @@ export async function handle(request: Request) {
             p_received_count: receivedCount,
             p_inserted_count: insertedCount,
             p_error_message: message,
-            p_metadata: { importer: "admin-discovery-v1", outcome: insertedCount > 0 ? "partial" : "failed" }
+            p_metadata: { importer: "admin-discovery-v2-safe-revalidation", outcome: insertedCount > 0 ? "partial" : "failed" }
           })
         });
       } catch {
