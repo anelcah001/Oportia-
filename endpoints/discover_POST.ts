@@ -234,9 +234,15 @@ export async function handle(request: Request) {
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
     let revalidated = 0;
     if (isUndpOracleListing) {
-      // Re-fetch a bounded recent slice, including existing records. Refresh only
-      // untouched drafts; never overwrite admin-reviewed or published records.
-      const pendingDetails = entries.slice(0, 25);
+      // Re-fetch a bounded slice of existing untouched drafts and new vacancies.
+      // Existing records are refreshed separately and never block new imports.
+      const existingById = new Map(existing.filter((row:any)=>row.external_item_id).map((row:any)=>[String(row.external_item_id),row]));
+      const refreshEntries = entries.filter(entry => {
+        const row:any = existingById.get(String(entry.externalId));
+        return row && row.status === "draft" && row.publication_status === "draft" && row.verification_status === "pending";
+      }).slice(0, 25);
+      const newEntries = entries.filter(entry => !knownIds.has(entry.externalId)).slice(0, 25);
+      const detailCandidates = [...refreshEntries, ...newEntries];
       const detailUrl = (id:string) => {
         const url = new URL(feedUrl);
         url.pathname = "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails";
@@ -245,7 +251,7 @@ export async function handle(request: Request) {
         url.searchParams.set("finder", `ById;Id="${id}",siteNumber=CX_1`);
         return url.toString();
       };
-      const detailed = await Promise.all(pendingDetails.map(async entry => {
+      const detailed = await Promise.all(detailCandidates.map(async entry => {
         const response = await fetch(detailUrl(entry.externalId), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
         if (response.status >= 300 && response.status < 400) throw new Error("A UNDP vacancy detail request redirected. No partial import was attempted.");
         if (!response.ok) throw new Error(`UNDP vacancy detail request failed (${response.status}). No partial import was attempted.`);
@@ -254,7 +260,6 @@ export async function handle(request: Request) {
         if (!detail) throw new Error(`UNDP vacancy detail ${entry.externalId} was unavailable. No partial import was attempted.`);
         return normalizeUndpOracleDetail(detail, "https://estm.fa.em2.oraclecloud.com");
       }));
-      const existingById = new Map(existing.filter((row:any)=>row.external_item_id).map((row:any)=>[String(row.external_item_id),row]));
       for (const detail of detailed) {
         const current:any = existingById.get(String(detail.externalId));
         if (!current || current.status !== "draft" || current.publication_status !== "draft" || current.verification_status !== "pending") continue;
@@ -279,7 +284,7 @@ export async function handle(request: Request) {
         const changed = await update.json();
         if (Array.isArray(changed) && changed.length) revalidated++;
       }
-      entries.splice(0, entries.length, ...detailed);
+      entries.splice(0, entries.length, ...detailed.filter(detail => !knownIds.has(detail.externalId)));
     }
     const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
     let skipped = 0, invalid = 0, expired = 0;
