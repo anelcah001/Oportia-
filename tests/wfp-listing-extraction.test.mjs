@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractWfpListings } from "../helpers/wfpListingExtraction.ts";
+import { extractWfpListings, normalizeWfpExternalPath } from "../helpers/wfpListingExtraction.ts";
 
 test("extracts WFP official Workday vacancy links, requisitions and locations", () => {
   const html = `
@@ -26,4 +26,21 @@ test("rejects a non-WFP Workday listing base URL", () => {
 test("ignores external and insecure WFP-looking vacancy links", () => {
   const html = '<a href="http://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Fake_JR123456">Fake vacancy</a><a href="https://evil.example/recruiting/wfp/job_openings/job/Fake_JR123456">Fake vacancy</a>';
   assert.deepEqual(extractWfpListings(html, "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings"), []);
+});
+
+
+test("normalizes Workday externalPath values to the public WFP vacancy route", () => {
+  assert.equal(
+    normalizeWfpExternalPath("/job/Nairobi-Kenya/Consultant-SBC_JR129563"),
+    "https://wd3.myworkdaysite.com/en-US/recruiting/wfp/job_openings/job/Nairobi-Kenya/Consultant-SBC_JR129563"
+  );
+  assert.equal(
+    normalizeWfpExternalPath("/en-US/recruiting/wfp/job_openings/job/Nairobi-Kenya/Consultant-SBC_JR129563"),
+    "https://wd3.myworkdaysite.com/en-US/recruiting/wfp/job_openings/job/Nairobi-Kenya/Consultant-SBC_JR129563"
+  );
+});
+
+test("rejects unsafe or non-vacancy Workday external paths", () => {
+  assert.throws(() => normalizeWfpExternalPath("https://evil.example/job/Fake_JR123456"));
+  assert.throws(() => normalizeWfpExternalPath("/job/Fake"));
 });
