@@ -78,6 +78,7 @@ export async function handle(request: Request) {
     const isReliefWeb = reliefWebUrl.hostname === "api.reliefweb.int" && /^\/v2\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isGrantsGov = reliefWebUrl.hostname === "api.grants.gov" && reliefWebUrl.pathname === "/v1/api/search2";
     const isWfpListing = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && /^\/recruiting\/wfp\/job_openings\/?$/.test(reliefWebUrl.pathname);
+    const isWfpWorkdayApi = source.name === "World Food Programme Careers" && sourceHome.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.hostname === "wd3.myworkdaysite.com" && reliefWebUrl.pathname === "/wday/cxs/wfp/job_openings/jobs";
     const isUnicefListing = source.name === "UNICEF Careers" && sourceHome.hostname === "jobs.unicef.org" && reliefWebUrl.hostname === "jobs.unicef.org" && /^\/jobs\/search\/?$/.test(reliefWebUrl.pathname);
     const isIomListing = source.name === "International Organization for Migration Careers" && sourceHome.hostname === "www.iom.int" && reliefWebUrl.hostname === "fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com" && /^\/hcmUI\/CandidateExperience\/en\/sites\/CX_1001\/jobs\/?$/.test(reliefWebUrl.pathname);
     const isUndpOracleListing = source.name === "UNDP Careers" && sourceHome.hostname === "www.undp.org" && reliefWebUrl.hostname === "estm.fa.em2.oraclecloud.com" && /^\/hcmRestApi\/resources\/latest\/recruitingCEJobRequisitions\/?$/.test(reliefWebUrl.pathname);
@@ -124,6 +125,23 @@ export async function handle(request: Request) {
       const listings = extractUnicefListings(html, feedUrl);
       if (!listings.length) throw new Error("No official UNICEF vacancy detail links were found. No records were imported.");
       entries = listings.map(item => ({ title:item.title, itemLink:item.url, externalId:item.externalId, description:item.description, deadline:item.deadline }));
+    } else if (isWfpWorkdayApi) {
+      const postings:any[] = [];
+      for (let offset = 0; offset < 200; offset += 20) {
+        const response = await fetch(feedUrl, { method:"POST", redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json", "Content-Type":"application/json" }, body:JSON.stringify({ appliedFacets:{}, limit:20, offset, searchText:"" }), signal:AbortSignal.timeout(20000) });
+        if (response.status >= 300 && response.status < 400) throw new Error("The WFP Workday API redirected. Update the feed URL to its final HTTPS endpoint.");
+        if (!response.ok) throw new Error("WFP Workday API request failed (" + response.status + ").");
+        const payload = JSON.parse(await readLimitedText(response, 4000000));
+        if (!Array.isArray(payload.jobPostings)) throw new Error("WFP Workday API returned an unexpected response.");
+        postings.push(...payload.jobPostings);
+        if (payload.jobPostings.length < 20 || postings.length >= Number(payload.total || 0)) break;
+      }
+      if (!postings.length) throw new Error("WFP Workday returned no public vacancies. No records were imported.");
+      entries = postings.map((item:any) => {
+        const path = String(item.externalPath || "");
+        const url = new URL(path, "https://wd3.myworkdaysite.com/en-US/recruiting/wfp/job_openings").toString();
+        return { title:plainText(String(item.title || "")), itemLink:url, externalId:path || String(item.title || ""), description:plainText(String(item.title || "")) + ". Official WFP vacancy listing; open the source notice for full duties, eligibility and application instructions.", deadline:null, organization:"World Food Programme", location:plainText(String(item.locationsText || "")) || undefined };
+      });
     } else if (isWfpListing) {
       const listingResponse = await fetch(feedUrl, { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"text/html" }, signal:AbortSignal.timeout(20000) });
       if (listingResponse.status >= 300 && listingResponse.status < 400) throw new Error("The official WFP Workday listing redirected. Update the feed URL to its final HTTPS address.");
