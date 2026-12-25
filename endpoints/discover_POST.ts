@@ -245,7 +245,7 @@ export async function handle(request: Request) {
     const existing:any[] = [];
     const identityPageSize = 1000;
     for (let offset = 0; offset <= 50000; offset += identityPageSize) {
-      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=id,external_item_id,canonical_url,source_url,status,publication_status,verification_status&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
+      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=id,external_item_id,canonical_url,source_url,status,publication_status,verification_status,created_at,updated_at&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
       if (!identityResponse.ok) throw new Error("Could not check existing feed records for duplicates.");
       const page = await identityResponse.json();
       if (!Array.isArray(page)) throw new Error("The source identity lookup returned an unexpected response.");
@@ -262,6 +262,12 @@ export async function handle(request: Request) {
       const refreshEntries = entries.filter(entry => {
         const row:any = existingById.get(String(entry.externalId));
         return row && row.status === "draft" && row.publication_status === "draft" && row.verification_status === "pending";
+      }).sort((left, right) => {
+        const leftRow:any = existingById.get(String(left.externalId));
+        const rightRow:any = existingById.get(String(right.externalId));
+        const leftTime = Date.parse(leftRow.updated_at || leftRow.created_at || "") || 0;
+        const rightTime = Date.parse(rightRow.updated_at || rightRow.created_at || "") || 0;
+        return leftTime - rightTime;
       }).slice(0, 25);
       const newEntries = entries.filter(entry => !knownIds.has(entry.externalId)).slice(0, 25);
       const detailCandidates = [...refreshEntries, ...newEntries];
@@ -290,7 +296,8 @@ export async function handle(request: Request) {
           description: meaningfulFeedDescription(detail.description, source.name),
           source_url: detail.itemLink,
           canonical_url: detail.itemLink,
-          application_url: detail.itemLink
+          application_url: detail.itemLink,
+          updated_at: new Date().toISOString()
         };
         if (detail.deadline) patch.application_deadline = detail.deadline;
         if (detail.location) patch.location = detail.location;
