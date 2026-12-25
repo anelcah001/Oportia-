@@ -61,9 +61,12 @@ export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: stri
     sectionHtml(rawDescription, "Required Skills and Experience", ["Equal opportunity", "Scam alert", "Data Privacy"]).slice(0, 10000);
   const tiered = sectionHtml(rawDescription, "Tiered Approach", ["Background"]).slice(0, 5000);
   const titleEligibility = title.match(/\[([^\]]*(?:open to all applicants|open to internal|tier\s*\d)[^\]]*)\]/i)?.[1] ?? title.match(/\(([^)]*(?:open to all applicants|open to internal|tier\s*\d)[^)]*)\)/i)?.[1];
+  const iomTier = siteNumber === "CX_1001"
+    ? sectionHtml(rawDescription, "For the purpose of this vacancy", ["Organizational Context and Scope"]).slice(0, 5000)
+    : "";
   const eligibility = titleEligibility
     ? titleEligibility
-    : (siteNumber === "CX_1001" ? null : (tiered || null));
+    : (siteNumber === "CX_1001" ? (iomTier || null) : (tiered || null));
   const closing = detail.ExternalPostedEndDate || null;
   const deadlineDate = closing ? new Date(closing) : null;
   const deadline = deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null;
