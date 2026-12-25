@@ -1,14 +1,6 @@
 name: Oportia Cloudflare production promotion
 
 on:
-  push:
-    branches:
-      - independent-runtime
-    paths:
-      - '.github/workflows/cloudflare-production.yml'
-      - 'helpers/**'
-      - 'endpoints/**'
-      - 'tests/**'
   workflow_dispatch:
     inputs:
       confirm_production:
@@ -25,7 +17,7 @@ concurrency:
 
 jobs:
   promote:
-    if: github.ref == 'refs/heads/independent-runtime' && (github.event_name == 'push' || inputs.confirm_production == 'deploy-oportia-production')
+    if: github.ref == 'refs/heads/independent-runtime' && inputs.confirm_production == 'deploy-oportia-production'
     runs-on: ubuntu-latest
     environment: oportia-production
     steps:
