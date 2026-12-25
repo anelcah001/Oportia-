@@ -51,7 +51,7 @@ function sectionHtml(html: string, heading: string, nextHeadings: string[]): str
   return htmlText(rest.slice(0, end));
 }
 
-export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: string) {
+export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: string, siteNumber = "CX_1", organization = "United Nations Development Programme") {
   const id = String(detail.Id ?? "").trim();
   const title = (detail.Title || "").replace(/\s+/g, " ").trim();
   if (!id || !title) throw new Error("UNDP Oracle vacancy detail is missing its ID or title.");
@@ -63,18 +63,18 @@ export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: stri
   const titleEligibility = title.match(/\[([^\]]*(?:open to all applicants|open to internal|tier\s*\d)[^\]]*)\]/i)?.[1] ?? title.match(/\(([^)]*(?:open to all applicants|open to internal|tier\s*\d)[^)]*)\)/i)?.[1];
   const eligibility = titleEligibility
     ? titleEligibility
-    : tiered || null;
+    : (siteNumber === "CX_1001" ? (requirements || null) : (tiered || null));
   const closing = detail.ExternalPostedEndDate || null;
   const deadlineDate = closing ? new Date(closing) : null;
   const deadline = deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null;
   const base = origin.replace(/\/$/, "");
   return {
     title,
-    itemLink: `${base}/hcmUI/CandidateExperience/en/sites/CX_1/job/${encodeURIComponent(id)}`,
+    itemLink: `${base}/hcmUI/CandidateExperience/en/sites/${siteNumber}/job/${encodeURIComponent(id)}`,
     externalId: id,
     description,
     deadline,
-    organization: "United Nations Development Programme",
+    organization,
     location: detail.PrimaryLocation || null,
     requirements: requirements || null,
     eligibility
