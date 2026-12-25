@@ -12,6 +12,7 @@ import { extractUnescoListings } from "../helpers/officialListingExtraction";
 import { extractWfpListings } from "../helpers/wfpListingExtraction";
 import { extractUnicefListings } from "../helpers/unicefListingExtraction";
 import { extractIomListings } from "../helpers/iomListingExtraction";
+import { normalizeWfpExternalPath } from "../helpers/wfpListingExtraction";
 import { parseUndpOracleListing, normalizeUndpOracleDetail } from "../helpers/undpOracleListingExtraction";
 
 const SUPABASE_URL = "https://cnmnhqeewmxyjcncmriu.supabase.co";
@@ -139,7 +140,7 @@ export async function handle(request: Request) {
       if (!postings.length) throw new Error("WFP Workday returned no public vacancies. No records were imported.");
       entries = postings.map((item:any) => {
         const path = String(item.externalPath || "");
-        const url = new URL(path, "https://wd3.myworkdaysite.com/en-US/recruiting/wfp/job_openings").toString();
+        const url = normalizeWfpExternalPath(path);
         return { title:plainText(String(item.title || "")), itemLink:url, externalId:path || String(item.title || ""), description:plainText(String(item.title || "")) + ". Official WFP vacancy listing; open the source notice for full duties, eligibility and application instructions.", deadline:null, organization:"World Food Programme", location:plainText(String(item.locationsText || "")) || undefined };
       });
     } else if (isWfpListing) {
