@@ -42,6 +42,9 @@ test("extracts the closing date from UN Careers RSS description metadata", async
   const { extractFeedDeadline } = await import("../helpers/feedNormalization.ts");
   assert.equal(extractFeedDeadline("Department/Office : UNEP Duty Station : NAIROBI Deadline : 12/30/2026"), "2026-12-30T23:59:59.000Z");
   assert.equal(extractFeedDeadline("Deadline : 01/04/2027"), "2027-01-04T23:59:59.000Z");
+  assert.equal(extractFeedDeadline("Deadline : 01/05/2027 23:59:59 PM (New York time)"), "2027-01-05T23:59:59.000Z");
+  assert.equal(extractFeedDeadline("Deadline : 12/30/2026 23:59:59 PM (New York time)"), "2026-12-30T23:59:59.000Z");
+  assert.equal(extractFeedDeadline("Deadline : 02/30/2027 23:59:59 PM (New York time)"), null);
   assert.equal(extractFeedDeadline("Deadline : undefined"), null);
   assert.equal(extractFeedDeadline("No deadline field"), null);
 });
