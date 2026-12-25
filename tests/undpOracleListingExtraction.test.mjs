@@ -24,3 +24,23 @@ test("normalizes official UNDP vacancy detail without inventing fields", () => {
   assert.equal(row.eligibility, "Open to all applicants");
   assert.ok(row.deadline);
 });
+
+test("preserves restricted UNDP internal tier eligibility from the official title", () => {
+  const row = normalizeUndpOracleDetail({
+    Id: "38720",
+    Title: "Monitoring, Evaluation Accountability and Learning Analyst [Open to Tier 0, 1 & 2 applicants]",
+    ExternalPostedEndDate: "2026-12-30T04:50:00+00:00",
+    ExternalDescriptionStr: "<p>Role description.</p>"
+  }, "https://estm.fa.em2.oraclecloud.com");
+  assert.match(row.eligibility || "", /Tier 0, 1 & 2 applicants/i);
+  assert.equal(row.deadline, "2026-12-30T04:50:00.000Z");
+});
+
+test("normalizes official deadline offsets without changing the instant", () => {
+  const row = normalizeUndpOracleDetail({
+    Id: "38027",
+    Title: "Programme Specialist",
+    ExternalPostedEndDate: "2026-12-10T23:59:00-05:00"
+  }, "https://estm.fa.em2.oraclecloud.com");
+  assert.equal(row.deadline, "2026-12-11T04:59:00.000Z");
+});
