@@ -223,7 +223,7 @@ export async function handle(request: Request) {
     const existing:any[] = [];
     const identityPageSize = 1000;
     for (let offset = 0; offset <= 50000; offset += identityPageSize) {
-      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=external_item_id,canonical_url,source_url&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
+      const identityResponse = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?source_id=eq.${encodeURIComponent(input.sourceId)}&select=id,external_item_id,canonical_url,source_url,status,publication_status,verification_status&order=id.asc&limit=${identityPageSize}&offset=${offset}`, { headers });
       if (!identityResponse.ok) throw new Error("Could not check existing feed records for duplicates.");
       const page = await identityResponse.json();
       if (!Array.isArray(page)) throw new Error("The source identity lookup returned an unexpected response.");
@@ -232,8 +232,17 @@ export async function handle(request: Request) {
       if (page.length < identityPageSize) break;
     }
     const knownIds = new Set(existing.map((row:any)=>row.external_item_id).filter(Boolean));
+    let revalidated = 0;
     if (isUndpOracleListing) {
-      const pendingDetails = entries.filter(entry => !knownIds.has(entry.externalId)).slice(0, 25);
+      // Re-fetch a bounded slice of existing untouched drafts and new vacancies.
+      // Existing records are refreshed separately and never block new imports.
+      const existingById = new Map(existing.filter((row:any)=>row.external_item_id).map((row:any)=>[String(row.external_item_id),row]));
+      const refreshEntries = entries.filter(entry => {
+        const row:any = existingById.get(String(entry.externalId));
+        return row && row.status === "draft" && row.publication_status === "draft" && row.verification_status === "pending";
+      }).slice(0, 25);
+      const newEntries = entries.filter(entry => !knownIds.has(entry.externalId)).slice(0, 25);
+      const detailCandidates = [...refreshEntries, ...newEntries];
       const detailUrl = (id:string) => {
         const url = new URL(feedUrl);
         url.pathname = "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails";
@@ -242,7 +251,7 @@ export async function handle(request: Request) {
         url.searchParams.set("finder", `ById;Id="${id}",siteNumber=CX_1`);
         return url.toString();
       };
-      const detailed = await Promise.all(pendingDetails.map(async entry => {
+      const detailed = await Promise.all(detailCandidates.map(async entry => {
         const response = await fetch(detailUrl(entry.externalId), { redirect:"manual", headers:{ "User-Agent":"OportiaOfficialListingDiscovery/1.0", Accept:"application/json" }, signal:AbortSignal.timeout(20000) });
         if (response.status >= 300 && response.status < 400) throw new Error("A UNDP vacancy detail request redirected. No partial import was attempted.");
         if (!response.ok) throw new Error(`UNDP vacancy detail request failed (${response.status}). No partial import was attempted.`);
@@ -251,7 +260,31 @@ export async function handle(request: Request) {
         if (!detail) throw new Error(`UNDP vacancy detail ${entry.externalId} was unavailable. No partial import was attempted.`);
         return normalizeUndpOracleDetail(detail, "https://estm.fa.em2.oraclecloud.com");
       }));
-      entries.splice(0, entries.length, ...detailed);
+      for (const detail of detailed) {
+        const current:any = existingById.get(String(detail.externalId));
+        if (!current || current.status !== "draft" || current.publication_status !== "draft" || current.verification_status !== "pending") continue;
+        const patch:any = {
+          title: detail.title,
+          description: meaningfulFeedDescription(detail.description, source.name),
+          source_url: detail.itemLink,
+          canonical_url: detail.itemLink,
+          application_url: detail.itemLink
+        };
+        if (detail.deadline) patch.application_deadline = detail.deadline;
+        if (detail.location) patch.location = detail.location;
+        if (detail.requirements) patch.application_requirements = detail.requirements;
+        if (detail.eligibility) patch.eligibility = detail.eligibility;
+        const updateUrl = SUPABASE_URL + "/rest/v1/opportunities?id=eq." + encodeURIComponent(String(current.id)) + "&status=eq.draft&publication_status=eq.draft&verification_status=eq.pending";
+        const update = await fetch(updateUrl, {
+          method:"PATCH",
+          headers:{ ...headers, "Content-Type":"application/json", Prefer:"return=representation" },
+          body:JSON.stringify(patch)
+        });
+        if (!update.ok) throw new Error("Could not safely refresh existing UNDP draft " + detail.externalId + ".");
+        const changed = await update.json();
+        if (Array.isArray(changed) && changed.length) revalidated++;
+      }
+      entries.splice(0, entries.length, ...detailed.filter(detail => !knownIds.has(detail.externalId)));
     }
     const knownUrls = new Set(existing.map((row:any)=>canonicalUrlKey(row.canonical_url||row.source_url||"")).filter(Boolean));
     let skipped = 0, invalid = 0, expired = 0;
@@ -292,7 +325,7 @@ export async function handle(request: Request) {
           p_received_count: entries.length,
           p_inserted_count: inserted,
           p_error_message: null,
-          p_metadata: { skipped, invalid, expired, importer: "admin-discovery-v1" }
+          p_metadata: { skipped, invalid, expired, revalidated, importer: "admin-discovery-v2-safe-revalidation" }
         })
       });
       runLogged = logResponse.ok;
@@ -300,7 +333,7 @@ export async function handle(request: Request) {
       // Import success must not be misreported as failure if observability is temporarily unavailable.
     }
     const logNote = runLogged ? "" : " Import completed, but its run-history record could not be saved.";
-    const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, runLogged, message: `Discovery complete: ${inserted} new drafts, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.${logNote}` };
+    const result: OutputType = { inserted, skipped, invalid, expired, sourceName: source.name, runLogged, message: `Discovery complete: ${inserted} new drafts, ${revalidated} existing drafts refreshed, ${skipped} duplicates skipped, ${expired} expired entries skipped, ${invalid} invalid entries skipped. Nothing was published.${logNote}` };
     return new Response(superjson.stringify(result), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Feed discovery failed.";
@@ -316,7 +349,7 @@ export async function handle(request: Request) {
             p_received_count: receivedCount,
             p_inserted_count: insertedCount,
             p_error_message: message,
-            p_metadata: { importer: "admin-discovery-v1", outcome: insertedCount > 0 ? "partial" : "failed" }
+            p_metadata: { importer: "admin-discovery-v2-safe-revalidation", outcome: insertedCount > 0 ? "partial" : "failed" }
           })
         });
       } catch {

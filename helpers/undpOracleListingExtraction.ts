@@ -60,7 +60,7 @@ export function normalizeUndpOracleDetail(detail: UndpOracleDetail, origin: stri
   const requirements = htmlText(detail.ExternalQualificationsStr || "") ||
     sectionHtml(rawDescription, "Required Skills and Experience", ["Equal opportunity", "Scam alert", "Data Privacy"]).slice(0, 10000);
   const tiered = sectionHtml(rawDescription, "Tiered Approach", ["Background"]).slice(0, 5000);
-  const titleEligibility = title.match(/\(([^)]*(?:open to all applicants|open to internal|tier\s*\d)[^)]*)\)/i)?.[1];
+  const titleEligibility = title.match(/\[([^\]]*(?:open to all applicants|open to internal|tier\s*\d)[^\]]*)\]/i)?.[1] ?? title.match(/\(([^)]*(?:open to all applicants|open to internal|tier\s*\d)[^)]*)\)/i)?.[1];
   const eligibility = titleEligibility
     ? titleEligibility
     : tiered || null;
