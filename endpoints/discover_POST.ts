@@ -272,11 +272,12 @@ export async function handle(request: Request) {
         const updateUrl = SUPABASE_URL + "/rest/v1/opportunities?id=eq." + encodeURIComponent(String(current.id)) + "&status=eq.draft&publication_status=eq.draft&verification_status=eq.pending";
         const update = await fetch(updateUrl, {
           method:"PATCH",
-          headers:{ ...headers, "Content-Type":"application/json", Prefer:"return=minimal" },
+          headers:{ ...headers, "Content-Type":"application/json", Prefer:"return=representation" },
           body:JSON.stringify(patch)
         });
         if (!update.ok) throw new Error("Could not safely refresh existing UNDP draft " + detail.externalId + ".");
-        revalidated++;
+        const changed = await update.json();
+        if (Array.isArray(changed) && changed.length) revalidated++;
       }
       entries.splice(0, entries.length, ...detailed);
     }
