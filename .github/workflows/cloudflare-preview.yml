@@ -81,11 +81,11 @@ jobs:
           SUPABASE_KEY="sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9"
           check_public_opportunity() {
             slug="$1"
-            body="$(curl --fail --silent --show-error --get "\${SUPABASE_URL}/rest/v1/opportunities" \
-              --header "apikey: \${SUPABASE_KEY}" \
-              --header "Authorization: Bearer \${SUPABASE_KEY}" \
+            body="$(curl --fail --silent --show-error --get "${SUPABASE_URL}/rest/v1/opportunities" \
+              --header "apikey: ${SUPABASE_KEY}" \
+              --header "Authorization: Bearer ${SUPABASE_KEY}" \
               --data-urlencode 'select=id,slug,status,publication_status,verification_status' \
-              --data-urlencode "slug=eq.\${slug}" \
+              --data-urlencode "slug=eq.${slug}" \
               --data-urlencode 'status=eq.published' \
               --data-urlencode 'publication_status=eq.published' \
               --data-urlencode 'verification_status=eq.verified' \
