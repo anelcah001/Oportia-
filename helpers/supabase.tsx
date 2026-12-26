@@ -83,7 +83,7 @@ export const supabase = {
     return request("/rest/v1/opportunities", { query });
   },
   getCategories: () => request("/rest/v1/categories", { query: { select: "id,name,slug,sort_order", order: "sort_order.asc,name.asc" } }),
-  getOpportunity: (identifier: string) => { const safe=identifier.replace(/[^a-zA-Z0-9-]/g,"").slice(0,100); return request("/rest/v1/opportunities", { query: { select: "*", or: `(id.eq.${safe},slug.eq.${safe})`, publication_status: "eq.published", verification_status: "eq.verified", status: "eq.published", limit: "1" } }); },
+  getOpportunity: (identifier: string) => { const safe=identifier.replace(/[^a-zA-Z0-9-]/g,"").slice(0,100); const isUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safe); const lookup=isUuid ? { or: `(id.eq.${safe},slug.eq.${safe})` } : { slug: `eq.${safe}` }; return request("/rest/v1/opportunities", { query: { select: "*", ...lookup, publication_status: "eq.published", verification_status: "eq.verified", status: "eq.published", limit: "1" } }); },
   signIn: async (email: string, password: string) => {
     const data = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
     saveSession(data);
