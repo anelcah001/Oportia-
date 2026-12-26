@@ -77,3 +77,22 @@ jobs:
           check_unauthenticated_api '/_api/discover' '{"json":{"sourceId":"123e4567-e89b-42d3-a456-426614174000"}}'
           check_unauthenticated_api '/_api/enrich' '{"json":{"opportunityId":"123e4567-e89b-42d3-a456-426614174000"}}'
           printf 'Cloudflare Pages preview routes and anonymous API guards passed.\n'
+          SUPABASE_URL="https://cnmnhqeewmxyjcncmriu.supabase.co"
+          SUPABASE_KEY="sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9"
+          check_public_opportunity() {
+            slug="$1"
+            body="$(curl --fail --silent --show-error --get "\${SUPABASE_URL}/rest/v1/opportunities" \
+              --header "apikey: \${SUPABASE_KEY}" \
+              --header "Authorization: Bearer \${SUPABASE_KEY}" \
+              --data-urlencode 'select=id,slug,status,publication_status,verification_status' \
+              --data-urlencode "slug=eq.\${slug}" \
+              --data-urlencode 'status=eq.published' \
+              --data-urlencode 'publication_status=eq.published' \
+              --data-urlencode 'verification_status=eq.verified' \
+              --data-urlencode 'limit=1')"
+            printf '%s' "$body" | jq -e --arg slug "$slug" 'length == 1 and .[0].slug == $slug and .[0].status == "published" and .[0].publication_status == "published" and .[0].verification_status == "verified"' >/dev/null
+            printf 'PASS public verified opportunity lookup %s\n' "$slug"
+          }
+          check_public_opportunity 'programme-officer-migration-environment-and-climate-change-p-510cb038'
+          check_public_opportunity 'head-of-programmes-p-1830a912'
+          printf 'Published opportunity detail data checks passed.\n'
