@@ -1,7 +1,8 @@
 # Android / Google Play release readiness
 
-Last checked: 27 December 2026
-Production web app: https://oportia-1zg.pages.dev/
+Last checked: 27 December 2026  
+Production web app: https://oportia-1zg.pages.dev/  
+Latest preview deployment: https://independent-runtime.oportia-1zg.pages.dev/
 
 ## Completed
 
@@ -9,11 +10,14 @@ Production web app: https://oportia-1zg.pages.dev/
 - The web app has an install/offline service worker.
 - 192×192 and 512×512 PNG launcher icons are generated from checked-in base64 sources by `scripts/prepare-pwa-icons.mjs` during every `npm run build`.
 - The manifest declares PNG icons for Android/PWA use and retains the SVG fallback.
-- GitHub Actions workflow `.github/workflows/android-pwa-validation.yml` validates the manifest, actual PNG signatures/dimensions, service-worker install/fetch handlers, manifest link, and production HTTPS endpoint.
-- The Android PWA asset readiness workflow completed successfully on 27 December 2026 (run 6).
+- GitHub Actions workflow `.github/workflows/android-pwa-validation.yml` validates the manifest, actual PNG signatures/dimensions (including the separate maskable icon), service-worker install/fetch handlers, manifest link, and production HTTPS endpoint.
+- Android PWA asset readiness workflow run #12 succeeded on 27 December 2026.
+- Main independent build run #483 succeeded on 27 December 2026.
+- Cloudflare preview deployment run #241 succeeded on 27 December 2026. Its smoke tests passed for the home, sign-in, sign-up, news, how-it-works, admin, saved, and applications routes; anonymous discovery/enrichment API requests correctly returned 401 with no-store headers; and two published/verified opportunity detail records were confirmed through the public data API.
 
 ## Not yet completed
 
+- The latest preview is deployed, but production promotion has not been confirmed.
 - No Trusted Web Activity (TWA) Android project has been generated.
 - No signed Android App Bundle (AAB) or release APK has been built or device-tested.
 - No final Android package/application ID has been selected.
