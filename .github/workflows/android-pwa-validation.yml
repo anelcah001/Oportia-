@@ -20,6 +20,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up JDK 17 for Bubblewrap
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Check production manifest and service worker
         run: |
           set -euo pipefail
@@ -29,5 +40,8 @@ jobs:
           grep -q 'addEventListener("install"' service-worker.js
           grep -q 'addEventListener("fetch"' service-worker.js
           echo "Production service worker is reachable and has install/fetch handlers."
+
       - name: Validate Trusted Web Activity quality criteria
+        env:
+          CI: "true"
         run: npx --yes @bubblewrap/cli validate --url=https://oportia-1zg.pages.dev
