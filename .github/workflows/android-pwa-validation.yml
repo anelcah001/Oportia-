@@ -1,0 +1,33 @@
+name: Android PWA readiness
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - independent-runtime
+    paths:
+      - "public/manifest.json"
+      - "public/service-worker.js"
+      - "public/icon.svg"
+      - "index.html"
+      - ".github/workflows/android-pwa-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check production manifest and service worker
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://oportia-1zg.pages.dev/manifest.json -o manifest.json
+          curl --fail --silent --show-error https://oportia-1zg.pages.dev/service-worker.js -o service-worker.js
+          node -e 'const m=require("./manifest.json"); if (!m.name || !m.short_name || !m.start_url || !m.scope || !Array.isArray(m.icons) || !m.icons.length) process.exit(1); console.log("Manifest JSON and required fields: OK"); console.log("Icons:", m.icons.map(i => i.src + " (" + i.sizes + ")").join(", "));'
+          grep -q 'addEventListener("install"' service-worker.js
+          grep -q 'addEventListener("fetch"' service-worker.js
+          echo "Production service worker is reachable and has install/fetch handlers."
+      - name: Validate Trusted Web Activity quality criteria
+        run: npx --yes @bubblewrap/cli validate --url=https://oportia-1zg.pages.dev
