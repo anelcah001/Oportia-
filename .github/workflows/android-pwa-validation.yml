@@ -47,7 +47,8 @@ jobs:
           if (manifest.display !== "standalone") throw new Error("Manifest display must be standalone.");
           const pngs = [
             { size: 192, path: "public/icon-192.png" },
-            { size: 512, path: "public/icon-512.png" }
+            { size: 512, path: "public/icon-512.png" },
+            { size: 512, path: "public/icon-512-maskable.png" }
           ];
           for (const item of pngs) {
             const bytes = readFileSync(item.path);
@@ -59,8 +60,10 @@ jobs:
             if (width !== item.size || height !== item.size) {
               throw new Error(item.path + " must be " + item.size + "x" + item.size + ".");
             }
+            const purpose = item.path.includes("maskable") ? "maskable" : "any";
             if (!manifest.icons.some(icon => icon.src === "/" + item.path.split("/").pop() &&
-              icon.sizes === item.size + "x" + item.size && icon.type === "image/png")) {
+              icon.sizes === item.size + "x" + item.size && icon.type === "image/png" &&
+              icon.purpose === purpose)) {
               throw new Error("Manifest does not declare " + item.path + " correctly.");
             }
           }
@@ -71,7 +74,7 @@ jobs:
           }
           const html = readFileSync("index.html", "utf8");
           if (!html.includes('rel="manifest"')) throw new Error("index.html must link the web app manifest.");
-          console.log("Manifest, standalone display, 192/512 PNG icons and offline shell: OK");
+          console.log("Manifest, standalone display, 192/512 PNG icons, maskable icon and offline shell: OK");
           NODE
 
       - name: Check production HTTPS endpoint
