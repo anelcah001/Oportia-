@@ -92,3 +92,24 @@ The Senior Programme Assistant Engineer role is based in Nairobi and closes 4 Ja
 ## Evidence boundary
 
 All counts above came from read-only live database queries on 27 December 2026. Official vacancy-page checks used employer pages, not third-party reposts, except where explicitly noted for the Burundi MHPSS nationality caveat. No records were approved, rejected, archived, deleted or otherwise changed during this audit.
+
+
+## Additional official-source triage — 27 December 2026
+
+A further batch of pending UNDP/UNCDF records was checked against official vacancy pages using exact job identifiers. These checks are research notes only; they do not create Oportia verification logs or approve records.
+
+Potentially suitable for continued public-listing review:
+- **UNDP Project Assistant, Support to HIV and Building Resilient and Sustainable Systems for Health/Social Services Facilities** — Podgorica, Montenegro; NPSA-5; closing 29 December 2026 at 22:59 as displayed by UNDP. Official page says internal and external applicants may apply; requires English and Montenegrin, and secondary education plus five years' relevant experience or a bachelor's degree plus two years. Because it is a national PSA role, the review should confirm any country-nationality/residency rule before publication. Official page: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38747
+- **UNDP/UNCDF Programme Specialist — Financing for Environment** — home-based; IPSA-11; closing 30 December 2026 at 04:59 as displayed by UNDP. Official page says internal and external applicants may apply; requires a master's degree plus seven years' relevant experience or bachelor's plus nine years, and English. This is a highly experienced specialist role. Official page: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/37081
+- **UNDP Nature Investments Intern — Planet Hub** — home-based/Madrid, four positions; internship; closing 7 January 2027 at 04:59 as displayed by UNDP. Official page requires current graduate-school enrolment or a recent qualifying graduate within one year of graduation, English, CV and motivational letter. Internship is unpaid, although a stipend may be provided under UNDP policy; remote interns provide their own equipment, internet and workspace. Clearly label this as an internship and disclose the compensation conditions. Official page: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38757
+- **UNDP Programme Coordinator** — Tirana, Albania; NPSA-9; closing 7 January 2027 at 04:59 as displayed by UNDP. Official page says internal and external applicants may apply; English and Albanian are required. Because this is a national PSA role, confirm any country-nationality/residency rule before publication. Official page: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38785
+
+Do not treat the following as open to general external applicants:
+- **UNDP MEAL Analyst**, Baghdad (job 38720): title explicitly limits applicants to Tier 0, 1 and 2; it is not open to general external applicants.
+- **UNDP Project Analyst, Demography and Diaspora**, Podgorica (job 38781): title explicitly limits applicants to Tier 1 and 2.
+- **UNDP Small Grants Programme Assistant**, Seychelles (job 38808): title explicitly limits applicants to Tier 1 and 2.
+These can be kept out of public-facing recommendations for ordinary external applicants unless the intended audience is clearly eligible under UNDP's tier system. Official pages: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38720 ; https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38781 ; https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38808
+
+The **UNDP Programme Specialist (Planet)** record in Honiara (job 38027) is stale: its official page shows a closing date of 10 December 2026. It must not be published as open.
+
+**Evidence boundary:** The official vacancy pages were readable through search results on 27 December 2026. These notes should be reconciled with the exact Oportia record and checked once more in the live employer portal before an administrator records the four verification flags. Do not directly modify database statuses from these notes.
