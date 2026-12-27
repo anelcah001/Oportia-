@@ -34,9 +34,9 @@ The runtime continues to use the existing Supabase project in West EU/Ireland:
 - Project reference: `cnmnhqeewmxyjcncmriu`
 - Preserve this project and its data. Do not create a replacement database or run destructive migrations as part of the hosting migration.
 
-## Live catalogue quality snapshot (22 December 2026)
+## Live catalogue quality snapshot (27 December 2026)
 
-A fresh read-only audit of the live database found 470 opportunity records, including 453 pending imports and zero verified-and-published opportunities. 366 records have past deadlines; all 470 currently lack populated eligibility and application-requirements fields; 17 lack an application URL. Of 18 active sources, 3 have feed/API URLs and 16 have never recorded a check. The newsroom contains 2 drafts and no published articles. See [the live catalogue audit (22 December)](docs/LIVE_CATALOGUE_AUDIT_2026-12-22.md). These records are not ready for public publishing. Prioritize official-source review, valid feed coverage and complete eligibility/deadline data—not inflated listing counts.
+A fresh read-only audit of the live database found 1,307 opportunity records: 909 draft/pending, 373 expired/pending, 17 archived/rejected, 7 verified/published and 1 verified/expired. 391 records have past deadlines; 1,252 lack populated eligibility text and 1,160 lack application requirements. Of 18 active sources, 8 have feed/API URLs and 10 have never recorded a check. Thirty-five pending records have a current/future deadline plus the core eligibility, requirements and official URL fields populated; these still require field-by-field human verification. See [the live catalogue audit (27 December)](docs/LIVE_CATALOGUE_AUDIT_2026-12-27.md). Keep imported records pending until official-source review is complete; prioritize accuracy over listing volume.
 
 ## Critical publishing rule
 
