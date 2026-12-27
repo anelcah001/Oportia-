@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-const root = new URL("../", import.meta.url);
 const icons = [
   ["icon-192.png", "icon-192.png.b64", 192],
   ["icon-512.png", "icon-512.png.b64", 512],
+  ["icon-512-maskable.png", "icon-512-maskable.png.b64", 512],
 ];
 
 for (const [outputName, sourceName, expectedSize] of icons) {
