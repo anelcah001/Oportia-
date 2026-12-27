@@ -1,18 +1,39 @@
 {
+  "id": "/",
   "name": "Oportia — Discover. Verify. Apply.",
   "short_name": "Oportia",
-  "description": "Discover genuine scholarships, jobs, grants, programmes and other opportunities.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Discover genuine scholarships, jobs, grants, fellowships and programmes. Verify opportunities before you apply.",
+  "start_url": "https://oportia-1zg.pages.dev/",
+  "scope": "https://oportia-1zg.pages.dev/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#f7f7f2",
   "theme_color": "#176447",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
