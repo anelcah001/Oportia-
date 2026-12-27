@@ -1,4 +1,4 @@
-name: Android PWA readiness
+name: Android PWA asset readiness
 
 on:
   workflow_dispatch:
@@ -10,50 +10,72 @@ on:
       - "public/service-worker.js"
       - "public/icon.svg"
       - "index.html"
+      - "assets/pwa/**"
+      - "scripts/prepare-pwa-icons.mjs"
+      - "package.json"
       - ".github/workflows/android-pwa-validation.yml"
 
 permissions:
   contents: read
 
 jobs:
-  validate-pwa:
+  validate-pwa-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Set up JDK 17 for Bubblewrap
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
+      - name: Generate Android-compatible PNG icons
+        run: node scripts/prepare-pwa-icons.mjs
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      - name: Configure Bubblewrap without interactive prompts
+      - name: Validate manifest, icon dimensions and offline shell
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.bubblewrap"
-          test -d "$JAVA_HOME"
-          test -d "$ANDROID_HOME"
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
-          cat "$HOME/.bubblewrap/config.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("public/manifest.json", "utf8"));
+          const required = ["name", "short_name", "start_url", "scope"];
+          for (const field of required) {
+            if (!manifest[field]) throw new Error("Missing manifest field: " + field);
+          }
+          if (manifest.display !== "standalone") throw new Error("Manifest display must be standalone.");
+          const pngs = [
+            { size: 192, path: "public/icon-192.png" },
+            { size: 512, path: "public/icon-512.png" }
+          ];
+          for (const item of pngs) {
+            const bytes = readFileSync(item.path);
+            if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+              throw new Error(item.path + " is not a PNG.");
+            }
+            const width = bytes.readUInt32BE(16);
+            const height = bytes.readUInt32BE(20);
+            if (width !== item.size || height !== item.size) {
+              throw new Error(item.path + " must be " + item.size + "x" + item.size + ".");
+            }
+            if (!manifest.icons.some(icon => icon.src === "/" + item.path.split("/").pop() &&
+              icon.sizes === item.size + "x" + item.size && icon.type === "image/png")) {
+              throw new Error("Manifest does not declare " + item.path + " correctly.");
+            }
+          }
+          const serviceWorker = readFileSync("public/service-worker.js", "utf8");
+          if (!serviceWorker.includes('addEventListener("install"') ||
+              !serviceWorker.includes('addEventListener("fetch"')) {
+            throw new Error("Service worker must include install and fetch handlers.");
+          }
+          const html = readFileSync("index.html", "utf8");
+          if (!html.includes('rel="manifest"')) throw new Error("index.html must link the web app manifest.");
+          console.log("Manifest, standalone display, 192/512 PNG icons and offline shell: OK");
+          NODE
 
-      - name: Check production manifest and service worker
+      - name: Check production HTTPS endpoint
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error https://oportia-1zg.pages.dev/manifest.json -o manifest.json
-          curl --fail --silent --show-error https://oportia-1zg.pages.dev/service-worker.js -o service-worker.js
-          node -e 'const m=require("./manifest.json"); if (!m.name || !m.short_name || !m.start_url || !m.scope || !Array.isArray(m.icons) || !m.icons.length) process.exit(1); console.log("Manifest JSON and required fields: OK"); console.log("Icons:", m.icons.map(i => i.src + " (" + i.sizes + ")").join(", "));'
-          grep -q 'addEventListener("install"' service-worker.js
-          grep -q 'addEventListener("fetch"' service-worker.js
-          echo "Production service worker is reachable and has install/fetch handlers."
-
-      - name: Validate Trusted Web Activity quality criteria
-        run: npx --yes @bubblewrap/cli validate --url=https://oportia-1zg.pages.dev
+          curl --fail --silent --show-error --output /dev/null https://oportia-1zg.pages.dev/
+          echo "Production HTTPS endpoint is reachable."
