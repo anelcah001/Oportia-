@@ -65,6 +65,13 @@ These are promising candidates for a logged-in administrator to compare field-by
 5. Keep discovery and enrichment draft-only; never auto-publish.
 6. Continue the member/admin authentication and RLS acceptance matrix before production cutover.
 
+
+## Public-launch blockers confirmed in source
+
+- The current Privacy page explicitly labels itself a publication draft. It says there is no in-app account-deletion feature yet and that the operator still needs to provide a verified privacy contact and an access/correction/deletion request process.
+- The current Terms page explicitly labels itself a draft and still needs the operator's legal identity, jurisdiction, contact details, effective date and reviewed dispute process.
+- These are genuine public-launch blockers. Do not remove the draft warnings or claim the legal pages are complete until the missing operator details and actual data-handling process are confirmed.
+
 ## Evidence boundary
 
 All counts above came from read-only live database queries on 27 December 2026. Official vacancy-page checks used employer pages, not third-party reposts. No records were approved, rejected, archived, deleted or otherwise changed during this audit.
