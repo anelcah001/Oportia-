@@ -96,7 +96,6 @@ export default function HomePage() {
           <a href="/saved">Saved</a>
           <a href="/applications">My applications</a>
           <a href="/news">Newsroom</a>
-          <a href="/provider">For providers</a>
         </nav>
         <div className={styles.headerActions}>
           <a className={styles.signInLink} href="/provider">For providers</a>
