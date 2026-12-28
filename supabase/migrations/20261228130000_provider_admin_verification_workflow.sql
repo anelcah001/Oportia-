@@ -110,10 +110,14 @@ begin
     ) values (
       v_submission.title,v_slug,v_submission.organization,v_submission.description,v_submission.opportunity_type,
       v_submission.country,v_submission.location,v_submission.eligibility,v_submission.benefits,
-      v_submission.application_url,v_submission.application_deadline,'verified','published','published',
-      now(),v_submission.submitted_by,v_submission.source_url,null,v_submission.application_requirements,now(),
+      v_submission.application_url,v_submission.application_deadline,'pending','draft','draft',
+      null,v_submission.submitted_by,v_submission.source_url,null,v_submission.application_requirements,null,
       lower(trim(v_submission.source_url))
     ) returning id into v_opportunity_id;
+    v_opportunity_id := public.approve_opportunity(
+      v_opportunity_id,v_submission.source_url,p_notes,
+      p_source_checked,p_deadline_checked,p_details_checked,p_application_checked
+    );
     update public.opportunity_submissions
     set status='approved',reviewer_notes=p_notes,reviewed_by=auth.uid(),reviewed_at=now(),
         published_opportunity_id=v_opportunity_id,updated_at=now()
