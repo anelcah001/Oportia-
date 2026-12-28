@@ -1,5 +1,6 @@
 import { safePublicHttpsUrl } from "./safeUrl";
 import { canonicalUrlKey } from "./urlIdentity";
+import { activeOpportunityDeadlineFilter } from "./deadline";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://cnmnhqeewmxyjcncmriu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_2Z4QJwfkPoT8JpHFcIGQHA_7v5EGTq9";
@@ -74,6 +75,7 @@ export const supabase = {
       publication_status: "eq.published",
       verification_status: "eq.verified",
       status: "eq.published",
+      or: activeOpportunityDeadlineFilter(),
       order: "application_deadline.asc.nullslast,created_at.desc,id.asc",
       limit: String(safePageSize),
       offset: String(safeOffset),
