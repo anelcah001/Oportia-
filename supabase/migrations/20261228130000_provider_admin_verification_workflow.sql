@@ -47,7 +47,7 @@ as $$
 declare v_action text;
 begin
   if not public.is_oportia_admin() then raise exception 'Administrator access required'; end if;
-  if p_status not in ('verified','rejected','suspended','pending') then raise exception 'Invalid provider status'; end if;
+  if p_status not in ('verified','rejected','suspended','pending') then raise exception 'Invalid provider status'; end if;\n  if p_status <> 'pending' and length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of provider verification evidence or reason'; end if;
   update public.provider_profiles
   set verification_status = p_status,
       verification_notes = p_notes,
@@ -80,7 +80,7 @@ declare
   v_slug text;
 begin
   if not public.is_oportia_admin() then raise exception 'Administrator access required'; end if;
-  if p_decision not in ('approved','needs_changes','rejected') then raise exception 'Invalid review decision'; end if;
+  if p_decision not in ('approved','needs_changes','rejected') then raise exception 'Invalid review decision'; end if;\n  if length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of review evidence or decision rationale'; end if;
   select * into v_submission from public.opportunity_submissions where id = p_submission_id for update;
   if not found then raise exception 'Submission not found'; end if;
   if v_submission.status not in ('submitted','under_review') then raise exception 'Only newly submitted or actively reviewed opportunities can receive a final decision'; end if;
