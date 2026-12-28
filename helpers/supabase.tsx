@@ -313,9 +313,10 @@ export const supabase = {
     const source = safePublicHttpsUrl(values.source_url.trim());
     const application = values.application_url?.trim() ? safePublicHttpsUrl(values.application_url.trim()) : null;
     if (!source) throw new Error("Provide a valid HTTPS official source URL.");
-    if (values.application_url?.trim() && !application) throw new Error("The application link must be a valid HTTPS URL.");
+    if (!application) throw new Error("A direct HTTPS application URL is required.");
     if (values.title.trim().length < 5 || values.description.trim().length < 30) throw new Error("Add a clear title and a description of at least 30 characters.");
-    return request("/rest/v1/opportunity_submissions", { method:"PATCH", headers:{Prefer:"return=representation"}, query:{id:`eq.${submissionId}`,status:"eq.needs_changes"}, body:JSON.stringify({...values,status:"submitted",submitted_at:new Date().toISOString(),source_url:source.toString(),application_url:application?.toString()||null}) }).then(rows=>{if(!Array.isArray(rows)||rows.length!==1)throw new Error("This submission can no longer be edited. Refresh your provider workspace.");return rows[0];});
+    if (!values.eligibility?.trim() || !values.application_requirements?.trim()) throw new Error("Eligibility and application requirements are required for verification.");
+    return request("/rest/v1/opportunity_submissions", { method:"PATCH", headers:{Prefer:"return=representation"}, query:{id:`eq.${submissionId}`,status:"eq.needs_changes"}, body:JSON.stringify({...values,status:"submitted",submitted_at:new Date().toISOString(),source_url:source.toString(),application_url:application.toString()}) }).then(rows=>{if(!Array.isArray(rows)||rows.length!==1)throw new Error("This submission can no longer be edited. Refresh your provider workspace.");return rows[0];});
   },
 
   createProviderSubmission: (providerId:string, values: {title:string;organization:string;opportunity_type:string;description:string;source_url:string;application_url:string|null;application_deadline:string|null;country:string|null;location:string|null;eligibility:string|null;benefits:string|null;application_requirements:string|null}) => {
