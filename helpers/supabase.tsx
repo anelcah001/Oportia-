@@ -309,6 +309,12 @@ export const supabase = {
     if (values.website_url?.trim() && !website) throw new Error("The provider website must be a valid public HTTPS URL.");
     return request("/rest/v1/provider_profiles", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,website_url:website?.toString()||null,created_by:userId}) });
   },
+  updateProviderProfile: (providerId:string, values:{display_name:string;legal_name:string|null;website_url:string|null;contact_email:string;country:string|null;description:string|null}) => {
+    const website = values.website_url?.trim() ? safePublicHttpsUrl(values.website_url.trim()) : null;
+    if (values.website_url?.trim() && !website) throw new Error("The provider website must be a valid public HTTPS URL.");
+    if (values.display_name.trim().length < 2 || !values.contact_email.trim()) throw new Error("Provide a provider name and contact email.");
+    return request("/rest/v1/provider_profiles", { method:"PATCH", headers:{Prefer:"return=representation"}, query:{id:`eq.${providerId}`}, body:JSON.stringify({...values,website_url:website?.toString()||null}) }).then(rows=>{if(!Array.isArray(rows)||rows.length!==1)throw new Error("You do not have permission to update this provider profile.");return rows[0];});
+  },
   getProviderSubmissions: (providerId:string) => request("/rest/v1/opportunity_submissions", { query: { select:"id,title,organization,opportunity_type,description,source_url,application_url,application_deadline,country,location,eligibility,benefits,application_requirements,status,reviewer_notes,created_at,submitted_at", provider_id:`eq.${providerId}`, order:"created_at.desc", limit:"100" } }),
 
   updateProviderSubmission: (submissionId:string, values: {title:string;organization:string;opportunity_type:string;description:string;source_url:string;application_url:string|null;application_deadline:string|null;country:string|null;location:string|null;eligibility:string|null;benefits:string|null;application_requirements:string|null}) => {
