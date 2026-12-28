@@ -294,6 +294,25 @@ export const supabase = {
     }
     return updated;
   },
+
+  getProviderMemberships: () => request("/rest/v1/provider_memberships", { query: { select: "id,member_role,provider_id,provider_profiles(id,provider_type,display_name,legal_name,website_url,contact_email,country,description,verification_status,created_at)", order: "created_at.asc" } }),
+  createProviderProfile: (values: {provider_type:string;display_name:string;legal_name:string|null;website_url:string|null;contact_email:string;country:string|null;description:string|null}) => {
+    const userId = readSession()?.user?.id;
+    if (!userId) throw new Error("Sign in before creating a provider profile.");
+    return request("/rest/v1/provider_profiles", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,created_by:userId}) });
+  },
+  getProviderSubmissions: (providerId:string) => request("/rest/v1/opportunity_submissions", { query: { select:"id,title,organization,opportunity_type,description,source_url,application_url,application_deadline,country,location,eligibility,benefits,application_requirements,status,reviewer_notes,created_at,submitted_at", provider_id:`eq.${providerId}`, order:"created_at.desc", limit:"100" } }),
+  createProviderSubmission: (providerId:string, values: {title:string;organization:string;opportunity_type:string;description:string;source_url:string;application_url:string|null;application_deadline:string|null;country:string|null;location:string|null;eligibility:string|null;benefits:string|null;application_requirements:string|null}) => {
+    const userId = readSession()?.user?.id;
+    if (!userId) throw new Error("Sign in before submitting an opportunity.");
+    const source = safePublicHttpsUrl(values.source_url.trim());
+    const application = values.application_url?.trim() ? safePublicHttpsUrl(values.application_url.trim()) : null;
+    if (!source) throw new Error("Provide a valid HTTPS official source URL.");
+    if (values.application_url?.trim() && !application) throw new Error("The application link must be a valid HTTPS URL.");
+    if (values.title.trim().length < 5 || values.description.trim().length < 30) throw new Error("Add a clear title and a description of at least 30 characters.");
+    return request("/rest/v1/opportunity_submissions", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,provider_id:providerId,submitted_by:userId,status:"submitted",submitted_at:new Date().toISOString(),source_url:source.toString(),application_url:application?.toString()||null}) });
+  },
+
   updateSourceFeedUrl: (sourceId:string, feedUrl:string) => request("/rest/v1/oportia_sources", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${sourceId}` }, body:JSON.stringify({ feed_url:feedUrl, collection_method:"api" }) }),
   approveOpportunity: async (id: string, evidenceUrl: string, checks: { source: boolean; deadline: boolean; eligibility: boolean; requirements: boolean }, notes: string) => {
     const evidence = evidenceUrl.trim();
