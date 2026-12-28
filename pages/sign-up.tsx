@@ -15,13 +15,13 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function googleSignIn() { try { await supabase.signInWithGoogle(); } catch (err) { toast.error((err as Error).message || "Google sign-in is unavailable. Check the Google provider settings in Supabase."); } }
+  async function googleSignIn() { try { await supabase.signInWithGoogle(nextPath); } catch (err) { toast.error((err as Error).message || "Google sign-in is unavailable. Check the Google provider settings in Supabase."); } }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      const result = await supabase.signUp(email, password, name);
+      const result = await supabase.signUp(email, password, name, nextPath);
       if (result?.access_token) {
         toast("Your Oportia account is ready");
         window.location.assign(nextPath);
