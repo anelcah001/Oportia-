@@ -167,7 +167,7 @@ using (
 with check (
   public.is_provider_member(provider_id)
   and status in ('draft','needs_changes','submitted')
-  and submitted_by = (select s.submitted_by from public.opportunity_submissions s where s.id = id)
+  and submitted_by = auth.uid()
 );
 
 drop policy if exists opportunity_submissions_admin_manage on public.opportunity_submissions;
@@ -176,7 +176,8 @@ for all to authenticated using (public.is_oportia_admin()) with check (public.is
 
 -- Keep provider accounts and submissions private; only administrators can publish to opportunities.
 revoke all on public.provider_profiles, public.provider_memberships, public.opportunity_submissions from anon;
-grant select, insert on public.provider_profiles to authenticated;
+grant select on public.provider_profiles to authenticated;
+grant insert (created_by,provider_type,display_name,legal_name,website_url,contact_email,country,description) on public.provider_profiles to authenticated;
 grant update (display_name,legal_name,website_url,contact_email,country,description) on public.provider_profiles to authenticated;
 grant select on public.provider_memberships to authenticated;
 grant select, insert on public.opportunity_submissions to authenticated;
