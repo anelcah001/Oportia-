@@ -305,7 +305,9 @@ export const supabase = {
   createProviderProfile: (values: {provider_type:string;display_name:string;legal_name:string|null;website_url:string|null;contact_email:string;country:string|null;description:string|null}) => {
     const userId = readSession()?.user?.id;
     if (!userId) throw new Error("Sign in before creating a provider profile.");
-    return request("/rest/v1/provider_profiles", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,created_by:userId}) });
+    const website = values.website_url?.trim() ? safePublicHttpsUrl(values.website_url.trim()) : null;
+    if (values.website_url?.trim() && !website) throw new Error("The provider website must be a valid public HTTPS URL.");
+    return request("/rest/v1/provider_profiles", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,website_url:website?.toString()||null,created_by:userId}) });
   },
   getProviderSubmissions: (providerId:string) => request("/rest/v1/opportunity_submissions", { query: { select:"id,title,organization,opportunity_type,description,source_url,application_url,application_deadline,country,location,eligibility,benefits,application_requirements,status,reviewer_notes,created_at,submitted_at", provider_id:`eq.${providerId}`, order:"created_at.desc", limit:"100" } }),
 
