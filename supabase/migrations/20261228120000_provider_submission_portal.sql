@@ -151,6 +151,7 @@ create policy opportunity_submissions_create_member on public.opportunity_submis
 for insert to authenticated with check (
   submitted_by = auth.uid()
   and public.is_provider_member(provider_id)
+  and exists (select 1 from public.provider_profiles pp where pp.id = provider_id and pp.verification_status = 'verified')
   and status in ('draft','submitted')
   and reviewer_notes is null and reviewed_by is null and reviewed_at is null
   and published_opportunity_id is null
