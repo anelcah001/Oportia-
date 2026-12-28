@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("provider submissions require official HTTPS source and direct application URLs", async () => {
+  const helper = await read("../helpers/supabase.tsx");
+  assert.match(helper, /createProviderSubmission:[\s\S]*?safePublicHttpsUrl\(values\.source_url\.trim\(\)\)/);
+  assert.match(helper, /updateProviderSubmission:[\s\S]*?safePublicHttpsUrl\(values\.source_url\.trim\(\)\)/);
+  assert.match(helper, /A direct HTTPS application URL is required/);
+  assert.match(helper, /Eligibility and application requirements are required for verification/);
+});
+
+test("provider approval sends the five independent review decisions to the database", async () => {
+  const helper = await read("../helpers/supabase.tsx");
+  const admin = await read("../pages/admin.provider-submissions.tsx");
+  assert.match(helper, /p_source_checked:checks\.source/);
+  assert.match(helper, /p_details_checked:checks\.details/);
+  assert.match(helper, /p_application_checked:checks\.application/);
+  assert.match(helper, /p_deadline_checked:checks\.deadline/);
+  assert.match(helper, /p_scam_checked:checks\.scam/);
+  assert.match(admin, /Object\.values\(checks\)\.every\(Boolean\)/);
+  assert.match(admin, /provider\?\.verification_status!==\"verified\"/);
+});
+
+test("provider submission permissions are restricted to owners and editors", async () => {
+  const migration = await read("../supabase/migrations/20261228190000_restrict_provider_submission_writes.sql");
+  assert.match(migration, /member_role\s+IN\s*\('owner',\s*'editor'\)/i);
+  assert.doesNotMatch(migration, /member_role\s+IN\s*\([^)]*'viewer'[^)]*\)/i);
+});
+
+test("incomplete submissions cannot enter review or approval", async () => {
+  const migration = await read("../supabase/migrations/20261228180000_require_complete_provider_submissions.sql");
+  assert.match(migration, /application_url\s+IS\s+NOT\s+NULL/i);
+  assert.match(migration, /eligibility\s+IS\s+NOT\s+NULL/i);
+  assert.match(migration, /application_requirements\s+IS\s+NOT\s+NULL/i);
+  assert.match(migration, /submitted|under_review|approved/i);
+});
+
+test("provider resubmission updates the existing needs-changes record", async () => {
+  const page = await read("../pages/provider.tsx");
+  const helper = await read("../helpers/supabase.tsx");
+  assert.match(page, /if\(editingId\) await supabase\.updateProviderSubmission\(editingId,values\)/);
+  assert.match(helper, /status:\"eq\.needs_changes\"/);
+  assert.match(helper, /This submission can no longer be edited/);
+});
