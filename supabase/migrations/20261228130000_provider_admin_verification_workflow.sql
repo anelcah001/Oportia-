@@ -94,7 +94,88 @@ begin
     end if;
     if v_submission.source_url !~ '^https://[^[:space:]]+$' then raise exception 'A valid HTTPS official source is required'; end if;
     if v_submission.application_url is null then raise exception 'A direct application URL is required before publication'; end if;
-    if v_submission.application_url !~ '^https://[^[:space:]]+
+    if v_submission.application_url !~ '^https://[^[:space:]]+    if v_submission.application_deadline is not null and v_submission.application_deadline < now() then raise exception 'The deadline has passed; update or reject this submission';
+    end if;
+    if exists(select 1 from public.opportunities o where lower(trim(coalesce(o.canonical_url,o.source_url,''))) = lower(trim(v_submission.source_url))) then
+      raise exception 'A listing from this source URL already exists; review the existing opportunity instead';
+    end if;
+    v_slug := left(regexp_replace(lower(v_submission.title),'[^a-z0-9]+','-','g'),70) || '-' || substr(replace(gen_random_uuid()::text,'-',''),1,8);
+    insert into public.opportunities(
+      title,slug,organization,description,opportunity_type,country,location,eligibility,
+      benefits,application_url,application_deadline,verification_status,status,publication_status,
+      published_at,created_by,source_url,source_id,application_requirements,last_verified_at,canonical_url
+    ) values (
+      v_submission.title,v_slug,v_submission.organization,v_submission.description,v_submission.opportunity_type,
+      v_submission.country,v_submission.location,v_submission.eligibility,v_submission.benefits,
+      v_submission.application_url,v_submission.application_deadline,'verified','published','published',
+      now(),v_submission.submitted_by,v_submission.source_url,null,v_submission.application_requirements,now(),
+      lower(trim(v_submission.source_url))
+    ) returning id into v_opportunity_id;
+    update public.opportunity_submissions
+    set status='approved',reviewer_notes=p_notes,reviewed_by=auth.uid(),reviewed_at=now(),
+        published_opportunity_id=v_opportunity_id,updated_at=now()
+    where id=p_submission_id;
+  else
+    update public.opportunity_submissions
+    set status=p_decision,reviewer_notes=p_notes,reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
+    where id=p_submission_id;
+  end if;
+
+  insert into public.opportunity_submission_reviews(submission_id,decision,notes,checks,admin_user_id)
+  values(p_submission_id,p_decision,p_notes,jsonb_build_object(
+    'source',p_source_checked,'details',p_details_checked,
+    'application',p_application_checked,'deadline',p_deadline_checked
+  ),auth.uid());
+  return v_opportunity_id;
+end;
+$$;
+
+revoke all on function public.admin_set_provider_status(uuid,text,text) from public, anon;
+revoke all on function public.admin_review_provider_submission(uuid,text,text,boolean,boolean,boolean,boolean) from public, anon;
+grant execute on function public.admin_set_provider_status(uuid,text,text) to authenticated;
+grant execute on function public.admin_review_provider_submission(uuid,text,text,boolean,boolean,boolean,boolean) to authenticated;
+ then raise exception 'Invalid application URL'; end if;
+    if v_submission.application_deadline is not null and v_submission.application_deadline < now() then raise exception 'The deadline has passed; update or reject this submission';
+    end if;
+    if exists(select 1 from public.opportunities o where lower(trim(coalesce(o.canonical_url,o.source_url,''))) = lower(trim(v_submission.source_url))) then
+      raise exception 'A listing from this source URL already exists; review the existing opportunity instead';
+    end if;
+    v_slug := left(regexp_replace(lower(v_submission.title),'[^a-z0-9]+','-','g'),70) || '-' || substr(replace(gen_random_uuid()::text,'-',''),1,8);
+    insert into public.opportunities(
+      title,slug,organization,description,opportunity_type,country,location,eligibility,
+      benefits,application_url,application_deadline,verification_status,status,publication_status,
+      published_at,created_by,source_url,source_id,application_requirements,last_verified_at,canonical_url
+    ) values (
+      v_submission.title,v_slug,v_submission.organization,v_submission.description,v_submission.opportunity_type,
+      v_submission.country,v_submission.location,v_submission.eligibility,v_submission.benefits,
+      v_submission.application_url,v_submission.application_deadline,'verified','published','published',
+      now(),v_submission.submitted_by,v_submission.source_url,null,v_submission.application_requirements,now(),
+      lower(trim(v_submission.source_url))
+    ) returning id into v_opportunity_id;
+    update public.opportunity_submissions
+    set status='approved',reviewer_notes=p_notes,reviewed_by=auth.uid(),reviewed_at=now(),
+        published_opportunity_id=v_opportunity_id,updated_at=now()
+    where id=p_submission_id;
+  else
+    update public.opportunity_submissions
+    set status=p_decision,reviewer_notes=p_notes,reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
+    where id=p_submission_id;
+  end if;
+
+  insert into public.opportunity_submission_reviews(submission_id,decision,notes,checks,admin_user_id)
+  values(p_submission_id,p_decision,p_notes,jsonb_build_object(
+    'source',p_source_checked,'details',p_details_checked,
+    'application',p_application_checked,'deadline',p_deadline_checked
+  ),auth.uid());
+  return v_opportunity_id;
+end;
+$$;
+
+revoke all on function public.admin_set_provider_status(uuid,text,text) from public, anon;
+revoke all on function public.admin_review_provider_submission(uuid,text,text,boolean,boolean,boolean,boolean) from public, anon;
+grant execute on function public.admin_set_provider_status(uuid,text,text) to authenticated;
+grant execute on function public.admin_review_provider_submission(uuid,text,text,boolean,boolean,boolean,boolean) to authenticated;
+ then raise exception 'Invalid application URL'; end if;
     if v_submission.application_deadline is not null and v_submission.application_deadline < now() then raise exception 'The deadline has passed; update or reject this submission';
     end if;
     if exists(select 1 from public.opportunities o where lower(trim(coalesce(o.canonical_url,o.source_url,''))) = lower(trim(v_submission.source_url))) then
