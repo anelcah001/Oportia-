@@ -11,3 +11,8 @@ export function isDeadlinePassed(value: string | null | undefined, now = new Dat
   const deadline = new Date(value).getTime();
   return Number.isFinite(deadline) && deadline < now.getTime();
 }
+
+/** PostgREST OR filter that keeps undated opportunities but excludes deadlines already passed. */
+export function activeOpportunityDeadlineFilter(now = new Date()): string {
+  return `(application_deadline.is.null,application_deadline.gte.${now.toISOString()})`;
+}
