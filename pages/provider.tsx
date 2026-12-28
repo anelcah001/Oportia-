@@ -91,7 +91,7 @@ export default function ProviderPage() {
         <label>Opportunity type<select value={form.opportunity_type} onChange={e=>setForm(v=>({...v,opportunity_type:e.target.value}))}>{["Job","Scholarship","Grant","Internship","Fellowship","Training","Programme","Other"].map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Application deadline<Input type="date" value={form.application_deadline} onChange={e=>setForm(v=>({...v,application_deadline:e.target.value}))}/></label>
         <label>Official opportunity source URL<Input type="url" required value={form.source_url} onChange={e=>setForm(v=>({...v,source_url:e.target.value}))} placeholder="https://official-website.org/opportunity"/></label>
-        <label>Application URL (if different)<Input type="url" value={form.application_url} onChange={e=>setForm(v=>({...v,application_url:e.target.value}))} placeholder="https://official-website.org/apply"/></label>
+        <label>Direct application URL (required before approval)<Input type="url" value={form.application_url} onChange={e=>setForm(v=>({...v,application_url:e.target.value}))} placeholder="https://official-website.org/apply"/></label>
         <label>Country / eligible region<Input value={form.country} onChange={e=>setForm(v=>({...v,country:e.target.value}))} placeholder="Global, Kenya, etc."/></label>
         <label>Location<Input value={form.location} onChange={e=>setForm(v=>({...v,location:e.target.value}))} placeholder="Remote, Nairobi, etc."/></label>
         <label className={styles.wide}>Description<textarea required minLength={30} maxLength={20000} rows={5} value={form.description} onChange={e=>setForm(v=>({...v,description:e.target.value}))} placeholder="Describe the opportunity accurately."/></label>
