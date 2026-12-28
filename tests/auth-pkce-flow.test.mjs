@@ -15,7 +15,7 @@ test("email sign-up creates a PKCE verifier and sends its challenge to Supabase"
 test("password recovery creates its own PKCE challenge and preserves recovery intent", () => {
   assert.match(client, /createPkceChallenge\("recovery"\)/);
   assert.match(client, /requestPasswordReset: async/);
-  assert.match(client, /return \{ type: authFlow, user \}/);
+  assert.match(client, /return \{ type: authFlow, user, nextPath: safeNextPath\(query\.get\("next"\) \|\| "\/"\) \}/);
   assert.match(callback, /result\.type\s*===\s*"recovery"/);
   assert.match(callback, /window\.location\.replace\("\/reset-password"\)/);
 });
@@ -39,4 +39,14 @@ test("callback errors and failed PKCE exchanges clear the stored verifier", () =
 
 test("callback accepts only known account-flow intents from session storage", () => {
   assert.match(client, /storedFlow === "signup" \|\| storedFlow === "recovery" \? storedFlow : "oauth"/);
+});
+
+
+test("provider return destinations survive OAuth, email confirmation and callback", () => {
+  assert.match(client, /function safeNextPath\(value\?: string\)/);
+  assert.match(client, /!value\.startsWith\("\/\/"\)/);
+  assert.match(client, /authCallbackUrl\(nextPath\)/);
+  assert.match(client, /signInWithGoogle: async \(nextPath = "\/"\)/);
+  assert.match(client, /signUp: async \(email: string, password: string, fullName: string, nextPath = "\/"\)/);
+  assert.match(callback, /window\.location\.replace\(result\.nextPath \|\| "\/"\)/);
 });
