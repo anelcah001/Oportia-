@@ -71,3 +71,17 @@ test("provider/admin RLS consolidation preserves admin actions without broad ALL
   assert.match(migration, /CREATE POLICY provider_memberships_admin_delete[\s\S]*?FOR DELETE/i);
   assert.doesNotMatch(migration, /FOR ALL/i);
 });
+
+test("public discovery excludes already-expired opportunities but retains undated listings", async () => {
+  const deadline = await read("../helpers/deadline.tsx");
+  const helper = await read("../helpers/supabase.tsx");
+  assert.match(deadline, /application_deadline\.is\.null,application_deadline\.gte\.\$\{now\.toISOString\(\)\}/);
+  assert.match(helper, /getOpportunities:[\s\S]*?or:\s*activeOpportunityDeadlineFilter\(\)/);
+});
+
+test("direct opportunity pages clearly disable applications after the deadline", async () => {
+  const page = await read("../pages/opportunity.$opportunityId.tsx");
+  assert.match(page, /isDeadlinePassed\(item\?\.application_deadline\)/);
+  assert.match(page, /Applications closed/);
+  assert.match(page, /deadlinePassed\?<Button disabled>/);
+});
