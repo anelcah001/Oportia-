@@ -6,7 +6,7 @@ import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import styles from "./provider.module.css";
 
-type Provider = { id:string; provider_type:string; display_name:string; website_url:string|null; contact_email:string; verification_status:string; country:string|null; verification_notes?:string|null };
+type Provider = { id:string; provider_type:string; display_name:string; legal_name?:string|null; website_url:string|null; contact_email:string; verification_status:string; country:string|null; description?:string|null; verification_notes?:string|null };
 type Submission = { id:string; title:string; organization:string; opportunity_type:string; description:string; source_url:string; application_url:string|null; application_deadline:string|null; country:string|null; location:string|null; eligibility:string|null; benefits:string|null; application_requirements:string|null; status:string; reviewer_notes:string|null; created_at:string; submitted_at:string|null };
 const emptyForm = { title:"", organization:"", opportunity_type:"Job", description:"", source_url:"", application_url:"", application_deadline:"", country:"", location:"", eligibility:"", benefits:"", application_requirements:"" };
 const statusLabel:Record<string,string> = { draft:"Draft", submitted:"Submitted for review", under_review:"Under review", needs_changes:"Changes requested", approved:"Approved", rejected:"Not approved", withdrawn:"Withdrawn" };
@@ -19,6 +19,7 @@ export default function ProviderPage() {
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [showForm,setShowForm] = useState(false);
+  const [showProfileForm,setShowProfileForm] = useState(false);
   const [editingId,setEditingId] = useState<string|null>(null);
   const [error,setError] = useState("");
   const [profile,setProfile] = useState({provider_type:"organization",display_name:"",legal_name:"",website_url:"",contact_email:session?.user?.email||"",country:"",description:""});
@@ -51,6 +52,22 @@ export default function ProviderPage() {
     } catch(e) { toast.error((e as Error).message); }
     finally { setSaving(false); }
   }
+  async function saveProviderProfile(e:React.FormEvent) {
+    e.preventDefault(); if(!activeProvider) return;
+    setSaving(true);
+    try {
+      await supabase.updateProviderProfile(activeProvider.id,{display_name:profile.display_name.trim(),legal_name:profile.legal_name.trim()||null,website_url:profile.website_url.trim()||null,contact_email:profile.contact_email.trim(),country:profile.country.trim()||null,description:profile.description.trim()||null});
+      toast("Provider profile updated.");
+      setShowProfileForm(false); await refresh();
+    } catch(e) { toast.error((e as Error).message); }
+    finally { setSaving(false); }
+  }
+  function openProfileEditor() {
+    if(!activeProvider) return;
+    setProfile({provider_type:activeProvider.provider_type,display_name:activeProvider.display_name,legal_name:activeProvider.legal_name||"",website_url:activeProvider.website_url||"",contact_email:activeProvider.contact_email,country:activeProvider.country||"",description:activeProvider.description||""});
+    setShowProfileForm(true);
+  }
+
   async function submitOpportunity(e:React.FormEvent) {
     e.preventDefault(); if(!activeProvider) return;
     setSaving(true);
@@ -81,7 +98,16 @@ export default function ProviderPage() {
       <label className={styles.wide}>About the provider<textarea rows={3} maxLength={3000} value={profile.description} onChange={e=>setProfile(v=>({...v,description:e.target.value}))} placeholder="What does your organisation do? If you are an individual, describe your role and the opportunities you provide."/></label>
       <div className={styles.wide}><Button type="submit" disabled={saving||!profile.display_name.trim()||!profile.contact_email.trim()}>{saving?"Creating profile…":"Submit provider profile"} <ArrowRight size={15}/></Button></div>
     </form><p className={styles.small}>Your profile starts as <b>Pending verification</b>. Creating an account does not grant permission to publish listings.</p></section>
-    :<><section className={styles.workspaceHead}><div><span className={styles.kicker}>YOUR PROVIDER ACCOUNT</span><h2>{activeProvider.display_name}</h2><p>{activeProvider.provider_type.replaceAll("_"," ")} · {activeProvider.country||"Country not specified"}</p></div><span className={activeProvider.verification_status==="verified"?styles.verified:styles.pending}><ShieldCheck size={14}/>{activeProvider.verification_status==="verified"?"Identity verified":activeProvider.verification_status==="suspended"?"Account suspended":activeProvider.verification_status==="rejected"?"Identity not verified":"Identity review pending"}</span></section>
+    :<><section className={styles.workspaceHead}><div><span className={styles.kicker}>YOUR PROVIDER ACCOUNT</span><h2>{activeProvider.display_name}</h2><p>{activeProvider.provider_type.replaceAll("_"," ")} · {activeProvider.country||"Country not specified"}</p><Button size="sm" variant="outline" onClick={openProfileEditor}>Edit provider profile</Button></div><span className={activeProvider.verification_status==="verified"?styles.verified:styles.pending}><ShieldCheck size={14}/>{activeProvider.verification_status==="verified"?"Identity verified":activeProvider.verification_status==="suspended"?"Account suspended":activeProvider.verification_status==="rejected"?"Identity not verified":"Identity review pending"}</span></section>
+      {showProfileForm&&<section className={styles.panel}><h2>Edit provider profile</h2><p>Keep your organisation's public details and verification contact information accurate.</p><form className={styles.form} onSubmit={saveProviderProfile}>
+        <label>Public name<Input required minLength={2} maxLength={160} value={profile.display_name} onChange={e=>setProfile(v=>({...v,display_name:e.target.value}))}/></label>
+        <label>Legal name<Input value={profile.legal_name} onChange={e=>setProfile(v=>({...v,legal_name:e.target.value}))}/></label>
+        <label>Official website (HTTPS)<Input type="url" value={profile.website_url} onChange={e=>setProfile(v=>({...v,website_url:e.target.value}))} placeholder="https://example.org"/></label>
+        <label>Contact email<Input type="email" required value={profile.contact_email} onChange={e=>setProfile(v=>({...v,contact_email:e.target.value}))}/></label>
+        <label>Country<Input value={profile.country} onChange={e=>setProfile(v=>({...v,country:e.target.value}))}/></label>
+        <label className={styles.wide}>About the provider<textarea rows={3} maxLength={3000} value={profile.description} onChange={e=>setProfile(v=>({...v,description:e.target.value}))}/></label>
+        <div className={styles.wide}><Button type="submit" disabled={saving||!profile.display_name.trim()||!profile.contact_email.trim()}>{saving?"Saving…":"Save provider profile"}</Button> <Button type="button" variant="outline" onClick={()=>setShowProfileForm(false)}>Cancel</Button></div>
+      </form></section>}
       <section className={styles.stats}><article><span>Awaiting review</span><strong>{counts.submitted}</strong></article><article><span>Approved</span><strong>{counts.approved}</strong></article><article><span>Changes requested</span><strong>{counts.changes}</strong></article></section>
       {activeProvider.verification_status==="suspended"&&<div className={styles.notice}>This provider account is suspended. New opportunity submissions are disabled. Contact Oportia support if you believe this is an error.</div>}
       <section className={styles.listingHead}><div><span className={styles.kicker}>YOUR OPPORTUNITIES</span><h2>Submissions</h2></div><Button onClick={()=>setShowForm(v=>!v)} disabled={activeProvider.verification_status!=="verified"}>{showForm?"Close form":"Submit an opportunity"} <Plus size={15}/></Button></section>
