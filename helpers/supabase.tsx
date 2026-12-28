@@ -8,6 +8,16 @@ const SESSION_KEY = "oportia.auth.session";
 const PKCE_VERIFIER_KEY = "oportia.auth.pkce_verifier";
 const AUTH_FLOW_KEY = "oportia.auth.flow";
 
+function safeNextPath(value?: string) {
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
+}
+
+function authCallbackUrl(nextPath = "/") {
+  const callback = new URL("/auth/callback", window.location.origin);
+  callback.searchParams.set("next", safeNextPath(nextPath));
+  return callback.toString();
+}
+
 async function createPkceChallenge(flow: "oauth" | "signup" | "recovery") {
   const random = crypto.getRandomValues(new Uint8Array(32));
   const verifier = btoa(String.fromCharCode(...random)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
@@ -91,19 +101,19 @@ export const supabase = {
     saveSession(data);
     return data;
   },
-  signInWithGoogle: async () => {
+  signInWithGoogle: async (nextPath = "/") => {
     const challenge = await createPkceChallenge("oauth");
     const authorizeUrl = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
     authorizeUrl.searchParams.set("provider", "google");
-    authorizeUrl.searchParams.set("redirect_to", `${window.location.origin}/auth/callback`);
+    authorizeUrl.searchParams.set("redirect_to", authCallbackUrl(nextPath));
     authorizeUrl.searchParams.set("code_challenge", challenge);
     authorizeUrl.searchParams.set("code_challenge_method", "s256");
     window.location.assign(authorizeUrl.toString());
   },
-  signUp: async (email: string, password: string, fullName: string) => {
+  signUp: async (email: string, password: string, fullName: string, nextPath = "/") => {
     const codeChallenge = await createPkceChallenge("signup");
     try {
-      const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${window.location.origin}/auth/callback`)}`, {
+      const data = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(authCallbackUrl(nextPath))}`, {
         method: "POST",
         body: JSON.stringify({ email, password, data: { full_name: fullName }, code_challenge: codeChallenge, code_challenge_method: "s256" }),
       });
@@ -162,7 +172,7 @@ export const supabase = {
       const user = session.user || await request("/auth/v1/user");
       saveSession({ ...session, user });
       window.history.replaceState({}, document.title, window.location.pathname);
-      return { type: authFlow, user };
+      return { type: authFlow, user, nextPath: safeNextPath(query.get("next") || "/") };
     }
     const accessToken = params.get("access_token");
     if (!accessToken) throw new Error("This email link is invalid or has expired. Request a new one.");
@@ -170,7 +180,7 @@ export const supabase = {
     saveSession(session);
     const user = await request("/auth/v1/user");
     saveSession({ ...session, user });
-    return { type: params.get("type"), user };
+    return { type: params.get("type"), user, nextPath: safeNextPath(query.get("next") || "/") };
   },
   signOut: async () => {
     try { await request("/auth/v1/logout", { method: "POST" }); } finally { saveSession(null); }
