@@ -83,7 +83,29 @@ export default function ProviderPage() {
   function editSubmission(item:Submission){setEditingId(item.id);setForm({title:item.title,organization:item.organization,opportunity_type:item.opportunity_type,description:item.description,source_url:item.source_url,application_url:item.application_url||"",application_deadline:item.application_deadline?item.application_deadline.slice(0,10):"",country:item.country||"",location:item.location||"",eligibility:item.eligibility||"",benefits:item.benefits||"",application_requirements:item.application_requirements||""});setShowForm(true);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
   const counts = useMemo(()=>({submitted:submissions.filter(s=>["submitted","under_review"].includes(s.status)).length,approved:submissions.filter(s=>s.status==="approved").length,changes:submissions.filter(s=>s.status==="needs_changes").length}),[submissions]);
 
-  if(!session?.access_token) return <main className={styles.shell}><a className={styles.back} href="/"><ArrowLeft size={16}/> Back to Oportia</a><section className={styles.panel}><span className={styles.kicker}>PROVIDER WORKSPACE</span><h1>Share a genuine opportunity.</h1><p>Sign in or create an Oportia account to register as a provider. Every opportunity is checked before it can appear publicly.</p><div className={styles.actions}><Button onClick={()=>window.location.assign("/sign-in")}>Sign in <ArrowRight size={15}/></Button><Button variant="outline" onClick={()=>window.location.assign("/sign-up")}>Create account</Button></div></section></main>;
+  if(!session?.access_token) return <main className={styles.shell}>
+    <header className={styles.header}><a className={styles.brand} href="/"><span className={styles.mark}>O</span> oportia<span>.</span></a><a href="/" className={styles.back}><ArrowLeft size={15}/> Discover opportunities</a></header>
+    <section className={styles.providerLanding}>
+      <div className={styles.providerIntro}>
+        <span className={styles.kicker}>O P O R T I A&nbsp; / &nbsp;FOR PROVIDERS</span>
+        <h1>Put real opportunities in reach.</h1>
+        <p>Reach people actively looking for meaningful work, education and funding. Publish through a transparent review process built around trust—not pay-to-win visibility.</p>
+        <div className={styles.providerActions}><Button onClick={()=>window.location.assign("/sign-up?next=%2Fprovider")}>Create provider account <ArrowRight size={16}/></Button><Button variant="outline" onClick={()=>window.location.assign("/sign-in?next=%2Fprovider")}>Sign in</Button></div>
+        <div className={styles.providerPromise}><ShieldCheck size={16}/> Free to create an account. Every opportunity is reviewed before publication.</div>
+      </div>
+      <aside className={styles.providerPreview} aria-label="Provider workspace preview">
+        <div className={styles.previewTop}><div><span className={styles.kicker}>PROVIDER STUDIO</span><h2>Your organisation, one workspace.</h2></div><span className={styles.previewDot}>● Secure</span></div>
+        <div className={styles.previewStats}><div><span>Submissions</span><strong>Track</strong></div><div><span>Verification</span><strong>Clear status</strong></div><div><span>Feedback</span><strong>Direct</strong></div></div>
+        <div className={styles.previewRow}><span className={styles.previewIcon}><Building2 size={18}/></span><div><b>Provider profile</b><small>Organisation details and identity review</small></div><span className={styles.previewState}>01</span></div>
+        <div className={styles.previewRow}><span className={styles.previewIcon}><Plus size={18}/></span><div><b>Opportunity submission</b><small>Jobs, scholarships, grants and programmes</small></div><span className={styles.previewState}>02</span></div>
+        <div className={styles.previewRow}><span className={styles.previewIcon}><ShieldCheck size={18}/></span><div><b>Review and publication</b><small>See feedback and approval progress</small></div><span className={styles.previewState}>03</span></div>
+        <p className={styles.previewFoot}>A preview of the provider tools. No listings are published automatically.</p>
+      </aside>
+    </section>
+    <section className={styles.providerSteps}><div><span>01 / REGISTER</span><h3>Tell us who you are</h3><p>Create a provider profile with your organisation's official details.</p></div><div><span>02 / VERIFY</span><h3>Establish trust</h3><p>Oportia reviews provider identity before accepting opportunity submissions.</p></div><div><span>03 / SHARE</span><h3>Reach the right people</h3><p>Submit opportunities and follow their review status from your workspace.</p></div></section>
+    <section className={styles.providerBottom}><div><h2>Have an opportunity worth sharing?</h2><p>Start with a free provider account. You stay in control of your submissions.</p></div><Button onClick={()=>window.location.assign("/sign-up?next=%2Fprovider")}>Get started <ArrowRight size={15}/></Button></section>
+    <footer className={styles.footer}>Oportia · Discover. Verify. Apply. <a href="/how-it-works">How verification works</a></footer>
+  </main>;
 
   return <main className={styles.shell}>
     <header className={styles.header}><a className={styles.brand} href="/"><span className={styles.mark}>O</span> oportia<span>.</span></a><a href="/" className={styles.back}><ArrowLeft size={15}/> Discover opportunities</a></header>
