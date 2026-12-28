@@ -59,3 +59,15 @@ test("provider RLS policies cache auth.uid() per statement", async () => {
   assert.match(migration, /CREATE POLICY provider_profiles_update_owner_or_admin[\s\S]*?auth\.uid\(\)/);
   assert.match(migration, /\(SELECT auth\.uid\(\)\)/);
 });
+
+test("provider/admin RLS consolidation preserves admin actions without broad ALL policies", async () => {
+  const migration = await read("../supabase/migrations/20261228220000_consolidate_provider_admin_rls_policies.sql");
+  assert.match(migration, /DROP POLICY IF EXISTS opportunity_submissions_admin_manage/i);
+  assert.match(migration, /public\.is_oportia_admin\(\)/);
+  assert.match(migration, /member_role IN \('owner', 'editor'\)/);
+  assert.match(migration, /CREATE POLICY opportunity_submissions_admin_delete[\s\S]*?FOR DELETE/i);
+  assert.match(migration, /CREATE POLICY provider_memberships_admin_insert[\s\S]*?FOR INSERT/i);
+  assert.match(migration, /CREATE POLICY provider_memberships_admin_update[\s\S]*?FOR UPDATE/i);
+  assert.match(migration, /CREATE POLICY provider_memberships_admin_delete[\s\S]*?FOR DELETE/i);
+  assert.doesNotMatch(migration, /FOR ALL/i);
+});
