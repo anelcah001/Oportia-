@@ -18,7 +18,8 @@ export default function ProviderPage() {
   const [submissions,setSubmissions] = useState<Submission[]>([]);
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
-  const [showForm,setShowForm] = useState(false);\n  const [editingId,setEditingId] = useState<string|null>(null);
+  const [showForm,setShowForm] = useState(false);
+  const [editingId,setEditingId] = useState<string|null>(null);
   const [error,setError] = useState("");
   const [profile,setProfile] = useState({provider_type:"organization",display_name:"",legal_name:"",website_url:"",contact_email:session?.user?.email||"",country:"",description:""});
   const [form,setForm] = useState(emptyForm);
@@ -60,7 +61,8 @@ export default function ProviderPage() {
     } catch(e) { toast.error((e as Error).message); }
     finally { setSaving(false); }
   }
-  function editSubmission(item:Submission){setEditingId(item.id);setForm({title:item.title,organization:item.organization,opportunity_type:item.opportunity_type,description:item.description,source_url:item.source_url,application_url:item.application_url||"",application_deadline:item.application_deadline?item.application_deadline.slice(0,10):"",country:item.country||"",location:item.location||"",eligibility:item.eligibility||"",benefits:item.benefits||"",application_requirements:item.application_requirements||""});setShowForm(true);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}\n  const counts = useMemo(()=>({submitted:submissions.filter(s=>["submitted","under_review"].includes(s.status)).length,approved:submissions.filter(s=>s.status==="approved").length,changes:submissions.filter(s=>s.status==="needs_changes").length}),[submissions]);
+  function editSubmission(item:Submission){setEditingId(item.id);setForm({title:item.title,organization:item.organization,opportunity_type:item.opportunity_type,description:item.description,source_url:item.source_url,application_url:item.application_url||"",application_deadline:item.application_deadline?item.application_deadline.slice(0,10):"",country:item.country||"",location:item.location||"",eligibility:item.eligibility||"",benefits:item.benefits||"",application_requirements:item.application_requirements||""});setShowForm(true);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
+  const counts = useMemo(()=>({submitted:submissions.filter(s=>["submitted","under_review"].includes(s.status)).length,approved:submissions.filter(s=>s.status==="approved").length,changes:submissions.filter(s=>s.status==="needs_changes").length}),[submissions]);
 
   if(!session?.access_token) return <main className={styles.shell}><a className={styles.back} href="/"><ArrowLeft size={16}/> Back to Oportia</a><section className={styles.panel}><span className={styles.kicker}>PROVIDER WORKSPACE</span><h1>Share a genuine opportunity.</h1><p>Sign in or create an Oportia account to register as a provider. Every opportunity is checked before it can appear publicly.</p><div className={styles.actions}><Button onClick={()=>window.location.assign("/sign-in")}>Sign in <ArrowRight size={15}/></Button><Button variant="outline" onClick={()=>window.location.assign("/sign-up")}>Create account</Button></div></section></main>;
 
