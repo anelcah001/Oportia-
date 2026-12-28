@@ -33,8 +33,8 @@ test("provider submission permissions are restricted to owners and editors", asy
 test("incomplete submissions cannot enter review or approval", async () => {
   const migration = await read("../supabase/migrations/20261228180000_require_complete_provider_submissions.sql");
   assert.match(migration, /application_url\s+IS\s+NOT\s+NULL/i);
-  assert.match(migration, /eligibility\s+IS\s+NOT\s+NULL/i);
-  assert.match(migration, /application_requirements\s+IS\s+NOT\s+NULL/i);
+  assert.match(migration, /length\(btrim\(coalesce\(eligibility,\s*''\)\)\)\s*>\s*0/i);
+  assert.match(migration, /length\(btrim\(coalesce\(application_requirements,\s*''\)\)\)\s*>\s*0/i);
   assert.match(migration, /submitted|under_review|approved/i);
 });
 
