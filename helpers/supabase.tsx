@@ -327,9 +327,10 @@ export const supabase = {
     const source = safePublicHttpsUrl(values.source_url.trim());
     const application = values.application_url?.trim() ? safePublicHttpsUrl(values.application_url.trim()) : null;
     if (!source) throw new Error("Provide a valid HTTPS official source URL.");
-    if (values.application_url?.trim() && !application) throw new Error("The application link must be a valid HTTPS URL.");
+    if (!application) throw new Error("A direct HTTPS application URL is required.");
     if (values.title.trim().length < 5 || values.description.trim().length < 30) throw new Error("Add a clear title and a description of at least 30 characters.");
-    return request("/rest/v1/opportunity_submissions", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,provider_id:providerId,submitted_by:userId,status:"submitted",submitted_at:new Date().toISOString(),source_url:source.toString(),application_url:application?.toString()||null}) });
+    if (!values.eligibility?.trim() || !values.application_requirements?.trim()) throw new Error("Eligibility and application requirements are required for verification.");
+    return request("/rest/v1/opportunity_submissions", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({...values,provider_id:providerId,submitted_by:userId,status:"submitted",submitted_at:new Date().toISOString(),source_url:source.toString(),application_url:application.toString()}) });
   },
 
   updateSourceFeedUrl: (sourceId:string, feedUrl:string) => request("/rest/v1/oportia_sources", { method:"PATCH", headers:{ Prefer:"return=representation" }, query:{ id:`eq.${sourceId}` }, body:JSON.stringify({ feed_url:feedUrl, collection_method:"api" }) }),
