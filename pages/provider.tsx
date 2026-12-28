@@ -55,9 +55,11 @@ export default function ProviderPage() {
     e.preventDefault(); if(!activeProvider) return;
     setSaving(true);
     try {
-      await supabase.createProviderSubmission(activeProvider.id,{...form,application_url:form.application_url.trim()||null,application_deadline:form.application_deadline?new Date(form.application_deadline+"T23:59:59").toISOString():null,country:form.country.trim()||null,location:form.location.trim()||null,eligibility:form.eligibility.trim()||null,benefits:form.benefits.trim()||null,application_requirements:form.application_requirements.trim()||null});
-      toast("Submitted securely. Your opportunity is not public while it is being checked.");
-      setForm(emptyForm); setShowForm(false); await refresh();
+      const values={...form,application_url:form.application_url.trim()||null,application_deadline:form.application_deadline?new Date(form.application_deadline+"T23:59:59").toISOString():null,country:form.country.trim()||null,location:form.location.trim()||null,eligibility:form.eligibility.trim()||null,benefits:form.benefits.trim()||null,application_requirements:form.application_requirements.trim()||null};
+      if(editingId) await supabase.updateProviderSubmission(editingId,values);
+      else await supabase.createProviderSubmission(activeProvider.id,values);
+      toast(editingId?"Corrected opportunity resubmitted securely. It remains private until Oportia reviews it.":"Submitted securely. Your opportunity is not public while it is being checked.");
+      setForm(emptyForm); setEditingId(null); setShowForm(false); await refresh();
     } catch(e) { toast.error((e as Error).message); }
     finally { setSaving(false); }
   }
