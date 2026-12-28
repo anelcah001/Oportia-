@@ -47,7 +47,8 @@ as $$
 declare v_action text;
 begin
   if not public.is_oportia_admin() then raise exception 'Administrator access required'; end if;
-  if p_status not in ('verified','rejected','suspended','pending') then raise exception 'Invalid provider status'; end if;\n  if p_status <> 'pending' and length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of provider verification evidence or reason'; end if;
+  if p_status not in ('verified','rejected','suspended','pending') then raise exception 'Invalid provider status'; end if;
+  if p_status <> 'pending' and length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of provider verification evidence or reason'; end if;
   update public.provider_profiles
   set verification_status = p_status,
       verification_notes = p_notes,
@@ -80,7 +81,8 @@ declare
   v_slug text;
 begin
   if not public.is_oportia_admin() then raise exception 'Administrator access required'; end if;
-  if p_decision not in ('approved','needs_changes','rejected') then raise exception 'Invalid review decision'; end if;\n  if length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of review evidence or decision rationale'; end if;
+  if p_decision not in ('approved','needs_changes','rejected') then raise exception 'Invalid review decision'; end if;
+  if length(btrim(coalesce(p_notes,''))) < 12 then raise exception 'Record at least 12 characters of review evidence or decision rationale'; end if;
   select * into v_submission from public.opportunity_submissions where id = p_submission_id for update;
   if not found then raise exception 'Submission not found'; end if;
   if v_submission.status not in ('submitted','under_review') then raise exception 'Only newly submitted or actively reviewed opportunities can receive a final decision'; end if;
@@ -94,7 +96,8 @@ begin
     end if;
     if v_submission.source_url !~ '^https://[^[:space:]]+$' then raise exception 'A valid HTTPS official source is required'; end if;
     if v_submission.application_url is null then raise exception 'A direct application URL is required before publication'; end if;
-    if v_submission.application_url !~ '^https://[^[:space:]]+    if v_submission.application_deadline is not null and v_submission.application_deadline < now() then raise exception 'The deadline has passed; update or reject this submission';
+    if v_submission.application_url !~ '^https://[^[:space:]]+$' then raise exception 'Invalid application URL'; end if;
+    if v_submission.application_deadline is not null and v_submission.application_deadline < now() then raise exception 'The deadline has passed; update or reject this submission';
     end if;
     if exists(select 1 from public.opportunities o where lower(trim(coalesce(o.canonical_url,o.source_url,''))) = lower(trim(v_submission.source_url))) then
       raise exception 'A listing from this source URL already exists; review the existing opportunity instead';
