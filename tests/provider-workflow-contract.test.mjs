@@ -45,3 +45,9 @@ test("provider resubmission updates the existing needs-changes record", async ()
   assert.match(helper, /status:\"eq\.needs_changes\"/);
   assert.match(helper, /This submission can no longer be edited/);
 });
+
+test("provider owner membership trigger is not exposed as a callable client RPC", async () => {
+  const migration = await read("../supabase/migrations/20261228200000_revoke_provider_owner_trigger_rpc_execution.sql");
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.add_provider_owner_membership\(\) FROM PUBLIC/i);
+  assert.match(migration, /REVOKE EXECUTE ON FUNCTION public\.add_provider_owner_membership\(\) FROM anon, authenticated/i);
+});
