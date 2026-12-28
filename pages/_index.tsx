@@ -99,6 +99,7 @@ export default function HomePage() {
           <a href="/provider">For providers</a>
         </nav>
         <div className={styles.headerActions}>
+          <a className={styles.signInLink} href="/provider">For providers</a>
           <a className={styles.signInLink} href={session?.access_token?"/profile":"/sign-in"}>{session?.access_token?"My account":"Sign in"}</a>
           <Button size="sm" onClick={() => window.location.assign("/sign-up")}>Join Oportia <ArrowUpRight size={15} /></Button>
         </div>
