@@ -7,6 +7,8 @@ import { toast } from "../helpers/toast";
 import styles from "./auth.module.css";
 
 export default function SignUpPage() {
+  const requestedNext = new URLSearchParams(window.location.search).get("next");
+  const nextPath = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,10 +24,10 @@ export default function SignUpPage() {
       const result = await supabase.signUp(email, password, name);
       if (result?.access_token) {
         toast("Your Oportia account is ready");
-        window.location.assign("/");
+        window.location.assign(nextPath);
       } else {
         toast("Check your email to confirm your account");
-        window.location.assign("/sign-in");
+        window.location.assign(nextPath === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(nextPath)}`);
       }
     } catch (err) {
       toast.error((err as Error).message || "Unable to create account");
