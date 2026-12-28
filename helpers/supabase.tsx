@@ -301,7 +301,7 @@ export const supabase = {
   adminSetProviderStatus: (providerId:string,status:"verified"|"rejected"|"suspended"|"pending",notes:string) => request("/rest/v1/rpc/admin_set_provider_status",{method:"POST",body:JSON.stringify({p_provider_id:providerId,p_status:status,p_notes:notes.trim()||null})}),
   adminReviewProviderSubmission: (submissionId:string,decision:"approved"|"needs_changes"|"rejected",notes:string,checks:{source:boolean;details:boolean;application:boolean;deadline:boolean}) => request("/rest/v1/rpc/admin_review_provider_submission",{method:"POST",body:JSON.stringify({p_submission_id:submissionId,p_decision:decision,p_notes:notes.trim()||null,p_source_checked:checks.source,p_details_checked:checks.details,p_application_checked:checks.application,p_deadline_checked:checks.deadline})}),
 
-  getProviderMemberships: () => request("/rest/v1/provider_memberships", { query: { select: "id,member_role,provider_id,provider_profiles(id,provider_type,display_name,legal_name,website_url,contact_email,country,description,verification_status,created_at)", order: "created_at.asc" } }),
+  getProviderMemberships: () => request("/rest/v1/provider_memberships", { query: { select: "id,member_role,provider_id,provider_profiles(id,provider_type,display_name,legal_name,website_url,contact_email,country,description,verification_status,verification_notes,created_at)", order: "created_at.asc" } }),
   createProviderProfile: (values: {provider_type:string;display_name:string;legal_name:string|null;website_url:string|null;contact_email:string;country:string|null;description:string|null}) => {
     const userId = readSession()?.user?.id;
     if (!userId) throw new Error("Sign in before creating a provider profile.");
