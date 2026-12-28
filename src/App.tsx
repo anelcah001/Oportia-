@@ -17,6 +17,8 @@ import AdminPage from "../pages/admin";
 import AdminGuidesPage from "../pages/admin.guides";
 import AdminNewsPage from "../pages/admin.news";
 import AdminReportsPage from "../pages/admin.reports";
+import ProviderPage from "../pages/provider";
+import AdminProviderSubmissionsPage from "../pages/admin.provider-submissions";
 
 export default function App() {
   return (
@@ -42,6 +44,8 @@ export default function App() {
       <Route path="/admin/guides" element={<AdminGuidesPage />} />
       <Route path="/admin/news" element={<AdminNewsPage />} />
       <Route path="/admin/reports" element={<AdminReportsPage />} />
+      <Route path="/provider" element={<ProviderPage />} />
+      <Route path="/admin/provider-submissions" element={<AdminProviderSubmissionsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
