@@ -51,3 +51,11 @@ test("provider owner membership trigger is not exposed as a callable client RPC"
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.add_provider_owner_membership\(\) FROM PUBLIC/i);
   assert.match(migration, /REVOKE EXECUTE ON FUNCTION public\.add_provider_owner_membership\(\) FROM anon, authenticated/i);
 });
+
+test("provider RLS policies cache auth.uid() per statement", async () => {
+  const migration = await read("../supabase/migrations/20261228210000_optimize_provider_rls_auth_lookups.sql");
+  assert.match(migration, /CREATE POLICY opportunity_submissions_create_member[\s\S]*?auth\.uid\(\)/);
+  assert.match(migration, /CREATE POLICY opportunity_submissions_update_provider_draft[\s\S]*?auth\.uid\(\)/);
+  assert.match(migration, /CREATE POLICY provider_profiles_update_owner_or_admin[\s\S]*?auth\.uid\(\)/);
+  assert.match(migration, /\(SELECT auth\.uid\(\)\)/);
+});
